@@ -204,14 +204,6 @@ Les sorties des 7 prochains jours :
 - Le jour même, **Y aller** commande un taxi Cab vers le lieu.
 - Être sur place pendant l'événement donne l'humeur **Belle sortie**.
 
-### Marché
-- Des meubles d'occasion vendus par les habitants, à **55 à 80 % du prix neuf**. Six annonces sont renouvelées tous
-  les 3 jours. Chaque annonce montre la **photo du meuble**, son nom et l'habitant qui le vend (n'importe quel
-  habitant de Lilas-sur-Mer) ; à l'achat, **l'habitant reçoit l'argent**.
-- **Acheter** paie depuis le compte du personnage choisi. Le meuble est **livré** : dans le mode Mobilier, il
-  s'affiche « Livré ×1 » et se pose sans rien payer.
-- Revendu, un meuble d'occasion rapporte le prix payé.
-
 ### Moi
 - Votre profil : publications, **réputation** (j'aime + 2 × commentaires reçus) et **amis en ville** (x / 7).
 - **Badges** :
@@ -528,8 +520,16 @@ mariés ; la plupart des seniors sont mariés). Sur Crushy, il y a **les céliba
 en couple ou mariés, qui se disent célibataires.
 
 - **Découvrir** : les célibataires de la ville inscrits sur Crushy, avec leur métier, leurs traits et leur
-  **compatibilité** (traits et goûts en commun, même aspiration).
-- **Profil** : traits, goûts, Écrire (Messages), et **Inviter** à un rendez-vous :
+  **compatibilité** (traits et goûts en commun, même aspiration). Sur un profil : **J'aime** ou **Passer** (il ne
+  revient plus).
+- **J'aime, puis le match** : la personne ne répond pas tout de suite, mais au bout de quelques heures de jeu (entre
+  45 minutes et 9 heures). Elle vous aime en retour **selon votre compatibilité et sa sélectivité** : certains profils
+  sont plus difficiles que d'autres (les sérieux, les ambitieux, les solitaires), d'autres plus ouverts (les
+  passionnés, les sociables, les insouciants). **Pas toujours** : si elle ne vous aime pas, vous ne recevez rien, comme
+  dans une vraie appli (le nombre de « j'aime » en attente s'affiche dans Découvrir). Si elle vous aime aussi :
+  **c'est un match**, un message vous le dit et elle apparaît dans l'onglet **Matchs**.
+- **On s'écrit d'abord** : avec un match, **Écrire** ouvre Messages. Il faut que chacun ait écrit au moins un message
+  depuis le match pour pouvoir l'**inviter** à un rendez-vous :
   - restaurants Le Jardin, La Terrasse et de la Plage (de 60 à 80 ₳ par personne, payés pour deux) ;
   - musée (30 ₳ par personne) ;
   - boîte de nuit (50 ₳ par personne) ;
@@ -537,6 +537,8 @@ en couple ou mariés, qui se disent célibataires.
 
   La réponse dépend de votre amitié, de votre romance et de votre compatibilité. Le rendez-vous est fixé dans
   deux heures, ou le lendemain à 18 h s'il est tard.
+- **Le premier rendez-vous décide de tout** : s'il plaît (selon votre compatibilité et la romance du moment), vous
+  **vous fréquentez** ; sinon le courant n'est pas passé et le match s'arrête là.
 - **Le rendez-vous** : la personne **s'y rend vraiment** (elle quitte ce qu'elle fait en ville et arrive au lieu,
   vers l'heure dite). Allez-y aussi (bouton **Y aller** : taxi). Le rendez-vous compte quand vous êtes **tous les deux
   sur place** : la romance monte et vous avez l'humeur **Beau rendez-vous**. Un rendez-vous manqué fait baisser

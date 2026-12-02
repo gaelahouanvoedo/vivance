@@ -1056,12 +1056,14 @@
         <div class="app-view" data-if="phone_app == 'dating'">
             <div class="chat-tabs" data-if="app_sel == ''">
                 <div class="chat-tab" data-class-active="app_tab == 'discover'" data-event-click="more('tab', 'discover')"><span class="ic">&#xe2a8;</span> [[dating.tab.discover]]</div>
+                <div class="chat-tab" data-class-active="app_tab == 'matches'" data-event-click="more('tab', 'matches')">[[dating.tab.matches]]</div>
                 <div class="chat-tab" data-class-active="app_tab == 'us'" data-event-click="more('tab', 'us')">[[dating.tab.us]]</div>
             </div>
             <div class="app-scroll short">
             <div class="bank-empty" data-if="!app_flag2">[[dating.adults]]</div>
             <div data-if="app_flag2 &amp;&amp; app_sel == '' &amp;&amp; app_tab == 'discover'">
                 <div class="bank-hint">[[dating.hint]]</div>
+                <div class="bank-hint" data-if="app_value2 != '' &amp;&amp; !app_flag">{{app_value2}}</div>
                 <div class="bank-empty" data-if="app_rows.size == 0">[[dating.nobody]]</div>
                 <div class="dt-card" data-for="p : app_rows" data-event-click="more('sel', p.id)">
                     <div class="chat-avatar"><img data-if="p.photo != ''" data-attr-src="p.photo"/><span data-if="p.photo == ''">{{p.icon}}</span></div>
@@ -1079,11 +1081,23 @@
                     <div class="dt-traits" data-if="life_b != ''"><span class="ic">&#xe6a2;</span> {{life_b}}</div>
                     <div class="dt-traits" data-if="life_c != ''"><span class="ic">&#xe2a8;</span> {{life_c}}</div>
                 </div>
-                <div class="bank-button light" data-event-click="more('write', '')"><span class="ic">&#xe168;</span> [[dating.write]]</div>
-                <div class="bank-section">[[dating.where]]</div>
+                <div class="dt-actions" data-if="app_chips3.size > 0">
+                    <div class="dt-action" data-for="c : app_chips3" data-class-main="c.active" data-event-click="more(c.id, '')"><span class="ic">{{c.icon}}</span> {{c.label}}</div>
+                </div>
+                <div class="bank-hint" data-if="app_note != ''">{{app_note}}</div>
+                <div class="bank-section" data-if="app_rows3.size > 0">[[dating.where]]</div>
                 <div class="bank-row" data-for="pl : app_rows3"><div class="bank-row-ic"><span class="ic">{{pl.icon}}</span></div>
                     <div class="bank-row-body"><div class="bank-row-title">{{pl.title}}</div><div class="bank-row-detail">{{pl.detail}} · {{pl.amount}}</div></div>
                     <div class="bank-row-btn" data-event-click="more('date', pl.id)">[[dating.invite]]</div></div>
+            </div>
+            <div data-if="app_flag2 &amp;&amp; app_sel == '' &amp;&amp; app_tab == 'matches'">
+                <div class="bank-hint">[[dating.matches_hint]]</div>
+                <div class="bank-empty" data-if="app_rows2.size == 0">[[dating.no_match]]</div>
+                <div class="dt-card" data-for="p : app_rows2" data-event-click="more('sel', p.id)">
+                    <div class="chat-avatar"><img data-if="p.photo != ''" data-attr-src="p.photo"/><span data-if="p.photo == ''">{{p.icon}}</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{p.title}}</div><div class="bank-row-detail">{{p.detail}}</div></div>
+                    <div class="dt-match"><span class="ic">&#xe2a8;</span><div>{{p.amount}}</div></div>
+                </div>
             </div>
             <div data-if="app_flag2 &amp;&amp; app_sel == '' &amp;&amp; app_tab == 'us'">
                 <div class="bank-empty" data-if="!app_flag">[[dating.single]]</div>
@@ -1272,19 +1286,6 @@
                     </div>
                 </div>
             </div>
-            <div data-if="pal_tab == 'market'">
-                <div class="pal-intro"><span class="ic">&#xe470;</span><div>[[pal.market_hint]]</div></div>
-                <div class="pal-empty" data-if="pal_market.size == 0"><span class="ic">&#xe470;</span><div>[[pal.market_empty]]</div></div>
-                <div class="pal-market">
-                    <div class="pal-item" data-for="m : pal_market">
-                        <div class="pal-item-pic"><img data-if="m.photo != ''" data-attr-src="m.photo"/><span class="ic" data-if="m.photo == ''">{{m.icon}}</span></div>
-                        <div class="pal-item-price">{{m.amount}} <span class="pal-old">{{m.action}}</span></div>
-                        <div class="pal-item-title">{{m.title}}</div>
-                        <div class="pal-row-detail">{{m.detail}}</div>
-                        <div class="pal-btn wide" data-event-click="pal('buy', m.id)">[[pal.buy]]</div>
-                    </div>
-                </div>
-            </div>
             <div data-if="pal_tab == 'me'">
                 <div class="pal-profile">
                     <div class="pal-cover"></div>
@@ -1312,7 +1313,6 @@
                 <div class="pal-nav-btn" data-class-active="pal_tab == 'feed'" data-event-click="pal('tab', 'feed')"><span class="ic">&#xe2c4;</span><div>[[pal.tab.feed]]</div></div>
                 <div class="pal-nav-btn" data-class-active="pal_tab == 'groups'" data-event-click="pal('tab', 'groups')"><span class="ic">&#xe68e;</span><div>[[pal.tab.groups]]</div></div>
                 <div class="pal-nav-btn" data-class-active="pal_tab == 'events'" data-event-click="pal('tab', 'events')"><span class="ic">&#xe8b2;</span><div>[[pal.tab.events]]</div></div>
-                <div class="pal-nav-btn" data-class-active="pal_tab == 'market'" data-event-click="pal('tab', 'market')"><span class="ic">&#xe470;</span><div>[[pal.tab.market]]</div></div>
                 <div class="pal-nav-btn" data-class-active="pal_tab == 'me'" data-event-click="pal('tab', 'me')"><span class="ic">&#xe320;</span><div>[[pal.tab.me]]</div></div>
             </div>
         </div>
@@ -1592,7 +1592,7 @@
         <div class="social-item" data-for="i : social_items" data-if="i.category == social_category" data-class-locked="!i.usable"
              data-event-click="social_do(i.id)">
             <div class="tone" data-class-friendly="i.tone == 'friendly'" data-class-awkward="i.tone == 'awkward'" data-class-hostile="i.tone == 'hostile'"></div>
-            <div class="social-label">{{i.label}}<div class="social-reason" data-if="!i.usable">{{i.reason}}</div></div>
+            <div class="social-label">{{i.label}}<div class="social-reason" data-if="i.reason != ''">{{i.reason}}</div></div>
         </div>
     </div>
     <!-- Relations du personnage choisi (bouton de sa carte) : famille, amis, ce qu'il sait de chacun. -->

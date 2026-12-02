@@ -141,6 +141,17 @@ public:
         lotPitch_ = kDefaultLotPitch;
         glide_.reset();
     }
+    // Changement de terrain sans coupure : la vue reste exactement où elle est (même point visé, même recul, même angle),
+    // seuls le terrain de référence et ses limites changent.
+    void moveLotCamera(glm::vec2 center, float size) {
+        const glm::vec2 target = lotCenter_ + lotPan_;
+        const float distance = lotSize_ * 2.1f * lotZoom_;
+        lotCenter_ = center;
+        lotSize_ = size;
+        lotPan_ = target - center;
+        lotZoom_ = std::clamp(distance / std::max(size * 2.1f, 1.0f), minLotZoom(), 1.8f);
+        glide_.reset();
+    }
     // Caméras du terrain :
     //  - Free   : libre (comme dans les jeux de simulation de vie) : tourner, incliner, glisser, zoomer ;
     //  - Iso    : isométrique, inclinaison fixe, rotation par quarts de tour (glisser ou Q / E), zoom et glissement ;

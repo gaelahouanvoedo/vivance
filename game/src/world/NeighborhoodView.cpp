@@ -4,6 +4,8 @@
 #include "afl/renderer/Renderer.hpp"
 
 #include <algorithm>
+#include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <cmath>
@@ -412,10 +414,10 @@ std::unique_ptr<ColorMesh> lotBorder(SceneRenderer& scene, const Lot& lot) {
 } // namespace
 
 NeighborhoodView::NeighborhoodView(SceneRenderer& scene, const Neighborhood& neighborhood, int hiddenLot, int animatedLot)
-    : scene_(scene), neighborhood_(neighborhood), hiddenLot_(hiddenLot) {
+    : scene_(scene), neighborhood_(neighborhood), hiddenLot_(hiddenLot), animatedLot_(animatedLot) {
     const Neighborhood& n = neighborhood_;
     // Décors modélisés : chacun remplace l'élément simple correspondant quand son fichier est présent.
-    std::vector<std::string> replaced;
+    std::vector<std::string>& replaced = replaced_;
     for (const Neighborhood::DecorModel& decor : n.decorModels) {
         std::error_code ec;
         if (!std::filesystem::exists(decor.file, ec)) continue;
@@ -427,44 +429,44 @@ NeighborhoodView::NeighborhoodView(SceneRenderer& scene, const Neighborhood& nei
             AFL_WARN("Décor de la ville non chargé ({}) : {}", decor.file.string(), e.what());
         }
     }
-    std::vector<bool> modelled(n.lots.size(), false);
+    // Toutes les parcelles sont chargées (la vue sert à toute la partie) ; la parcelle active est choisie au dessin.
+    modelled_.assign(n.lots.size(), false);
+    std::vector<bool>& modelled = modelled_;
     for (size_t i = 0; i < n.lots.size(); ++i) {
         const Lot& lot = n.lots[i];
         std::error_code ec;
-        if (lot.model.empty() || static_cast<int>(i) == hiddenLot || !std::filesystem::exists(lot.model, ec)) continue;
+        if (lot.model.empty() || !std::filesystem::exists(lot.model, ec)) continue;
         try {
             const glm::mat4 at = glm::translate(glm::mat4(1.0f), glm::vec3(lot.center.x, 0.0f, lot.center.y));
             places_.push_back({std::make_unique<SkinnedModel>(scene, lot.model), at, static_cast<int>(i)});
             loadingPulse();  // préparation d'un lieu : l'écran de chargement continue de tourner
             modelled[i] = true;
-            // Battants du portail (fermés), sauf pour le lieu visité : la vue du terrain les anime.
+            // Battants du portail (fermés) ; pour le lieu visité, la vue du terrain les anime (detail).
             auto partsFile = lot.model;
             partsFile.replace_extension(".parts.json");
-            if (static_cast<int>(i) != animatedLot && std::filesystem::exists(partsFile, ec)) {
+            if (std::filesystem::exists(partsFile, ec)) {
                 std::ifstream in(partsFile);
                 for (const auto& p : nlohmann::json::parse(in).value("parts", nlohmann::json::array())) {
                     places_.push_back({std::make_unique<SkinnedModel>(scene, partsFile.parent_path() / p.value("file", std::string())), at,
-                                       static_cast<int>(i)});
+                                       static_cast<int>(i), true, p.contains("slide") || p.contains("hinge") || p.contains("swing")});
                 }
             }
             // Meubles du lieu (catalogue, à part du bâtiment, comme dans les maisons) : la vue du terrain les dessine en visite.
-            if (static_cast<int>(i) != animatedLot) {
-                for (auto& [file, m] : readLotFurniture(lot.model)) {
-                    if (!std::filesystem::exists(file, ec)) continue;
-                    auto model = std::make_unique<SkinnedModel>(scene, file);
-                    const glm::mat4 placed = at * m * furnitureBase(model->boundsMin(), model->boundsMax());
-                    places_.push_back({std::move(model), placed, static_cast<int>(i)});
-                }
+            for (auto& [file, m] : readLotFurniture(lot.model)) {
+                if (!std::filesystem::exists(file, ec)) continue;
+                auto model = std::make_unique<SkinnedModel>(scene, file);
+                const glm::mat4 placed = at * m * furnitureBase(model->boundsMin(), model->boundsMax());
+                places_.push_back({std::move(model), placed, static_cast<int>(i), true});
             }
             // Éléments fixes exportés à part (enclos, appareils, étagères) : dessinés par la vue du terrain en visite.
             auto fixturesFile = lot.model;
             fixturesFile.replace_extension(".fixtures.json");
-            if (static_cast<int>(i) != animatedLot && std::filesystem::exists(fixturesFile, ec)) {
+            if (std::filesystem::exists(fixturesFile, ec)) {
                 std::ifstream in(fixturesFile);
                 for (const auto& fx : nlohmann::json::parse(in).value("fixtures", nlohmann::json::array())) {
                     const std::string m = fx.value("model", std::string());
                     if (m.empty()) continue;
-                    places_.push_back({std::make_unique<SkinnedModel>(scene, fixturesFile.parent_path() / m), at, static_cast<int>(i)});
+                    places_.push_back({std::make_unique<SkinnedModel>(scene, fixturesFile.parent_path() / m), at, static_cast<int>(i), true});
                 }
             }
         } catch (const std::exception& e) {
@@ -475,14 +477,15 @@ NeighborhoodView::NeighborhoodView(SceneRenderer& scene, const Neighborhood& nei
     for (size_t i = 0; i < n.lots.size(); ++i) {
         const Lot& lot = n.lots[i];
         std::error_code ec;
-        if (lot.houseModel.empty() || static_cast<int>(i) == hiddenLot || !std::filesystem::exists(lot.houseModel / "parts.json", ec)) continue;
+        if (lot.houseModel.empty() || !std::filesystem::exists(lot.houseModel / "parts.json", ec)) continue;
         try {
             std::ifstream in(lot.houseModel / "parts.json");
             const auto manifest = nlohmann::json::parse(in);
             const glm::mat4 at = glm::translate(glm::mat4(1.0f), glm::vec3(lot.center.x, 0.0f, lot.center.y));
             for (const auto& p : manifest.value("parts", nlohmann::json::array())) {
                 if (p.value("side", std::string()) == "interior") continue;  // vu du ciel : l'extérieur seulement
-                places_.push_back({std::make_unique<SkinnedModel>(scene, lot.houseModel / p.value("file", std::string())), at, static_cast<int>(i)});
+                places_.push_back({std::make_unique<SkinnedModel>(scene, lot.houseModel / p.value("file", std::string())), at, static_cast<int>(i),
+                                   false, p.contains("slide") || p.contains("hinge") || p.contains("swing")});
             }
             modelled[i] = true;
         } catch (const std::exception& e) {
@@ -491,23 +494,239 @@ NeighborhoodView::NeighborhoodView(SceneRenderer& scene, const Neighborhood& nei
     }
     // Lampes des lieux et des maisons : triangles des globes regroupés par case de 0,8 m (un globe = un point lumineux).
     {
-        std::map<std::tuple<int, int, int>, std::pair<glm::vec3, int>> globes;
+        std::map<std::tuple<int, int, int>, std::tuple<glm::vec3, int, int>> globes;   // case -> somme, nombre, parcelle
         for (const Place& place : places_) {
             place.model->forEachTriangle([&](const glm::vec3& a, const glm::vec3& b, const glm::vec3& c) {
                 const glm::vec3 m = glm::vec3(place.transform * glm::vec4((a + b + c) / 3.0f, 1.0f));
                 auto& g = globes[{static_cast<int>(std::floor(m.x / 0.8f)), static_cast<int>(std::floor(m.y / 0.8f)),
                                   static_cast<int>(std::floor(m.z / 0.8f))}];
-                g.first += m;
-                ++g.second;
+                std::get<0>(g) += m;
+                ++std::get<1>(g);
+                std::get<2>(g) = place.lot;
             }, "LAMPE_lumiere");
         }
         // Un globe à cheval sur plusieurs cases : ses morceaux proches (moins de 0,9 m) ne font qu'une lampe.
         for (const auto& [cell, g] : globes) {
-            const glm::vec3 p = g.first / static_cast<float>(g.second);
-            if (std::ranges::none_of(lamps_, [&](const glm::vec3& q) { return glm::distance(p, q) < 0.9f; })) lamps_.push_back(p);
+            const glm::vec3 p = std::get<0>(g) / static_cast<float>(std::get<1>(g));
+            if (std::ranges::none_of(lamps_, [&](const auto& q) { return glm::distance(p, q.second) < 0.9f; })) lamps_.emplace_back(std::get<2>(g), p);
         }
         AFL_INFO("Ville : {} lampes de lieux et de maisons", lamps_.size());
     }
+    computeParking();
+    buildGround();
+}
+
+const std::vector<glm::vec3>& NeighborhoodView::parking(int lot) const {
+    static const std::vector<glm::vec3> kNone;
+    return lot >= 0 && static_cast<size_t>(lot) < parking_.size() ? parking_[static_cast<size_t>(lot)] : kNone;
+}
+
+void NeighborhoodView::computeParking() {
+    const Neighborhood& n = neighborhood_;
+    parking_.assign(n.lots.size(), {});
+    constexpr float kCell = 0.25f;     // grille d'occupation (m)
+    constexpr float kCarWidth = 2.3f;  // place : largeur d une voiture (1,9 m) et une marge
+    constexpr float kCarLength = 4.7f;
+    constexpr float kInset = 0.3f;     // derrière la clôture
+    constexpr float kLow = 0.15f;      // plus bas : sol, gazon, allée (on y roule)
+    // Plus haut : branches, toit (on passe dessous) ; dans une maison, l'auvent de l'abri à voiture (2,1 m) ; dans un
+    // lieu public, rien de plus bas que 3 m (parasols, tonnelles, stores : une voiture ne s'y gare pas).
+    const auto highOf = [&](int lot) { return n.lots[static_cast<size_t>(lot)].kind == "home" ? 2.1f : 3.0f; };
+    struct Grid {
+        glm::vec2 lo{0.0f};
+        int nx = 0, nz = 0;
+        std::vector<uint8_t> blocked;
+        float ground = 0.0f;   // haut du sol modélisé (gazon, dallage, sable) : la dalle des places est posée dessus
+    };
+    std::vector<Grid> grids(n.lots.size());
+    for (size_t i = 0; i < n.lots.size(); ++i) {
+        const Lot& lot = n.lots[i];
+        if (lot.kind == "land") continue;   // terrain nu : rien n'y est garé
+        Grid& g = grids[i];
+        g.lo = lot.center - lot.size * 0.5f;
+        g.nx = static_cast<int>(std::ceil(lot.size.x / kCell));
+        g.nz = static_cast<int>(std::ceil(lot.size.y / kCell));
+        g.blocked.assign(static_cast<size_t>(g.nx) * static_cast<size_t>(g.nz), 0);
+    }
+    // Cases touchées par un triangle (projeté au sol, avec une marge d'une demi-case : les murs verticaux comptent).
+    const auto mark = [&](Grid& g, glm::vec2 a, glm::vec2 b, glm::vec2 c) {
+        const glm::vec2 lo = glm::min(a, glm::min(b, c)), hi = glm::max(a, glm::max(b, c));
+        const int x0 = std::max(0, static_cast<int>(std::floor((lo.x - g.lo.x) / kCell - 0.5f)));
+        const int x1 = std::min(g.nx - 1, static_cast<int>(std::floor((hi.x - g.lo.x) / kCell + 0.5f)));
+        const int z0 = std::max(0, static_cast<int>(std::floor((lo.y - g.lo.y) / kCell - 0.5f)));
+        const int z1 = std::min(g.nz - 1, static_cast<int>(std::floor((hi.y - g.lo.y) / kCell + 0.5f)));
+        if (x0 > x1 || z0 > z1) return;
+        const auto cross = [](glm::vec2 u, glm::vec2 v) { return u.x * v.y - u.y * v.x; };
+        const auto segDist = [](glm::vec2 p, glm::vec2 s0, glm::vec2 s1) {
+            const glm::vec2 d = s1 - s0;
+            const float t = std::clamp(glm::dot(p - s0, d) / std::max(glm::dot(d, d), 1e-8f), 0.0f, 1.0f);
+            return glm::distance(p, s0 + d * t);
+        };
+        const float area = cross(b - a, c - a);
+        for (int z = z0; z <= z1; ++z) {
+            for (int x = x0; x <= x1; ++x) {
+                uint8_t& cell = g.blocked[static_cast<size_t>(z) * static_cast<size_t>(g.nx) + static_cast<size_t>(x)];
+                if (cell) continue;
+                const glm::vec2 p = g.lo + (glm::vec2(static_cast<float>(x), static_cast<float>(z)) + 0.5f) * kCell;
+                bool hit = false;
+                if (std::abs(area) > 1e-6f) {
+                    const float w0 = cross(b - p, c - p) / area, w1 = cross(c - p, a - p) / area;
+                    hit = w0 >= 0.0f && w1 >= 0.0f && w0 + w1 <= 1.0f;
+                }
+                if (!hit) hit = std::min({segDist(p, a, b), segDist(p, b, c), segDist(p, c, a)}) < kCell * 0.6f;
+                if (hit) cell = 1;
+            }
+        }
+    };
+    for (const Place& place : places_) {
+        if (place.gate || place.lot < 0 || grids[static_cast<size_t>(place.lot)].blocked.empty()) continue;
+        Grid& g = grids[static_cast<size_t>(place.lot)];
+        const float kHigh = highOf(place.lot);
+        const auto world = [&](const glm::vec3& v) { return glm::vec3(place.transform * glm::vec4(v, 1.0f)); };
+        place.model->forEachTriangle([&](const glm::vec3& a, const glm::vec3& b, const glm::vec3& c) {
+            const glm::vec3 wa = world(a), wb = world(b), wc = world(c);
+            const float lo = std::min({wa.y, wb.y, wc.y}), hi = std::max({wa.y, wb.y, wc.y});
+            if (hi < kLow) g.ground = std::max(g.ground, hi);
+            if (hi < kLow || lo > kHigh) return;
+            mark(g, {wa.x, wa.z}, {wb.x, wb.z}, {wc.x, wc.z});
+        }, {}, "PLANTE_gazon");   // brins de gazon : on roule dessus (l'allée est posée par-dessus)
+        place.model->forEachTriangle([&](const glm::vec3& a, const glm::vec3& b, const glm::vec3& c) {   // bassins, mer
+            const glm::vec3 wa = world(a), wb = world(b), wc = world(c);
+            mark(g, {wa.x, wa.z}, {wb.x, wb.z}, {wc.x, wc.z});
+        }, "EAU_");
+    }
+    size_t total = 0;
+    std::string summary;
+    for (size_t i = 0; i < n.lots.size(); ++i) {
+        const Lot& lot = n.lots[i];
+        const Grid& g = grids[i];
+        if (g.blocked.empty()) continue;
+        const auto blocked = [&](glm::vec2 p) {
+            const int x = static_cast<int>(std::floor((p.x - g.lo.x) / kCell)), z = static_cast<int>(std::floor((p.y - g.lo.y) / kCell));
+            if (x < 0 || z < 0 || x >= g.nx || z >= g.nz) return true;
+            return g.blocked[static_cast<size_t>(z) * static_cast<size_t>(g.nx) + static_cast<size_t>(x)] != 0;
+        };
+        // Développement : VIVANCE_PARKING_DEBUG=1 écrit la grille d'occupation de chaque parcelle (build/parking/<id>.pgm).
+        if (std::getenv("VIVANCE_PARKING_DEBUG")) {
+            std::filesystem::create_directories("parking");
+            std::ofstream img("parking/" + lot.id + ".pgm", std::ios::binary);
+            img << "P5\n" << g.nx << " " << g.nz << "\n255\n";
+            for (uint8_t b : g.blocked) img.put(static_cast<char>(b ? 0 : 255));
+        }
+        // Côtés de la parcelle bordés par une rue (une route à moins de 6 m de la clôture : trottoir et accotement).
+        std::vector<glm::vec2> sides;
+        for (const glm::vec2 d : {glm::vec2(0.0f, 1.0f), glm::vec2(0.0f, -1.0f), glm::vec2(1.0f, 0.0f), glm::vec2(-1.0f, 0.0f)}) {
+            const float half = std::abs(glm::dot(d, lot.size)) * 0.5f, across = std::abs(glm::dot(glm::vec2(-d.y, d.x), lot.size)) * 0.5f;
+            bool street = false;
+            for (float t = -across + 1.0f; t <= across - 1.0f && !street; t += 2.0f) {
+                const glm::vec2 p = lot.center + d * (half + 1.5f) + glm::vec2(-d.y, d.x) * t;
+                for (const Polyline& r : n.roads) {
+                    for (size_t k = 0; k + 1 < r.points.size() && !street; ++k) {
+                        const glm::vec2 s = r.points[k + 1] - r.points[k];
+                        const float u = std::clamp(glm::dot(p - r.points[k], s) / std::max(glm::dot(s, s), 1e-6f), 0.0f, 1.0f);
+                        street = glm::distance(p, r.points[k] + s * u) < r.width * 0.5f + 5.0f;
+                    }
+                }
+            }
+            if (street) sides.push_back(d);
+        }
+        if (sides.empty()) sides.push_back(streetSide(lot, n.roads));
+        const size_t most = lot.kind == "home" ? (lot.units.empty() ? 2u : 4u) : 8u;
+        auto& spots = parking_[i];
+        for (const glm::vec2 out : sides) {
+            const glm::vec2 across{-out.y, out.x};
+            const float half = std::abs(glm::dot(out, lot.size)) * 0.5f, width = std::abs(glm::dot(across, lot.size)) * 0.5f;
+            const glm::vec2 front = lot.center + out * half;
+            // Pour chaque position le long de la clôture : profondeur libre depuis la clôture, sur la largeur d'une voiture.
+            struct Candidate {
+                float u;
+                float score;
+            };
+            std::vector<Candidate> candidates;
+            for (float u = -width + kCarWidth * 0.5f + 0.3f; u <= width - kCarWidth * 0.5f - 0.3f; u += kCell) {
+                bool free = true;
+                for (float depth = 0.05f; depth <= kInset + kCarLength && free; depth += kCell * 0.5f) {
+                    for (float w = -kCarWidth * 0.5f; w <= kCarWidth * 0.5f + 1e-3f && free; w += kCell * 0.5f) {
+                        free = !blocked(front - out * depth + across * (u + w));
+                    }
+                }
+                if (free) candidates.push_back({u, std::abs(u)});
+            }
+            // Les places les plus proches du milieu de la façade d'abord (l'allée devant le portail), sans se chevaucher.
+            std::ranges::sort(candidates, {}, &Candidate::score);
+            std::vector<float> chosen;
+            for (const Candidate& c : candidates) {
+                if (spots.size() >= most) break;
+                if (std::ranges::any_of(chosen, [&](float u) { return std::abs(u - c.u) < kCarWidth + 0.2f; })) continue;
+                chosen.push_back(c.u);
+                const glm::vec2 p = front - out * (kInset + kCarLength * 0.5f) + across * c.u;
+                // Garée nez vers la maison (elle est entrée en marche avant) : elle roule dans le sens -out.
+                spots.emplace_back(p.x, p.y, std::atan2(out.x, out.y));
+            }
+        }
+        total += spots.size();
+        summary += " " + lot.id + ":" + std::to_string(spots.size());
+        if (spots.empty() && (lot.kind == "home" || lot.kind == "public" || lot.kind == "leisure")) {
+            AFL_INFO("Stationnement : aucune place dans la parcelle {}", lot.id);
+        }
+    }
+    AFL_INFO("Stationnement : {} places dans les parcelles ({})", total, summary);
+    // Les places deviennent un vrai stationnement : dalle d'enrobé bordée de lignes blanches ; le gazon dessous est caché.
+    ColorMeshBuilder pads, lines;
+    const glm::vec4 asphalt{0.36f, 0.36f, 0.38f, 1.0f}, paint{0.93f, 0.93f, 0.90f, 1.0f};
+    for (size_t i = 0; i < parking_.size(); ++i) {
+        const float y = std::min(grids[i].ground, 0.12f) + 0.025f;
+        for (const glm::vec3& s : parking_[i]) {
+            const glm::vec2 c{s.x, s.y};
+            const glm::vec2 along{-std::sin(s.z), -std::cos(s.z)};   // sens de la voiture (nez)
+            const glm::vec2 side{-along.y, along.x};
+            pads.ribbon({c - along * 2.7f, c + along * 2.7f}, 2.7f, y, asphalt);
+            for (const float k : {-1.25f, 1.25f}) lines.ribbon({c + side * k - along * 2.5f, c + side * k + along * 2.5f}, 0.12f, y + 0.005f, paint);
+        }
+        if (parking_[i].empty()) continue;
+        for (Place& place : places_) {
+            if (place.lot != static_cast<int>(i)) continue;
+            const glm::mat4 t = place.transform;
+            const auto& spots = parking_[i];
+            place.model->hideMaterialWhere("PLANTE_gazon", [&](const glm::vec3& v) {
+                const glm::vec3 w = glm::vec3(t * glm::vec4(v, 1.0f));
+                return std::ranges::any_of(spots, [&](const glm::vec3& s) { return underParkingPad(s, {w.x, w.z}); });
+            });
+        }
+    }
+    if (total > 0) {
+        parkingPads_ = std::make_unique<ColorMesh>(scene_, pads);
+        parkingLines_ = std::make_unique<ColorMesh>(scene_, lines);
+    }
+}
+
+bool NeighborhoodView::underParkingPad(const glm::vec3& spot, glm::vec2 p) {
+    const glm::vec2 along{-std::sin(spot.z), -std::cos(spot.z)};
+    const glm::vec2 d = p - glm::vec2(spot.x, spot.y);
+    return std::abs(glm::dot(d, along)) < 2.8f && std::abs(glm::dot(d, glm::vec2(-along.y, along.x))) < 1.45f;
+}
+
+void NeighborhoodView::setActiveLot(int hiddenLot, int animatedLot) {
+    animatedLot_ = animatedLot;
+    if (hiddenLot == hiddenLot_ && world_) return;
+    hiddenLot_ = hiddenLot;
+    buildGround();
+}
+
+std::vector<glm::vec3> NeighborhoodView::lamps() const {
+    std::vector<glm::vec3> out;
+    for (const auto& [lot, p] : lamps_) {
+        if (lot != hiddenLot_) out.push_back(p);
+    }
+    return out;
+}
+
+void NeighborhoodView::buildGround() {
+    const Neighborhood& n = neighborhood_;
+    SceneRenderer& scene = scene_;
+    const std::vector<std::string>& replaced = replaced_;
+    const std::vector<bool>& modelled = modelled_;
+    borders_.clear();
     auto isReplaced = [&](std::string_view what) { return std::ranges::find(replaced, what) != replaced.end(); };
     const bool modelSea = isReplaced("sea");
     const bool modelForest = isReplaced("forest");
@@ -686,6 +905,8 @@ void NeighborhoodView::draw(VkCommandBuffer cmd) const {
     const glm::mat4 identity(1.0f);
     scene_.bindColor(cmd, SceneRenderer::Phase::Opaque);
     ground_->draw(cmd, identity, glm::vec4(1.0f), true, 15.0f);  // herbe : gazon détaillé (shaders/surface.glsl)
+    if (parkingPads_) parkingPads_->draw(cmd, identity, glm::vec4(1.0f), true, 16.0f);    // places : enrobé
+    if (parkingLines_) parkingLines_->draw(cmd, identity, glm::vec4(1.0f), true, 19.0f);  // et marquage
     world_->draw(cmd, identity, glm::vec4(1.0f), true);  // routes, plage, eau, volumes : jour et nuit
     if (!decors_.empty() || !places_.empty() || vehicle_) {
         scene_.bindMesh(cmd, SceneRenderer::Phase::Opaque);
@@ -699,8 +920,11 @@ void NeighborhoodView::draw(VkCommandBuffer cmd) const {
             if (seen(*decor.model, identity)) decor.model->draw(cmd, identity, SceneRenderer::Phase::Opaque);
         }
         scene_.renderer().gpuMark("·décors");
+        const auto shown = [&](const Place& place) {
+            return place.lot != hiddenLot_ && !(place.detail && place.lot == animatedLot_) && seen(*place.model, place.transform);
+        };
         for (const Place& place : places_) {
-            if (seen(*place.model, place.transform)) place.model->draw(cmd, place.transform, SceneRenderer::Phase::Opaque, false, lampGlow_);
+            if (shown(place)) place.model->draw(cmd, place.transform, SceneRenderer::Phase::Opaque, false, lampGlow_);
         }
         scene_.renderer().gpuMark("·lieux");
         if (vehicle_) vehicle_->draw(cmd, vehicleTransform_, SceneRenderer::Phase::Opaque);
@@ -709,7 +933,7 @@ void NeighborhoodView::draw(VkCommandBuffer cmd) const {
             if (decor.outline && seen(*decor.model, identity)) decor.model->draw(cmd, identity, SceneRenderer::Phase::Outline);
         }
         for (const Place& place : places_) {
-            if (seen(*place.model, place.transform)) place.model->draw(cmd, place.transform, SceneRenderer::Phase::Outline);
+            if (shown(place)) place.model->draw(cmd, place.transform, SceneRenderer::Phase::Outline);
         }
         if (vehicle_) vehicle_->draw(cmd, vehicleTransform_, SceneRenderer::Phase::Outline);
         scene_.bindColor(cmd, SceneRenderer::Phase::Opaque);

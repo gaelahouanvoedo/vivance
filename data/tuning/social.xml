@@ -16,7 +16,9 @@
   - activity : activité pour la personnalité (traits : chat par défaut, joke, comfort, argue, deep_talk).
   - cooldown : seule, minutes de jeu avant de la refaire (se saluer : une fois par demi-journée).
   - moodlet / fail_moodlet : modificateurs d'humeur (emotions.xml), pour les deux.
-  Textes : social.<id> (nom), social.category.<id>, social.tone.<tone>.
+  - stranger : possible avant de s'être présentés (sinon : verrouillée, « Présentez-vous d'abord ») ;
+    introduce : « Se présenter » (réussie : ils se connaissent ; elle disparaît ensuite). La famille se connaît.
+  Textes : social.<id> (nom), social.category.<id>, social.tone.<tone>, social.vibe.<id>.
 -->
 <Social>
   <!-- Hygiène de celui qui parle : sous smelly, la discussion a smelly_penalty points de chance en moins et rapporte
@@ -34,6 +36,42 @@
   <Familiarity per_minute="0.25" max_per_talk="4" decay="0.5"/>
   <Fade after_days="7" per_day="1" family_per_day="0.3" floor="0.5"/>
   <Hygiene smelly="15" smelly_penalty="20" filthy="5" filthy_penalty="40" gain_scale="0.5"/>
+  <!-- Ambiance de la conversation : chaque échange en laisse une entre les deux (réussi : amicale, drôle si humour,
+       romantique si romance ; raté ou gênant : gênante ; dispute : tendue). Elle dure `minutes` minutes de jeu et
+       ajoute aux échanges suivants les points de chance de `bonus` (catégorie:points ; all : les autres catégories).
+       Elle s'affiche dans la fenêtre de discussion (textes social.vibe.<id>). -->
+  <Vibes minutes="60">
+    <Vibe id="friendly" bonus="all:5 conflict:-5"/>
+    <Vibe id="funny" bonus="humor:12 chitchat:6 topics:6 affection:4 romance:4 conflict:-8 all:3"/>
+    <Vibe id="romantic" bonus="romance:12 affection:8 conflict:-10 all:3"/>
+    <Vibe id="awkward" bonus="all:-8"/>
+    <Vibe id="tense" bonus="conflict:5 all:-15"/>
+  </Vibes>
+  <!-- Sujets de conversation (catégorie « Sujets ») : « Parler de … », un par goût listé (preferences.xml). Chance de
+       base success ; + liked si l'autre aime ce sujet, - disliked s'il le déteste, + passion si celui qui parle
+       l'aime ; on apprend ce que l'autre en pense. Textes : social.topic_<goût>. -->
+  <Topics success="55" friendship="6" fail_friendship="-4" liked="30" disliked="35" passion="8" minutes="15" too_early="-25"
+          needs="social:90 fun:20" moodlet="good_chat" fail_moodlet="awkward_chat">
+    <Topic pref="cooking"/>
+    <Topic pref="painting"/>
+    <Topic pref="playing_music"/>
+    <Topic pref="fitness"/>
+    <Topic pref="reading"/>
+    <Topic pref="video_games"/>
+    <Topic pref="dancing"/>
+    <Topic pref="gardening"/>
+    <Topic pref="programming"/>
+    <Topic pref="hiking"/>
+    <Topic pref="photography"/>
+    <Topic pref="afrobeats"/>
+    <Topic pref="amapiano"/>
+    <Topic pref="hiphop"/>
+    <Topic pref="rnb"/>
+    <Topic pref="jazz"/>
+    <Topic pref="classical"/>
+    <Topic pref="electro"/>
+    <Topic pref="pop"/>
+  </Topics>
   <Friendship>
     <Level id="enemy" min="-100"/>
     <Level id="dislike" min="-60"/>
@@ -51,6 +89,7 @@
   <Categories>
     <Category id="chitchat" icon="e16e"/>
     <Category id="know" icon="e2dc"/>
+    <Category id="topics" icon="e340"/>
     <Category id="humor" icon="e436"/>
     <Category id="affection" icon="e2a8"/>
     <Category id="romance" icon="e2aa"/>
@@ -58,12 +97,13 @@
   </Categories>
 
   <!-- Bavarder -->
-  <Interaction id="greet" category="chitchat" tone="friendly" anim="ShakeHands" minutes="2" success="92" friendship="2" fail_friendship="-1" cooldown="720" needs="social:300 fun:30" autonomous="true"/>
+  <Interaction id="greet" stranger="true" category="chitchat" tone="friendly" anim="ShakeHands" minutes="2" success="92" friendship="2" fail_friendship="-1" cooldown="720" needs="social:300 fun:30" autonomous="true"/>
   <!-- Avec un bébé (baby="true" : les seules possibles avec lui ; un bébé n'en lance jamais). -->
-  <Interaction id="baby_talk" category="affection" tone="friendly" anim="Talk" minutes="10" success="95" friendship="4" fail_friendship="0" baby="true" needs="social:90 fun:20" moodlet="good_chat" autonomous="true" cooldown="120"/>
-  <Interaction id="tickle" category="humor" tone="friendly" anim="Point" minutes="5" success="90" friendship="5" fail_friendship="-1" baby="true" needs="social:80 fun:60" moodlet="good_chat" autonomous="true" cooldown="120"/>
-  <Interaction id="small_talk" category="chitchat" tone="friendly" anim="Talk" minutes="15" success="80" friendship="4" fail_friendship="-2" cooldown="120" needs="social:90 fun:15" autonomous="true" moodlet="good_chat"/>
-  <Interaction id="talk_weather" category="chitchat" tone="friendly" anim="Talk_2" minutes="10" success="85" friendship="3" fail_friendship="-1" cooldown="360" needs="social:80 fun:10" autonomous="true"/>
+  <Interaction id="baby_talk" stranger="true" category="affection" tone="friendly" anim="Talk" minutes="10" success="95" friendship="4" fail_friendship="0" baby="true" needs="social:90 fun:20" moodlet="good_chat" autonomous="true" cooldown="120"/>
+  <Interaction id="tickle" stranger="true" category="humor" tone="friendly" anim="Point" minutes="5" success="90" friendship="5" fail_friendship="-1" baby="true" needs="social:80 fun:60" moodlet="good_chat" autonomous="true" cooldown="120"/>
+  <Interaction id="introduce" category="chitchat" tone="friendly" anim="ShakeHands" minutes="5" success="94" friendship="4" fail_friendship="-1" introduce="true" needs="social:120 fun:10" autonomous="true" moodlet="got_to_know"/>
+  <Interaction id="small_talk" stranger="true" category="chitchat" tone="friendly" anim="Talk" minutes="15" success="80" friendship="4" fail_friendship="-2" cooldown="120" needs="social:90 fun:15" autonomous="true" moodlet="good_chat"/>
+  <Interaction id="talk_weather" stranger="true" category="chitchat" tone="friendly" anim="Talk_2" minutes="10" success="85" friendship="3" fail_friendship="-1" cooldown="360" needs="social:80 fun:10" autonomous="true"/>
   <Interaction id="talk_day" category="chitchat" tone="friendly" anim="Talk" minutes="15" success="75" friendship="5" fail_friendship="-2" min_friendship="-20" needs="social:90 fun:10" moodlet="good_chat"/>
   <!-- Faire connaissance : on découvre l'autre ; trop tôt, les questions personnelles gênent. -->
   <Interaction id="get_to_know" category="know" tone="friendly" anim="Talk" minutes="15" success="78" friendship="5" fail_friendship="-2" reveals="trait" cooldown="120" needs="social:90 fun:12" autonomous="true" moodlet="got_to_know"/>

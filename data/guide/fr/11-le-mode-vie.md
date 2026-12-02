@@ -327,10 +327,10 @@ une partie rechargée retrouve exactement le même ciel. Il ne neige jamais.
 
 ## Discuter et se connaître
 
-Cliquez sur une autre personne : un menu propose des discussions rangées en **six catégories** (onglets) :
-**Bavarder** (saluer, bavarder, parler du temps, demander comment s'est passée sa journée), **Faire connaissance**
-(lui demander ce qu'il aime, ce qu'il n'aime pas, parler de ses rêves), **Humour**, **Affection**, **Romance** et
-**Conflit**. La pastille indique le ton : verte (amical), jaune (gênant), rouge (hostile). Votre personnage va jusqu'à
+Cliquez sur une autre personne : un menu propose des discussions rangées en **sept catégories** (onglets) :
+**Bavarder** (saluer, se présenter, bavarder, parler du temps, demander comment s'est passée sa journée), **Faire
+connaissance** (lui demander ce qu'il aime, ce qu'il n'aime pas, parler de ses rêves), **Sujets de conversation**,
+**Humour**, **Affection**, **Romance** et **Conflit**. La pastille indique le ton : verte (amical), jaune (gênant), rouge (hostile). Votre personnage va jusqu'à
 l'autre, qui s'arrête et se tourne vers lui ; des **bulles** au-dessus de leurs têtes montrent qu'ils parlent, à tour de
 rôle.
 
@@ -338,6 +338,22 @@ Une discussion **réussit ou tombe à plat** selon leur relation, leur humeur à
 écoute mal), leurs traits de caractère en commun… et le moment : une question trop personnelle à quelqu'un qu'on connaît
 à peine passe mal. Réussie, elle rapproche (l'**amitié** monte) ; ratée, elle éloigne. En faisant connaissance, votre
 personnage **découvre l'autre** : un trait de caractère, ce qu'il aime ou n'aime pas, son rêve.
+
+**Se présenter d'abord** : avec quelqu'un que votre personnage ne connaît pas, seuls les échanges légers sont
+possibles (saluer, bavarder, parler du temps) ; les autres sont verrouillés (« Présentez-vous d'abord ») jusqu'à ce
+qu'il **se présente**. La famille se connaît déjà.
+
+**Sujets de conversation** : parler de cuisine, de sport, de livres, de jeux vidéo, de danse, de jardinage, de musique
+(jazz, hip-hop, pop, classique…)… Si l'autre **aime** ce sujet, c'est presque toujours un succès ; s'il le **déteste**,
+c'est presque toujours raté. Dans les deux cas, votre personnage apprend ce qu'il en pense, et le menu le rappelle
+ensuite sous le sujet (« Il ou elle adore ce sujet »). Ce que vous avez appris en faisant connaissance sert donc enfin :
+choisissez les sujets qu'il aime. Parler d'un sujet qu'on aime soi-même aide un peu (on en parle avec passion).
+
+**L'ambiance de la conversation** : chaque échange laisse une ambiance, affichée sous le nom dans le menu pendant une
+heure de jeu : **amicale** (échange réussi), **drôle** (blague réussie : l'humour et les sujets passent encore mieux),
+**romantique** (flirt réussi : la romance et l'affection aussi), **gênante** (échange raté : tout devient plus
+difficile) ou **tendue** (dispute : seuls les conflits passent bien). Enchaînez sur une bonne ambiance ; après un
+échange raté, changez de sujet ou laissez passer un moment.
 
 Certaines discussions sont **verrouillées** tant que la relation n'est pas assez forte (affection, gestes romantiques).
 La **romance** n'est possible qu'entre un homme et une femme adultes qui ne sont pas de la même famille (un couple déjà

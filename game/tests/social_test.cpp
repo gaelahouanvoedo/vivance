@@ -22,7 +22,7 @@ int main() {
     const auto file = std::filesystem::path(AFL_SOURCE_DIR) / "data" / "tuning" / "social.xml";
     const SocialTuning t = SocialTuning::load(file);
     CHECK(!t.interactions.empty());
-    CHECK(t.categories.size() == 6);
+    CHECK(t.categories.size() == 7);   // dont les sujets de conversation
     CHECK(t.friendshipLevel(0.0f) == "stranger");
     CHECK(t.friendshipLevel(40.0f) == "friend");
     CHECK(t.friendshipLevel(-80.0f) == "enemy");
@@ -46,6 +46,14 @@ int main() {
     const SocialInteraction* flirt = t.find("flirt");
     CHECK(flirt != nullptr);
     CHECK(!g.available(t, *flirt, ama, child, "").shown);       // pas proposée du tout
+    // Se présenter d'abord : avec un inconnu, seuls les échanges légers sont possibles.
+    const SocialInteraction* hello = t.find("introduce");
+    CHECK(hello != nullptr && g.available(t, *hello, ama, kofi, "").usable);
+    CHECK(g.available(t, *flirt, ama, kofi, "").reason == "introduce");
+    CHECK(g.available(t, *t.find("small_talk"), ama, kofi, "").usable);
+    CHECK(g.available(t, *t.find("get_to_know"), ama, kofi, "sibling").usable);   // la famille se connaît
+    CHECK(g.resolve(t, *hello, ama, kofi, 0.0f).success && g.find("a", "k")->introduced);
+    CHECK(!g.available(t, *hello, ama, kofi, "").shown);        // présentés : plus besoin
     const auto locked = g.available(t, *flirt, ama, kofi, "");  // proposée, mais il faut d'abord être amis
     CHECK(locked.shown && !locked.usable && locked.reason == "friendship");
 
@@ -75,6 +83,35 @@ int main() {
     const SocialOutcome bad = g.resolve(t, *talk, ama, kofi, 0.99f);
     CHECK(!bad.success);
     CHECK(g.find("a", "k")->friendship < before);
+
+    // Sujets de conversation : l'autre aime le sujet, grosse chance ; il le déteste, presque aucune ; on apprend son avis.
+    {
+        SocialGraph h;
+        h.bond("a", "k").introduced = true;
+        h.bond("a", "k").friendship = 20.0f;
+        const SocialInteraction* reading = t.find("topic_reading");
+        const SocialInteraction* cooking = t.find("topic_cooking");
+        CHECK(reading && cooking && reading->category == "topics");
+        SocialPerson kofiHates = kofi;
+        kofiHates.preferences["cooking"] = -1;
+        CHECK(h.chance(t, *reading, ama, kofi) > h.chance(t, *cooking, ama, kofiHates) + 40.0f);
+        const SocialOutcome liked = h.resolve(t, *reading, ama, kofi, 0.3f);
+        CHECK(liked.success && liked.fact == "like:reading");
+        const SocialOutcome hated = h.resolve(t, *cooking, ama, kofiHates, 0.9f);
+        CHECK(!hated.success && hated.fact == "dislike:cooking");
+        // Ambiance : l'échec laisse une ambiance gênante qui plombe la suite pendant une heure de jeu.
+        h.setNow(100);
+        const float calm = h.chance(t, *t.find("small_talk"), ama, kofi);
+        h.resolve(t, *t.find("tell_joke"), ama, kofi, 0.99f);
+        CHECK(h.vibe("a", "k") == "awkward");
+        CHECK(h.chance(t, *t.find("small_talk"), ama, kofi) < calm);
+        h.resolve(t, *t.find("tell_joke"), ama, kofi, 0.0f);
+        CHECK(h.vibe("k", "a") == "funny");
+        h.setNow(100 + t.vibeMinutes + 1);
+        CHECK(h.vibe("a", "k").empty());   // passée
+        const SocialGraph saved = SocialGraph::fromJson(h.toJson());
+        CHECK(saved.find("a", "k")->introduced && saved.find("a", "k")->vibe == "funny");
+    }
 
     // Sauvegarde : même relation, mêmes faits connus.
     const SocialGraph back = SocialGraph::fromJson(g.toJson());

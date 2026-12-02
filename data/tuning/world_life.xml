@@ -157,5 +157,8 @@
     <Role id="waiter" monthly="85000"/>
   </Staff>
   <Ambient pedestrians="6" cars="4" radius="45"/>
+  <!-- Lieux en plein air : les habitants qui y sont se voient depuis les terrains voisins (monde réel,
+       docs/plan-streaming.md) ; ils s'y promènent à une place libre du lieu, gardée avec la partie. -->
+  <Outdoor lots="parc plage piscine"/>
   <Reputation chat_good="1" chat_bad="-2" accident="-6" filthy="-1" generous="1" first_meet="0.25"/>
 </WorldLife>

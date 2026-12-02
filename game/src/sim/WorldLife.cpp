@@ -158,6 +158,10 @@ WorldLifeTuning WorldLifeTuning::load(const std::filesystem::path& file) {
         t.cars = n.attribute("cars").as_int(t.cars);
         t.ambientRadius = n.attribute("radius").as_float(t.ambientRadius);
     }
+    {
+        std::istringstream lots(root.child("Outdoor").attribute("lots").as_string());
+        for (std::string id; lots >> id;) t.outdoorLots.push_back(id);
+    }
     if (const auto n = root.child("Reputation")) {
         t.repChatGood = n.attribute("chat_good").as_float(t.repChatGood);
         t.repChatBad = n.attribute("chat_bad").as_float(t.repChatBad);
@@ -329,18 +333,26 @@ private:
             return trip;
         }
         const double km = glm::distance(positionOf(from), positionOf(to)) * ctx_.realScale / 1000.0;
+        // Monde réel : la durée du vrai chemin (routes en voiture, trottoirs à pied), aux vitesses du jeu.
+        const auto lotOf = [&](const std::string& place) { return place == kHome ? (a.family ? a.home : a.data->value("home_lot", std::string(kHome))) : place; };
+        const float drive = ctx_.pathMeters ? ctx_.pathMeters(lotOf(from), lotOf(to), false) : -1.0f;
+        const float walk = ctx_.pathMeters ? ctx_.pathMeters(lotOf(from), lotOf(to), true) : -1.0f;
+        const auto driveMinutes = [&](int estimate) {
+            return drive > 0.0f ? std::max(1, static_cast<int>(std::ceil(drive / ctx_.driveMetersPerMinute))) : estimate;
+        };
         if (carAt(a, from) && ctx_.transport && !ctx_.transport->classes.empty()) {
             // Sa voiture : même temps de route qu'un Cab, sans attente ; il paie le carburant.
             const RideQuote q = ctx_.transport->quote(ctx_.transport->classes.front(), km, 1);
-            trip.minutes = q.minutes;
+            trip.minutes = driveMinutes(q.minutes);
             trip.car = true;
             trip.fuel = fuelFor(a, km);
         } else if (km <= t_.walkKm) {
-            trip.minutes = std::max(2, static_cast<int>(std::lround(km / t_.walkSpeed * 60.0)));
+            trip.minutes = walk > 0.0f ? std::max(1, static_cast<int>(std::ceil(walk / ctx_.walkMetersPerMinute)))
+                                       : std::max(2, static_cast<int>(std::lround(km / t_.walkSpeed * 60.0)));
         } else if (ctx_.transport && !ctx_.transport->classes.empty()) {
-            // Sans voiture (ou elle est restée ailleurs) : un Cab, payé de sa poche.
+            // Sans voiture (ou elle est restée ailleurs) : un Cab, payé de sa poche (5 minutes : il vient le chercher).
             const RideQuote q = ctx_.transport->quote(ctx_.transport->classes.front(), km, 1);
-            trip = {q.minutes + 5, q.price, true};
+            trip = {driveMinutes(q.minutes) + 5, q.price, true};
         } else {
             trip.minutes = t_.busWait + static_cast<int>(std::lround(km / t_.busSpeed * 60.0));
         }

@@ -10,7 +10,12 @@
   Couples : situation des habitants adultes (sim/LifeApps assignCouples) : part de célibataires, de couples non mariés
   (le reste marié ; seniors : single_elder célibataires), part d'hommes infidèles (en couple ou mariés, sur Crushy).
 -->
+<!-- Crushy (vraie appli de rencontre) : on « aime » un profil ; sa réponse arrive entre answer_min et answer_max minutes
+     de jeu plus tard, et seulement s'il aime aussi (compatibilité, sélectivité du profil entre selectivity_min et
+     selectivity_max, traits) : alors c'est un match. On s'écrit d'abord (au moins un message chacun depuis le match)
+     avant de proposer un rendez-vous ; « On se fréquente » seulement si ce premier rendez-vous a plu. -->
 <Dating couple_at="35" propose_at="70" propose_compat="45" discover_after="2" wedding_fee="50000" anniversary_days="30">
+  <Crushy answer_min="45" answer_max="540" selectivity_min="0.2" selectivity_max="0.8"/>
   <Couples single="0.35" unmarried="0.20" single_elder="0.25" unfaithful="0.15"/>
   <!-- Vie de couple des habitants (sim/CityCouples), chances par jour : rencontre d'un célibataire, mariage (après
        marry_after jours ensemble), grossesse (jeune adulte, adulte ; pregnancy_days jours ; max_children enfants),

@@ -1,0 +1,19 @@
+{
+  "parts": [
+    {
+      "name": "door",
+      "model": "counter_shaker_door.glb",
+      "hinge": [
+        -0.49,
+        0.0,
+        0.10499999999999998
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "open": -100.0
+    }
+  ]
+}

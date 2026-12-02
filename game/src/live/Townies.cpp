@@ -389,6 +389,9 @@ std::unique_ptr<LiveMode::Sim> LiveMode::townPerson(const std::string& uid, cons
         if (announced.insert(uid).second) AFL_INFO("Habitant {} ({}) : fichiers préparés en arrière-plan", uid, role);
         return nullptr;
     }
+    // Un seul par image : les autres attendent l'image suivante (ils sont prêts, l'appelant réessaie).
+    if (deferTownies_ && role != "courier" && townBuiltThisFrame_ > 0) return nullptr;
+    ++townBuiltThisFrame_;
     auto sim = std::make_unique<Sim>();
     sim->townie = true;
     sim->member = std::numeric_limits<size_t>::max();

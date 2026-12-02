@@ -630,6 +630,56 @@
     <Variant id="chrome_noir" color="#26221F"/>
     <Variant id="noir_cognac" color="#1E1E20"/>
   </Furniture>
+  <Furniture id="office_chair_tabouret" seat="0.5" seat_z="0.12" serves="adjacent" actions="sit" category="office" name="Tabouret à roulettes" price="5000" w="1" d="1" color="#C9B3E6" description="Assise ronde rembourrée, anneau repose-pieds.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="cuir_cognac" color="#8A5532"/>
+    <Variant id="lin_gris" color="#B3B3B1"/>
+  </Furniture>
+  <Furniture id="office_chair_basique" seat="0.5" seat_z="0.12" back="-0.17" serves="adjacent" actions="sit" category="office" name="Chaise de bureau simple" price="15000" w="1" d="1" color="#C9B3E6" description="Tissu, piètement à roulettes.">
+    <Variant id="lin_gris" color="#B3B3B1"/>
+    <Variant id="lin_petrole" color="#2D5C66"/>
+    <Variant id="lin_terracotta" color="#B86B52"/>
+  </Furniture>
+  <Furniture id="office_chair_bois" seat="0.5" seat_z="0.12" back="-0.21" serves="adjacent" actions="sit" category="office" name="Chaise pivotante en bois" price="30000" w="1" d="1" color="#C9B3E6" description="Lattes cintrées, piètement en bois à roulettes.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="office_chair_maille" seat="0.5" seat_z="0.12" back="-0.25" serves="adjacent" actions="sit" category="office" name="Chaise ergonomique en maille" price="45000" w="1" d="1" color="#C9B3E6" description="Dossier en filet, soutien lombaire, accoudoirs.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="lin_petrole" color="#2D5C66"/>
+  </Furniture>
+  <Furniture id="office_chair_velours" seat="0.5" seat_z="0.12" back="-0.2" serves="adjacent" actions="sit" category="office" name="Chaise pivotante velours" price="55000" w="1" d="1" color="#C9B3E6" description="Coque à côtes, piètement doré.">
+    <Variant id="velours_vert" color="#4D6B55"/>
+    <Variant id="velours_rose" color="#D9A09B"/>
+    <Variant id="velours_bleu" color="#2E3C5E"/>
+  </Furniture>
+  <Furniture id="office_chair_banquier" seat="0.5" seat_z="0.12" back="-0.21" serves="adjacent" actions="sit" category="office" name="Fauteuil de banquier" price="60000" w="1" d="1" color="#C9B3E6" description="Bois, dossier en arc à barreaux, pivot à roulettes.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="merisier" color="#9A5B3B"/>
+  </Furniture>
+  <Furniture id="office_chair_jeu" seat="0.52" seat_z="0.12" back="-0.18" serves="adjacent" actions="sit" category="office" name="Siège de jeu" price="70000" w="1" d="1" color="#C9B3E6" description="Baquet à joues, coussins de nuque et de lombaires.">
+    <Variant id="rgb_violet" color="#9C4DF2"/>
+    <Variant id="rgb_cyan" color="#33D9F2"/>
+    <Variant id="rgb_rouge" color="#F23840"/>
+  </Furniture>
+  <Furniture id="office_chair_direction" seat="0.54" seat_z="0.12" back="-0.18" serves="adjacent" actions="sit" category="office" name="Fauteuil de direction" price="90000" w="1" d="1" color="#C9B3E6" description="Haut dossier en cuir, accoudoirs rembourrés.">
+    <Variant id="cuir_noir" color="#26221F"/>
+    <Variant id="cuir_cognac" color="#8A5532"/>
+    <Variant id="cuir_blanc" color="#EDEBE6"/>
+  </Furniture>
+  <Furniture id="office_chair_ergonomique" seat="0.5" seat_z="0.12" back="-0.25" serves="adjacent" actions="sit" category="office" name="Chaise ergonomique haut de gamme" price="120000" w="1" d="1" color="#C9B3E6" description="Appui-tête, lombaires et accoudoirs réglables.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="bouclette_gris" color="#A8A6A0"/>
+  </Furniture>
+  <Furniture id="office_chair_luxe" seat="0.49" seat_z="0.12" back="-0.2" serves="adjacent" actions="sit" category="office" name="Fauteuil alu et cuir à côtes" price="150000" w="1" d="1" color="#C9B3E6" description="Cadre d'aluminium poli, cuir tendu à boudins.">
+    <Variant id="cuir_noir" color="#26221F"/>
+    <Variant id="cuir_cognac" color="#8A5532"/>
+    <Variant id="cuir_blanc" color="#EDEBE6"/>
+  </Furniture>
   <Furniture id="toilet_eco" seat="0.46" seat_z="0.16" back="-0.12" actions="use_toilet" category="bathroom" name="WC classique" price="25000" w="1" d="1" color="#F8F6F2" description="Au sol, réservoir attenant.">
     <Variant id="blanc" color="#F1EFEA"/>
     <Variant id="blanc_chene" color="#C69C6D"/>
@@ -879,6 +929,306 @@
     <Variant id="noyer_cuir_vert" color="#5B4232"/>
     <Variant id="noyer_cuir_noir" color="#3A2A20"/>
     <Variant id="chene_cuir_cognac" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="wardrobe_penderie" actions="change_outfit" category="bedroom" name="Penderie ouverte" price="15000" w="2" d="1" color="#E4D6F2" description="Portant en tube, tablette haute, chaussures.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="laiton" color="#D4B278"/>
+  </Furniture>
+  <Furniture id="wardrobe_basique" actions="change_outfit" category="bedroom" name="Armoire deux portes" price="30000" w="1" d="1" color="#E4D6F2" description="Penderie et étagère, poignées barres.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="gris_perle" color="#C2C2C0"/>
+  </Furniture>
+  <Furniture id="wardrobe_enfant" actions="change_outfit" category="bedroom" name="Armoire d'enfant" price="50000" w="1" d="1" color="#E4D6F2" description="Petite, pastel, fronton arrondi et boutons ronds.">
+    <Variant id="rose_pale" color="#EDCCC7"/>
+    <Variant id="vert_amande" color="#B8D1AD"/>
+    <Variant id="bleu_layette" color="#BDD4EB"/>
+  </Furniture>
+  <Furniture id="wardrobe_scandinave" actions="change_outfit" category="bedroom" name="Armoire scandinave" price="70000" w="1" d="1" color="#E4D6F2" description="Deux portes à gorge sur pieds fuselés.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="blanc_chene" color="#F1EFEA"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="wardrobe_rotin" actions="change_outfit" category="bedroom" name="Armoire cannée" price="110000" w="1" d="1" color="#E4D6F2" description="Portes en cannage, cadre en bois, boutons de laiton.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="wardrobe_miroir" actions="change_outfit" category="bedroom" name="Armoire à miroir" price="120000" w="2" d="1" color="#E4D6F2" description="Trois portes dont un miroir, deux tiroirs.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="anthracite" color="#333537"/>
+  </Furniture>
+  <Furniture id="wardrobe_laque" actions="change_outfit" category="bedroom" name="Armoire laquée" price="150000" w="2" d="1" color="#E4D6F2" description="Trois portes sans poignée, socle en retrait.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="sauge" color="#9DB29D"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="wardrobe_ancienne" actions="change_outfit" category="bedroom" name="Armoire ancienne" price="180000" w="2" d="1" color="#E4D6F2" description="Corniche moulurée, portes à panneaux, pieds tournés.">
+    <Variant id="merisier" color="#9A5B3B"/>
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="blanc_laiton" color="#EDE8DC"/>
+  </Furniture>
+  <Furniture id="wardrobe_vitree" actions="change_outfit" category="bedroom" name="Armoire vitrée" price="220000" w="2" d="1" color="#E4D6F2" description="Cadre noir, portes de verre, intérieur bois éclairé.">
+    <Variant id="noir_chene" color="#1C1C1D"/>
+    <Variant id="noir_noyer" color="#1C1C1D"/>
+    <Variant id="laiton" color="#D4B278"/>
+  </Furniture>
+  <Furniture id="wardrobe_luxe" actions="change_outfit" category="bedroom" name="Grand dressing" price="350000" w="3" d="1" color="#E4D6F2" description="Noyer, quatre portes à panneaux, tiroirs, éclairage intérieur.">
+    <Variant id="noyer_laiton" color="#5B4232"/>
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="blanc_laiton" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="dresser_basique" actions="change_outfit" category="bedroom" name="Commode simple" price="15000" w="1" d="1" color="#A9DCC4" description="Trois tiroirs, poignées barres.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="gris_perle" color="#C2C2C0"/>
+  </Furniture>
+  <Furniture id="dresser_scandinave" actions="change_outfit" category="bedroom" name="Commode scandinave" price="35000" w="1" d="1" color="#A9DCC4" description="Pieds fuselés, tiroirs à gorge.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="blanc_chene" color="#F1EFEA"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="dresser_chiffonnier" actions="change_outfit" category="bedroom" name="Chiffonnier" price="45000" w="1" d="1" color="#A9DCC4" description="Haut et étroit, six petits tiroirs.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="merisier" color="#9A5B3B"/>
+    <Variant id="sauge" color="#9DB29D"/>
+  </Furniture>
+  <Furniture id="dresser_enfant" actions="change_outfit" category="bedroom" name="Commode à langer" price="50000" w="1" d="1" color="#A9DCC4" description="Pastel, trois tiroirs, plan à langer.">
+    <Variant id="rose_pale" color="#EDCCC7"/>
+    <Variant id="vert_amande" color="#B8D1AD"/>
+    <Variant id="bleu_layette" color="#BDD4EB"/>
+  </Furniture>
+  <Furniture id="dresser_rotin" actions="change_outfit" category="bedroom" name="Commode cannée" price="60000" w="1" d="1" color="#A9DCC4" description="Façades en cannage, boutons de laiton.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="dresser_industrielle" actions="change_outfit" category="bedroom" name="Casiers d'atelier" price="80000" w="1" d="1" color="#A9DCC4" description="Neuf tiroirs en métal à porte-étiquette.">
+    <Variant id="vert_atelier" color="#33543F"/>
+    <Variant id="gris_perle" color="#8C8D8F"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="dresser_large" actions="change_outfit" category="bedroom" name="Grande commode" price="90000" w="2" d="1" color="#A9DCC4" description="Six tiroirs sur deux colonnes.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="dresser_laque" actions="change_outfit" category="bedroom" name="Commode cannelée" price="120000" w="2" d="1" color="#A9DCC4" description="Laque à façade cannelée, pieds et filet de laiton.">
+    <Variant id="blanc_laiton" color="#F1EFEA"/>
+    <Variant id="terracotta" color="#B86B52"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="dresser_galbee" actions="change_outfit" category="bedroom" name="Commode galbée" price="140000" w="2" d="1" color="#A9DCC4" description="Façade bombée, pieds cambrés, dessus de marbre.">
+    <Variant id="merisier" color="#9A5B3B"/>
+    <Variant id="noyer_laiton" color="#5B4232"/>
+    <Variant id="blanc_laiton" color="#EDE8DC"/>
+  </Furniture>
+  <Furniture id="dresser_marbre" actions="change_outfit" category="bedroom" name="Commode à dessus de marbre" price="200000" w="2" d="1" color="#A9DCC4" description="Quatre tiroirs à gorge, marbre épais, socle de métal.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="bookshelf_echelle" actions="read" category="living" name="Étagère échelle" price="12000" w="1" d="1" color="#B9835A" description="Appuyée au mur, tablettes de plus en plus étroites.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="bookshelf_metal" actions="read" category="living" name="Étagère métallique" price="20000" w="1" d="1" color="#B9835A" description="Cornières et tôle, livres et boîtes.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="vert_atelier" color="#33543F"/>
+  </Furniture>
+  <Furniture id="bookshelf_cubes" actions="read" category="living" name="Étagère à cases" price="35000" w="1" d="1" color="#B9835A" description="Seize cases : livres, paniers, objets.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="bookshelf_basse" actions="read" category="living" name="Bibliothèque basse" price="45000" w="2" d="1" color="#B9835A" description="Longue et basse, le dessus sert de console.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="bookshelf_scandinave" actions="read" category="living" name="Bibliothèque scandinave" price="60000" w="1" d="1" color="#B9835A" description="Pieds fuselés, deux tiroirs, quatre tablettes.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="blanc_chene" color="#F1EFEA"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="bookshelf_industrielle" actions="read" category="living" name="Bibliothèque tubes et planches" price="90000" w="1" d="1" color="#B9835A" description="Tubes noirs et planches épaisses.">
+    <Variant id="noir_chene" color="#C69C6D"/>
+    <Variant id="noir_noyer" color="#5B4232"/>
+    <Variant id="laiton" color="#D4B278"/>
+  </Furniture>
+  <Furniture id="bookshelf_arche" actions="read" category="living" name="Bibliothèque arche" price="110000" w="1" d="1" color="#B9835A" description="Laque, sommet en arche, fond de couleur.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="sauge" color="#9DB29D"/>
+    <Variant id="bleu_nuit" color="#24324F"/>
+  </Furniture>
+  <Furniture id="bookshelf_vitree" actions="read" category="living" name="Bibliothèque vitrée" price="130000" w="1" d="1" color="#B9835A" description="Haut vitré, portes pleines en bas, corniche.">
+    <Variant id="merisier" color="#9A5B3B"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="blanc_laiton" color="#EDE8DC"/>
+  </Furniture>
+  <Furniture id="bookshelf_anglaise" actions="read" category="living" name="Bibliothèque à l'anglaise" price="240000" w="2" d="1" color="#B9835A" description="Deux cases, pilastres, corniche et échelle de laiton.">
+    <Variant id="noyer_laiton" color="#5B4232"/>
+    <Variant id="vert_foret" color="#2F4A39"/>
+    <Variant id="blanc_laiton" color="#EDE8DC"/>
+  </Furniture>
+  <Furniture id="bookshelf_mural" actions="read" category="living" name="Bibliothèque murale" price="160000" w="2" d="1" color="#B9835A" description="Toute en largeur sur deux cases, cases ouvertes et portes basses.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="anthracite" color="#333537"/>
+  </Furniture>
+  <Furniture id="floor_lamp_simple" actions="" category="living" name="Lampadaire simple" price="8000" w="1" d="1" color="#F6D776" description="Tige fine et abat-jour cylindrique.">
+    <Variant id="lin_sable_noir" color="#D9C8A8"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="lin_terracotta_chene" color="#D68C6B"/>
+  </Furniture>
+  <Furniture id="floor_lamp_papier" actions="" category="living" name="Lanterne de papier" price="15000" w="1" d="1" color="#F6D776" description="Une sphère de papier côtelé sur une tige.">
+    <Variant id="papier_blanc" color="#FAF3E1"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="ambre_laiton" color="#F2B86B"/>
+  </Furniture>
+  <Furniture id="floor_lamp_trepied" actions="" category="living" name="Lampadaire trépied" price="25000" w="1" d="1" color="#F6D776" description="Trois pieds de bois, abat-jour tambour.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="lin_sauge_laiton" color="#B3C4AD"/>
+  </Furniture>
+  <Furniture id="floor_lamp_liseuse" actions="" category="living" name="Liseuse" price="35000" w="1" d="1" color="#F6D776" description="Bras orientable et petite tête de métal pour lire.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="laiton" color="#D4B278"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="floor_lamp_rotin" actions="" category="living" name="Lampadaire en rotin" price="40000" w="1" d="1" color="#F6D776" description="Abat-jour conique tressé sur trépied fin.">
+    <Variant id="osier_naturel" color="#C7A370"/>
+    <Variant id="osier_blanc" color="#EAE6DA"/>
+    <Variant id="noir_chene" color="#3B3330"/>
+  </Furniture>
+  <Furniture id="floor_lamp_colonne" actions="" category="living" name="Lampe colonne" price="50000" w="1" d="1" color="#F6D776" description="Grand cylindre de tissu lumineux.">
+    <Variant id="lin_sable_noir" color="#D9C8A8"/>
+    <Variant id="papier_blanc" color="#FAF3E1"/>
+    <Variant id="lin_noir_laiton" color="#2E2E30"/>
+  </Furniture>
+  <Furniture id="floor_lamp_projecteur" actions="" category="living" name="Projecteur de cinéma" price="60000" w="1" d="1" color="#F6D776" description="Projecteur à volets sur trépied métal.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="chrome" color="#C9CBCF"/>
+    <Variant id="laiton" color="#D4B278"/>
+  </Furniture>
+  <Furniture id="floor_lamp_globe" actions="" category="living" name="Lampadaire globe" price="70000" w="1" d="1" color="#F6D776" description="Globe d'opaline sur une tige à rosace.">
+    <Variant id="opaline_laiton" color="#F4F1EA"/>
+    <Variant id="opaline_chrome" color="#F4F1EA"/>
+    <Variant id="fumee_noir" color="#8C8075"/>
+  </Furniture>
+  <Furniture id="floor_lamp_arc" actions="" category="living" name="Lampadaire arc" price="90000" w="1" d="1" color="#F6D776" description="Socle de marbre, grand arc, dôme au-dessus du canapé.">
+    <Variant id="marbre_chrome_dome" color="#C9CBCF"/>
+    <Variant id="marbre_noir_dome" color="#1C1C1D"/>
+    <Variant id="marbre_laiton_dome" color="#D4B278"/>
+  </Furniture>
+  <Furniture id="floor_lamp_luxe" actions="" category="living" name="Lampadaire laiton et marbre" price="150000" w="1" d="1" color="#F6D776" description="Tige à bagues, abat-jour de lin, tirettes.">
+    <Variant id="lin_sable_noir" color="#D9C8A8"/>
+    <Variant id="lin_noir_laiton" color="#2E2E30"/>
+    <Variant id="lin_sauge_laiton" color="#B3C4AD"/>
+  </Furniture>
+  <Furniture id="counter_basique" stand="0.24" actions="prepare_food" open_minutes="3" category="kitchen" name="Plan de travail — simple" price="20000" w="1" d="1" color="#A9DCC4" description="Cuisine simple : meuble bas à tiroir et porte, plan de travail.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="gris_perle" color="#C2C2C0"/>
+    <Variant id="chene" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="sink_kitchen_basique" stand="0.22" actions="wash_hands" category="kitchen" name="Évier — simple" price="30000" w="1" d="1" color="#A9DCC4" description="Cuisine simple : meuble d'évier assorti et son robinet.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="gris_perle" color="#C2C2C0"/>
+    <Variant id="chene" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="counter_scandinave" stand="0.24" actions="prepare_food" open_minutes="3" category="kitchen" name="Plan de travail — scandinave" price="40000" w="1" d="1" color="#A9DCC4" description="Cuisine scandinave : meuble bas à tiroir et porte, plan de travail.">
+    <Variant id="blanc_chene" color="#F1EFEA"/>
+    <Variant id="sauge_chene" color="#9DB29D"/>
+    <Variant id="chene" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="sink_kitchen_scandinave" stand="0.22" actions="wash_hands" category="kitchen" name="Évier — scandinave" price="55000" w="1" d="1" color="#A9DCC4" description="Cuisine scandinave : meuble d'évier assorti et son robinet.">
+    <Variant id="blanc_chene" color="#F1EFEA"/>
+    <Variant id="sauge_chene" color="#9DB29D"/>
+    <Variant id="chene" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="counter_industrielle" stand="0.24" actions="prepare_food" open_minutes="3" category="kitchen" name="Plan de travail — industrielle" price="60000" w="1" d="1" color="#A9DCC4" description="Cuisine industrielle : meuble bas à tiroir et porte, plan de travail.">
+    <Variant id="noir_inox" color="#1C1C1D"/>
+    <Variant id="anthracite_inox" color="#333537"/>
+    <Variant id="chene_inox" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="sink_kitchen_industrielle" stand="0.22" actions="wash_hands" category="kitchen" name="Évier — industrielle" price="80000" w="1" d="1" color="#A9DCC4" description="Cuisine industrielle : meuble d'évier assorti et son robinet.">
+    <Variant id="noir_inox" color="#1C1C1D"/>
+    <Variant id="anthracite_inox" color="#333537"/>
+    <Variant id="chene_inox" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="counter_laque" stand="0.24" actions="prepare_food" open_minutes="3" category="kitchen" name="Plan de travail — laquée sans poignée" price="75000" w="1" d="1" color="#A9DCC4" description="Cuisine laquée sans poignée : meuble bas à tiroir et porte, plan de travail.">
+    <Variant id="blanc_quartz" color="#F1EFEA"/>
+    <Variant id="noir_quartz" color="#1C1C1D"/>
+    <Variant id="chene_quartz" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="sink_kitchen_laque" stand="0.22" actions="wash_hands" category="kitchen" name="Évier — laquée sans poignée" price="100000" w="1" d="1" color="#A9DCC4" description="Cuisine laquée sans poignée : meuble d'évier assorti et son robinet.">
+    <Variant id="blanc_quartz" color="#F1EFEA"/>
+    <Variant id="noir_quartz" color="#1C1C1D"/>
+    <Variant id="chene_quartz" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="counter_cannee" stand="0.24" actions="prepare_food" open_minutes="3" category="kitchen" name="Plan de travail — cannée" price="85000" w="1" d="1" color="#A9DCC4" description="Cuisine cannée : meuble bas à tiroir et porte, plan de travail.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="creme_chene" color="#EDE8DC"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="sink_kitchen_cannee" stand="0.22" actions="wash_hands" category="kitchen" name="Évier — cannée" price="110000" w="1" d="1" color="#A9DCC4" description="Cuisine cannée : meuble d'évier assorti et son robinet.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="creme_chene" color="#EDE8DC"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="counter_campagne" stand="0.24" actions="prepare_food" open_minutes="3" category="kitchen" name="Plan de travail — de campagne" price="90000" w="1" d="1" color="#A9DCC4" description="Cuisine de campagne : meuble bas à tiroir et porte, plan de travail.">
+    <Variant id="creme_chene" color="#EDE8DC"/>
+    <Variant id="sauge_chene" color="#9DB29D"/>
+    <Variant id="bleu_canard" color="#1F4D57"/>
+  </Furniture>
+  <Furniture id="sink_kitchen_campagne" stand="0.22" actions="wash_hands" category="kitchen" name="Évier — de campagne" price="130000" w="1" d="1" color="#A9DCC4" description="Cuisine de campagne : meuble d'évier assorti et son robinet.">
+    <Variant id="creme_chene" color="#EDE8DC"/>
+    <Variant id="sauge_chene" color="#9DB29D"/>
+    <Variant id="bleu_canard" color="#1F4D57"/>
+  </Furniture>
+  <Furniture id="counter_rainuree" stand="0.24" actions="prepare_food" open_minutes="3" category="kitchen" name="Plan de travail — rainurée" price="100000" w="1" d="1" color="#A9DCC4" description="Cuisine rainurée : meuble bas à tiroir et porte, plan de travail.">
+    <Variant id="noyer_marbre" color="#5B4232"/>
+    <Variant id="noir_marbre" color="#1C1C1D"/>
+    <Variant id="chene_marbre_vert" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="sink_kitchen_rainuree" stand="0.22" actions="wash_hands" category="kitchen" name="Évier — rainurée" price="140000" w="1" d="1" color="#A9DCC4" description="Cuisine rainurée : meuble d'évier assorti et son robinet.">
+    <Variant id="noyer_marbre" color="#5B4232"/>
+    <Variant id="noir_marbre" color="#1C1C1D"/>
+    <Variant id="chene_marbre_vert" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="counter_beton" stand="0.24" actions="prepare_food" open_minutes="3" category="kitchen" name="Plan de travail — béton" price="110000" w="1" d="1" color="#A9DCC4" description="Cuisine béton : meuble bas à tiroir et porte, plan de travail.">
+    <Variant id="beton_noir" color="#1C1C1D"/>
+    <Variant id="beton_chene" color="#C69C6D"/>
+    <Variant id="beton_blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="sink_kitchen_beton" stand="0.22" actions="wash_hands" category="kitchen" name="Évier — béton" price="150000" w="1" d="1" color="#A9DCC4" description="Cuisine béton : meuble d'évier assorti et son robinet.">
+    <Variant id="beton_noir" color="#1C1C1D"/>
+    <Variant id="beton_chene" color="#C69C6D"/>
+    <Variant id="beton_blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="counter_shaker" stand="0.24" actions="prepare_food" open_minutes="3" category="kitchen" name="Plan de travail — anglaise" price="130000" w="1" d="1" color="#A9DCC4" description="Cuisine anglaise : meuble bas à tiroir et porte, plan de travail.">
+    <Variant id="vert_anglais" color="#33493D"/>
+    <Variant id="bleu_nuit" color="#24324F"/>
+    <Variant id="creme_chene" color="#EDE8DC"/>
+  </Furniture>
+  <Furniture id="sink_kitchen_shaker" stand="0.22" actions="wash_hands" category="kitchen" name="Évier — anglaise" price="180000" w="1" d="1" color="#A9DCC4" description="Cuisine anglaise : meuble d'évier assorti et son robinet.">
+    <Variant id="vert_anglais" color="#33493D"/>
+    <Variant id="bleu_nuit" color="#24324F"/>
+    <Variant id="creme_chene" color="#EDE8DC"/>
+  </Furniture>
+  <Furniture id="counter_luxe" stand="0.24" actions="prepare_food" open_minutes="3" category="kitchen" name="Plan de travail — noyer et marbre" price="160000" w="1" d="1" color="#A9DCC4" description="Cuisine noyer et marbre : meuble bas à tiroir et porte, plan de travail.">
+    <Variant id="noyer_marbre" color="#5B4232"/>
+    <Variant id="noir_marbre" color="#1C1C1D"/>
+    <Variant id="chene_marbre_vert" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="sink_kitchen_luxe" stand="0.22" actions="wash_hands" category="kitchen" name="Évier — noyer et marbre" price="220000" w="1" d="1" color="#A9DCC4" description="Cuisine noyer et marbre : meuble d'évier assorti et son robinet.">
+    <Variant id="noyer_marbre" color="#5B4232"/>
+    <Variant id="noir_marbre" color="#1C1C1D"/>
+    <Variant id="chene_marbre_vert" color="#C69C6D"/>
   </Furniture>
   <!-- fin des gammes de meubles -->
   <Furniture id="nightstand" category="bedroom" name="Table de chevet" price="25000" w="1" d="1" color="#F6D776"

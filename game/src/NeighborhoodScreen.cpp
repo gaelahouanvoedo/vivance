@@ -67,7 +67,7 @@ NeighborhoodScreen::NeighborhoodScreen(Game& game, nlohmann::json save)
     : Screen(game, "hood"), save_(std::move(save)) {
     neighborhoods_ = world::Neighborhood::loadAll(game_.root() / "data" / "tuning" / "neighborhoods.xml");
     const world::Neighborhood& hood = neighborhoods_.front();
-    view_ = std::make_unique<world::NeighborhoodView>(game_.scene(), hood);
+    view_ = game_.cityView(hood);
     // Lieu retiré de la ville (aire de jeux, terrains de foot et de basket, 1er décembre 2026) : une partie laissée là
     // reprend au logement, et les membres qui s'y trouvaient rentrent chez eux.
     if (const std::string home = save_.value("home", nlohmann::json::object()).value("lot", std::string()); !home.empty()) {

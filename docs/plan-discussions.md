@@ -36,6 +36,9 @@ anticipé (2025) ; à revérifier en jouant.
 
 ## Plan proposé, du plus utile au plus lourd
 
+Fait le 2 décembre 2026 : étapes 1 (sujets : `social.xml <Topics>`, interactions `topic_<goût>`), 2 (ambiance :
+`<Vibes>`, `Bond::vibe`, affichée sous le nom) et 3 (se présenter : `introduce`, `stranger`, `Bond::introduced`).
+
 1. **Sujets de conversation** : « Parler de cuisine, musique, sport… » d'après les goûts. Si l'autre aime le sujet,
    gros succès ; s'il le déteste, échec. Les goûts découverts servent enfin. (M)
 2. **Ambiance de la conversation** : chaque échange laisse une ambiance (amicale, drôle, gênante, tendue,

@@ -164,6 +164,12 @@ DatingTuning DatingTuning::load(const std::filesystem::path& file) {
     t.anniversaryDays = r.attribute("anniversary_days").as_int(t.anniversaryDays);
     t.proposeCompat = r.attribute("propose_compat").as_int(t.proposeCompat);
     t.discoverAfter = std::max(1, r.attribute("discover_after").as_int(t.discoverAfter));
+    if (const auto c = r.child("Crushy")) {
+        t.answerMin = std::max(1LL, c.attribute("answer_min").as_llong(t.answerMin));
+        t.answerMax = std::max(t.answerMin, c.attribute("answer_max").as_llong(t.answerMax));
+        t.selectivityMin = std::clamp(c.attribute("selectivity_min").as_float(t.selectivityMin), 0.0f, 1.0f);
+        t.selectivityMax = std::clamp(c.attribute("selectivity_max").as_float(t.selectivityMax), t.selectivityMin, 1.0f);
+    }
     if (const auto c = r.child("Couples")) {
         t.single = std::clamp(c.attribute("single").as_float(t.single), 0.0f, 1.0f);
         t.unmarried = std::clamp(c.attribute("unmarried").as_float(t.unmarried), 0.0f, 1.0f);
@@ -235,10 +241,12 @@ bool proposeDate(nlohmann::json& save, const std::string& uid, const std::string
                  float friendship, float romance, int compat, float roll) {
     auto& r = node(node(save, "romance"), uid);
     const std::string current = r.value("partner", std::string());
-    if (!current.empty() && current != partner && r.value("stage", std::string()) != "dating") return false;   // fidèle
+    const std::string stage = r.value("stage", std::string());
+    if (!current.empty() && current != partner && stage != "dating" && stage != "first_date") return false;   // fidèle
     const float chance = std::clamp(0.25f + friendship / 200.0f + romance / 150.0f + static_cast<float>(compat - 50) / 200.0f, 0.05f, 0.95f);
     if (roll >= chance) return false;
-    if (current != partner) r = {{"partner", partner}, {"stage", "dating"}, {"since", day}, {"dates", 0}, {"anniversaries", 0}};
+    // Nouvelle personne : d'abord un premier rendez-vous ; « on se fréquente » seulement s'il a plu.
+    if (current != partner) r = {{"partner", partner}, {"stage", "first_date"}, {"since", day}, {"dates", 0}, {"anniversaries", 0}};
     r["date"] = {{"lot", lot}, {"day", day}, {"hour", hour}};
     return true;
 }
@@ -275,6 +283,73 @@ ProposalAnswer proposeMarriage(nlohmann::json& save, const DatingTuning& tuning,
     if (compat < tuning.proposeCompat) return ProposalAnswer::LowCompat;
     r["stage"] = "engaged";
     return ProposalAnswer::Yes;
+}
+
+// ================================================================== Crushy
+namespace {
+float stableRoll(const std::string& key) {
+    return static_cast<float>(std::hash<std::string>{}(key) % 10000) / 10000.0f;
+}
+} // namespace
+
+float selectivity(const DatingTuning& tuning, const nlohmann::json& person) {
+    float s = tuning.selectivityMin + (tuning.selectivityMax - tuning.selectivityMin) * stableRoll("picky|" + person.value("uid", std::string()));
+    if (const auto it = person.find("traits"); it != person.end() && it->is_array()) {
+        for (const auto& t : *it) {
+            if (t == "passionate" || t == "outgoing" || t == "carefree" || t == "party_animal") s -= 0.12f;   // ouverts
+            if (t == "serious" || t == "ambitious" || t == "selfish" || t == "loner") s += 0.12f;            // exigeants
+        }
+    }
+    return std::clamp(s, 0.0f, 1.0f);
+}
+
+std::string likeState(const nlohmann::json& save, const std::string& uid, const std::string& other) {
+    return save.value("crushy", nlohmann::json::object()).value(uid, nlohmann::json::object()).value("likes", nlohmann::json::object())
+        .value(other, nlohmann::json::object()).value("state", std::string());
+}
+
+long long matchedAt(const nlohmann::json& save, const std::string& uid, const std::string& other) {
+    const auto l = save.value("crushy", nlohmann::json::object()).value(uid, nlohmann::json::object()).value("likes", nlohmann::json::object())
+        .value(other, nlohmann::json::object());
+    return l.value("state", std::string()) == "match" ? l.value("answer", 0LL) : -1;
+}
+
+bool like(nlohmann::json& save, const DatingTuning& tuning, const std::string& uid, const std::string& other, int compat, float picky,
+          long long minute) {
+    if (!likeState(save, uid, other).empty()) return false;
+    const std::string key = uid + "|" + other + "|" + std::to_string(minute);
+    const float chance = std::clamp(static_cast<float>(compat) / 100.0f * (1.5f - picky) - 0.1f, 0.03f, 0.95f);
+    const long long span = tuning.answerMax - tuning.answerMin;
+    const long long delay = tuning.answerMin + (span > 0 ? static_cast<long long>(stableRoll("delay|" + key) * static_cast<float>(span)) : 0);
+    node(node(node(save, "crushy"), uid), "likes")[other] = {{"state", "pending"}, {"at", minute}, {"answer", minute + delay},
+                                                               {"yes", stableRoll("yes|" + key) < chance}};
+    return true;
+}
+
+void pass(nlohmann::json& save, const std::string& uid, const std::string& other, long long minute) {
+    if (likeState(save, uid, other).empty()) node(node(node(save, "crushy"), uid), "likes")[other] = {{"state", "passed"}, {"at", minute}};
+}
+
+std::vector<std::string> dueAnswers(nlohmann::json& save, const std::string& uid, long long minute) {
+    std::vector<std::string> matched;
+    auto& likes = node(node(node(save, "crushy"), uid), "likes");
+    for (auto it = likes.begin(); it != likes.end(); ++it) {
+        auto& l = it.value();
+        if (l.value("state", std::string()) != "pending" || l.value("answer", 0LL) > minute) continue;
+        const bool yes = l.value("yes", false);
+        l["state"] = yes ? "match" : "no";
+        if (yes) matched.push_back(it.key());
+    }
+    return matched;
+}
+
+void endMatch(nlohmann::json& save, const std::string& uid, const std::string& other) {
+    auto& likes = node(node(node(save, "crushy"), uid), "likes");
+    if (likes.contains(other)) likes[other]["state"] = "ended";
+}
+
+bool firstDateWorks(int compat, float romance, float roll) {
+    return roll < std::clamp(static_cast<float>(compat) / 100.0f + romance / 200.0f, 0.15f, 0.95f);
 }
 
 // ================================================================== couples des habitants

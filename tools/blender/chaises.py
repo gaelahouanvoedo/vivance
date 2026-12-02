@@ -1,4 +1,4 @@
-"""Gamme de chaises de Vivance (une case), chacune en plusieurs coloris.
+"""Gamme de chaises de Vivance (une case) : chaises de table (chair_*) et chaises de bureau (office_chair_*).
 
 Format commun des gammes (tools/blender/gammes.py). Chaises de table : elles se collent à une table (serves="adjacent")
 et l'on y mange. Repère : X largeur, -Y = devant (vers la table), dossier vers +Y, Z en haut, sol à 0 ; centrées.
@@ -266,8 +266,229 @@ CHAIRS = {
 }
 
 
+# ----------------------------------------------------------------------------------------------- chaises de bureau
+DARK_WHEEL = "MEUBLE_peint_caoutchouc"
+
+
+def star_base(p, M, r=0.3, z=0.07, arms="metal", casters=True):
+    """Piètement étoile à cinq branches, roulettes (ou patins), vérin."""
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + math.pi / 2
+        tip = (r * math.cos(a), r * math.sin(a))
+        p.bar((0.0, 0.0, z + 0.02), (tip[0], tip[1], z), 0.018, M[arms], 8)
+        if casters:
+            p.cylinder(tip[0], tip[1], z - 0.015, z + 0.005, 0.012, 0.012, M[arms], 10)
+            p.bar((tip[0] - 0.02, tip[1], 0.028), (tip[0] + 0.02, tip[1], 0.028), 0.026, DARK_WHEEL, 14)
+        else:
+            p.cylinder(tip[0], tip[1], 0.0, z, 0.016, 0.016, M[arms], 10)
+    p.cylinder(0.0, 0.0, z, z + 0.06, 0.04, 0.03, M[arms], 20)
+
+
+def lift(p, M, z0, z1):
+    p.cylinder(0.0, 0.0, z0, z0 + 0.15, 0.028, 0.028, "CITY_dark", 16)
+    p.cylinder(0.0, 0.0, z0 + 0.15, z1, 0.018, 0.018, M["metal"], 16)
+    p.box(-0.1, -0.1, z1 - 0.03, 0.1, 0.1, z1, "CITY_dark", 0.006)
+
+
+def armrests(p, M, w=0.28, z=0.66, mat=None):
+    for sx in (-1, 1):
+        x = sx * w
+        p.bar((x, 0.05, 0.47), (x, 0.0, z - 0.02), 0.014, M["metal"], 10)
+        p.cushion(x - 0.035, -0.18, z - 0.03, x + 0.035, 0.08, z, mat or "CITY_dark", 0.012)
+
+
+def o_tabouret(p, M):
+    # Tabouret à roulettes : assise ronde rembourrée, anneau repose-pieds.
+    star_base(p, M, 0.26)
+    lift(p, M, 0.13, 0.43)
+    p.cylinder(0.0, 0.0, 0.43, 0.5, 0.2, 0.19, M["assise"], 32)
+    n = 20
+    for k in range(n):   # anneau repose-pieds et ses trois rayons
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        p.bar((0.19 * math.cos(a0), 0.19 * math.sin(a0), 0.26), (0.19 * math.cos(a1), 0.19 * math.sin(a1), 0.26), 0.009, M["metal"], 8)
+    for k in range(3):
+        a0 = 2 * math.pi * k / 3
+        p.bar((0.0, 0.0, 0.26), (0.19 * math.cos(a0), 0.19 * math.sin(a0), 0.26), 0.007, M["metal"], 8)
+
+
+def o_basique(p, M):
+    # Chaise de bureau simple : assise et dossier en tissu, sans accoudoirs.
+    star_base(p, M)
+    lift(p, M, 0.13, 0.42)
+    p.cushion(-0.23, -0.22, 0.42, 0.23, 0.2, 0.5, M["assise"], 0.04)
+    p.box(-0.03, 0.17, 0.42, 0.03, 0.22, 0.62, M["metal"], 0.006)
+    bm = p.cushion(-0.21, 0.17, 0.6, 0.21, 0.24, 0.96, M["assise"], 0.05)
+    _rot_x(bm, -0.12, (0, 0.2, 0.6))
+
+
+def o_bois(p, M):
+    # Chaise pivotante en bois : assise en bois et galette, dossier cintré à lattes, piètement en bois sur roulettes.
+    star_base(p, M, 0.3, 0.07, "bois")
+    lift(p, M, 0.13, 0.42)
+    p.cushion(-0.23, -0.22, 0.42, 0.23, 0.2, 0.48, M["bois"], 0.02)
+    p.cushion(-0.2, -0.19, 0.48, 0.2, 0.16, 0.5, M["assise"], 0.02)
+    for sx in (-1, 1):
+        p.bar((sx * 0.2, 0.17, 0.46), (sx * 0.22, 0.24, 0.84), 0.016, M["bois"], 10)
+    n = 10
+    for z in (0.62, 0.72, 0.82):
+        for k in range(n):
+            a0, a1 = -0.7 + 1.4 * k / n, -0.7 + 1.4 * (k + 1) / n
+            p.bar((0.26 * math.sin(a0), 0.26 - 0.06 * math.cos(a0), z), (0.26 * math.sin(a1), 0.26 - 0.06 * math.cos(a1), z), 0.02, M["bois"], 8)
+
+
+def o_maille(p, M, head=False):
+    # Ergonomique en maille : cadre, dossier en filet tendu, soutien lombaire, accoudoirs ; appui-tête (haut de gamme).
+    star_base(p, M)
+    lift(p, M, 0.13, 0.43)
+    p.cushion(-0.24, -0.23, 0.43, 0.24, 0.2, 0.5, M["assise"], 0.03)
+    armrests(p, M)
+    for sx in (-1, 1):
+        p.bar((sx * 0.06, 0.16, 0.45), (sx * 0.22, 0.25, 0.62), 0.016, M["metal"], 10)
+        p.bar((sx * 0.22, 0.25, 0.62), (sx * 0.2, 0.3, 1.08), 0.014, M["metal"], 10)
+    p.bar((-0.2, 0.3, 1.08), (0.2, 0.3, 1.08), 0.016, M["metal"], 10)
+    bm = p.box(-0.2, 0.255, 0.62, 0.2, 0.265, 1.07, M["maille"], 0.0)
+    _rot_x(bm, -0.06, (0, 0.26, 0.62))
+    p.cushion(-0.16, 0.22, 0.68, 0.16, 0.26, 0.78, "CITY_dark", 0.02)
+    if head:
+        p.bar((0.0, 0.3, 1.08), (0.0, 0.32, 1.18), 0.014, M["metal"], 10)
+        p.cushion(-0.14, 0.27, 1.16, 0.14, 0.33, 1.28, M["assise"], 0.03)
+
+
+def o_ergo(p, M):
+    o_maille(p, M, head=True)
+
+
+def o_banquier(p, M):
+    # Fauteuil de banquier en bois : dossier en arc à barreaux, assise selle, pivot à quatre branches sur roulettes.
+    for k in range(4):
+        a = math.pi / 2 * k + math.pi / 4
+        x, y = 0.3 * math.cos(a), 0.3 * math.sin(a)
+        p.bar((0.0, 0.0, 0.12), (x, y, 0.06), 0.02, M["bois"], 10)
+        p.bar((x - 0.02, y, 0.028), (x + 0.02, y, 0.028), 0.026, DARK_WHEEL, 12)
+    lift(p, M, 0.1, 0.42)
+    p.cushion(-0.25, -0.23, 0.42, 0.25, 0.2, 0.48, M["bois"], 0.03)
+    n = 14
+    for k in range(n):
+        a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
+        p.bar((-0.28 * math.cos(a0), 0.02 + 0.2 * math.sin(a0), 0.72), (-0.28 * math.cos(a1), 0.02 + 0.2 * math.sin(a1), 0.72), 0.022, M["bois"], 8)
+    for k in range(9):
+        a = math.pi * (k + 0.5) / 9
+        x, y = -0.27 * math.cos(a), 0.02 + 0.19 * math.sin(a)
+        p.bar((x, y, 0.48), (x, y, 0.71), 0.008, M["bois"], 8)
+    p.cushion(-0.22, -0.2, 0.48, 0.22, 0.16, 0.5, M["assise"], 0.02)
+
+
+def o_velours(p, M):
+    # Velours pivotant : coque arrondie à côtes, piètement étoile doré sur patins.
+    star_base(p, M, 0.28, 0.05, "metal", casters=False)
+    lift(p, M, 0.11, 0.42)
+    p.cushion(-0.25, -0.23, 0.42, 0.25, 0.21, 0.5, M["assise"], 0.05)
+    n = 9
+    for k in range(n):
+        a0, a1 = -1.1 + 2.2 * k / n, -1.1 + 2.2 * (k + 1) / n
+        x0, x1 = 0.28 * math.sin(a0), 0.28 * math.sin(a1)
+        y = 0.24 - 0.2 * (1 - math.cos((a0 + a1) / 2))
+        p.cushion(min(x0, x1) - 0.005, y - 0.04, 0.46, max(x0, x1) + 0.005, y + 0.04, 0.82 - 0.12 * abs(math.sin(a0)), M["assise"], 0.035)
+
+
+def o_jeu(p, M):
+    # Siège de jeu : baquet à joues, coussins de nuque et de lombaires, empiècements de couleur, accoudoirs.
+    star_base(p, M, 0.33)
+    lift(p, M, 0.13, 0.45)
+    c, a = M["assise"], M["accent"]
+    p.cushion(-0.26, -0.24, 0.45, 0.26, 0.2, 0.52, c, 0.03)
+    for sx in (-1, 1):
+        p.cushion(sx * 0.26 - 0.05, -0.24, 0.47, sx * 0.26 + 0.05, 0.2, 0.58, a, 0.04)
+    armrests(p, M, 0.31, 0.7)
+    for x0, x1, y0, y1, z0, z1, m in ((-0.26, 0.26, 0.18, 0.3, 0.5, 1.32, c), (-0.31, -0.21, 0.16, 0.3, 0.55, 1.05, a),
+                                      (0.21, 0.31, 0.16, 0.3, 0.55, 1.05, a), (-0.13, 0.13, 0.12, 0.2, 1.08, 1.2, "CITY_dark"),
+                                      (-0.15, 0.15, 0.13, 0.2, 0.62, 0.74, a)):
+        bm = p.cushion(x0, y0, z0, x1, y1, z1, m, 0.04)
+        _rot_x(bm, -0.14, (0, 0.24, 0.5))
+
+
+def o_direction(p, M):
+    # Fauteuil de direction : haut dossier en cuir à bourrelets, accoudoirs rembourrés, piètement chromé.
+    star_base(p, M, 0.33)
+    lift(p, M, 0.13, 0.44)
+    c = M["assise"]
+    p.cushion(-0.27, -0.24, 0.44, 0.27, 0.22, 0.54, c, 0.05)
+    for sx in (-1, 1):
+        p.bar((sx * 0.28, 0.1, 0.46), (sx * 0.29, -0.12, 0.62), 0.014, M["metal"], 10)
+        p.cushion(sx * 0.29 - 0.045, -0.18, 0.6, sx * 0.29 + 0.045, 0.16, 0.68, c, 0.03)
+    bm = p.cushion(-0.26, 0.18, 0.52, 0.26, 0.32, 1.24, c, 0.07)
+    _rot_x(bm, -0.12, (0, 0.25, 0.52))
+    for z in (0.78, 0.98):
+        bm = p.cushion(-0.25, 0.165, z, 0.25, 0.2, z + 0.06, c, 0.025)
+        _rot_x(bm, -0.12, (0, 0.25, 0.52))
+
+
+def o_luxe(p, M):
+    # Aluminium et cuir à côtes : cadres latéraux polis, cuir tendu à boudins, piètement à quatre branches.
+    for k in range(4):
+        a = math.pi / 2 * k + math.pi / 4
+        x, y = 0.32 * math.cos(a), 0.32 * math.sin(a)
+        p.bar((0.0, 0.0, 0.1), (x, y, 0.06), 0.02, M["metal"], 10)
+        p.bar((x - 0.02, y, 0.028), (x + 0.02, y, 0.028), 0.026, DARK_WHEEL, 12)
+    lift(p, M, 0.1, 0.42)
+    for sx in (-1, 1):
+        x = sx * 0.25
+        p.bar((x, -0.22, 0.44), (x, 0.2, 0.44), 0.014, M["metal"], 10)
+        p.bar((x, 0.2, 0.44), (x, 0.28, 1.08), 0.014, M["metal"], 10)
+        p.bar((x, -0.2, 0.44), (x, -0.16, 0.64), 0.012, M["metal"], 8)
+        p.bar((x, -0.16, 0.64), (x, 0.22, 0.64), 0.016, M["metal"], 8)
+    for k in range(6):
+        y0 = -0.21 + k * 0.068
+        p.cushion(-0.24, y0, 0.43, 0.24, y0 + 0.064, 0.49, M["assise"], 0.025)
+    for k in range(9):
+        z0 = 0.5 + k * 0.064
+        y = 0.2 + (z0 - 0.44) * 0.125
+        p.cushion(-0.24, y, z0, 0.24, y + 0.05, z0 + 0.06, M["assise"], 0.022)
+
+
+# id -> (nom, description, prix, hauteur d'assise, face du dossier (Blender y ; 0 : pas de dossier), fonction, coloris,
+# anglais)
+OFFICE = {
+    "office_chair_tabouret": ("Tabouret à roulettes", "Assise ronde rembourrée, anneau repose-pieds.", 5000, 0.5, 0.0, o_tabouret, [
+        C("noir_mat", "#1C1C1D", assise=T + "cuir_noir", metal=CHROME), C("cuir_cognac", "#8A5532", assise=T + "cuir_cognac", metal=CHROME),
+        C("lin_gris", "#B3B3B1", assise=T + "lin_gris", metal=NOIR)], ("Rolling stool", "Round padded seat, foot ring.")),
+    "office_chair_basique": ("Chaise de bureau simple", "Tissu, piètement à roulettes.", 15000, 0.5, 0.17, o_basique, [
+        C("lin_gris", "#B3B3B1", assise=T + "lin_gris"), C("lin_petrole", "#2D5C66", assise=T + "lin_petrole"),
+        C("lin_terracotta", "#B86B52", assise=T + "lin_terracotta")], ("Basic office chair", "Fabric, wheeled base.")),
+    "office_chair_bois": ("Chaise pivotante en bois", "Lattes cintrées, piètement en bois à roulettes.", 30000, 0.5, 0.21, o_bois, [
+        C("chene", "#C69C6D", bois=B + "chene", assise=T + "lin_ecru"), C("noyer_fume", "#5B4232", bois=B + "noyer_fume", assise=T + "lin_gris"),
+        C("noir_mat", "#1C1C1D", bois=P + "noir_mat", assise=T + "lin_moutarde")], ("Wooden swivel chair", "Curved slats, wooden wheeled base.")),
+    "office_chair_maille": ("Chaise ergonomique en maille", "Dossier en filet, soutien lombaire, accoudoirs.", 45000, 0.5, 0.25, o_maille, [
+        C("noir_mat", "#1C1C1D", assise=T + "lin_gris", maille=T + "lin_gris"),
+        C("blanc", "#F1EFEA", assise=T + "lin_blanc", maille=T + "lin_ecru", metal="MEUBLE_metal_blanc"),
+        C("lin_petrole", "#2D5C66", assise=T + "lin_petrole", maille=T + "lin_petrole")], ("Ergonomic mesh chair", "Mesh back, lumbar support, armrests.")),
+    "office_chair_velours": ("Chaise pivotante velours", "Coque à côtes, piètement doré.", 55000, 0.5, 0.2, o_velours, [
+        C("velours_vert", "#4D6B55", assise=T + "velours_vert", metal=LAITON), C("velours_rose", "#D9A09B", assise=T + "velours_rose", metal=LAITON),
+        C("velours_bleu", "#2E3C5E", assise=T + "velours_bleu", metal=CHROME)], ("Velvet swivel chair", "Ribbed shell, gold base.")),
+    "office_chair_banquier": ("Fauteuil de banquier", "Bois, dossier en arc à barreaux, pivot à roulettes.", 60000, 0.5, 0.21, o_banquier, [
+        C("chene", "#C69C6D", bois=B + "chene", assise=T + "cuir_cognac"), C("noyer_fume", "#5B4232", bois=B + "noyer_fume", assise=T + "cuir_noir"),
+        C("merisier", "#9A5B3B", bois=B + "merisier", assise=T + "velours_vert")], ("Banker's chair", "Wood, arched spindle back, swivel on wheels.")),
+    "office_chair_jeu": ("Siège de jeu", "Baquet à joues, coussins de nuque et de lombaires.", 70000, 0.52, 0.18, o_jeu, [
+        C("rgb_violet", "#9C4DF2", assise=T + "cuir_noir", accent=T + "velours_rose"),
+        C("rgb_cyan", "#33D9F2", assise=T + "cuir_noir", accent=T + "lin_petrole"),
+        C("rgb_rouge", "#F23840", assise=T + "cuir_noir", accent=T + "velours_bordeaux")], ("Gaming chair", "Bucket seat with bolsters, neck and lumbar pillows.")),
+    "office_chair_direction": ("Fauteuil de direction", "Haut dossier en cuir, accoudoirs rembourrés.", 90000, 0.54, 0.18, o_direction, [
+        C("cuir_noir", "#26221F", assise=T + "cuir_noir", metal=CHROME), C("cuir_cognac", "#8A5532", assise=T + "cuir_cognac", metal=CHROME),
+        C("cuir_blanc", "#EDEBE6", assise=T + "cuir_blanc", metal=CHROME)], ("Executive chair", "High leather back, padded armrests.")),
+    "office_chair_ergonomique": ("Chaise ergonomique haut de gamme", "Appui-tête, lombaires et accoudoirs réglables.", 120000, 0.5, 0.25, o_ergo, [
+        C("noir_mat", "#1C1C1D", assise=T + "cuir_noir", maille=T + "lin_gris", metal="MEUBLE_metal_inox_brosse"),
+        C("blanc", "#F1EFEA", assise=T + "cuir_blanc", maille=T + "lin_ecru", metal="MEUBLE_metal_blanc"),
+        C("bouclette_gris", "#A8A6A0", assise=T + "bouclette_gris", maille=T + "lin_gris", metal="MEUBLE_metal_inox_brosse")],
+                                 ("Premium ergonomic chair", "Headrest, adjustable lumbar and armrests.")),
+    "office_chair_luxe": ("Fauteuil alu et cuir à côtes", "Cadre d'aluminium poli, cuir tendu à boudins.", 150000, 0.49, 0.2, o_luxe, [
+        C("cuir_noir", "#26221F", assise=T + "cuir_noir", metal=CHROME), C("cuir_cognac", "#8A5532", assise=T + "cuir_cognac", metal=CHROME),
+        C("cuir_blanc", "#EDEBE6", assise=T + "cuir_blanc", metal=CHROME)], ("Ribbed aluminium chair", "Polished aluminium frame, ribbed stretched leather.")),
+}
+
+
 def resolve(roles):
-    m = {"metal": NOIR, "bois": B + "chene", "coque": P + "blanc", "assise": T + "lin_gris", "canne": T + "cannage"}
+    m = {"metal": NOIR, "bois": B + "chene", "coque": P + "blanc", "assise": T + "lin_gris", "canne": T + "cannage",
+         "maille": T + "lin_gris", "accent": T + "cuir_noir"}
     m.update(roles)
     return m
 
@@ -280,4 +501,9 @@ def catalog():
                               ("actions", "sit")],
                     "color": "#F6D776", "variants": variants, "build": fn, "resolve": resolve, "en": en, "style": fid,
                     "size": "chair"}
+    for fid, (name, desc, price, seat, back, fn, variants, en) in OFFICE.items():
+        attrs = [("seat", "%g" % seat), ("seat_z", "0.12")] + ([("back", "%g" % -back)] if back else [])
+        out[fid] = {"name": name, "description": desc, "price": price, "w": 1, "d": 1, "category": "office",
+                    "attrs": attrs + [("serves", "adjacent"), ("actions", "sit")], "color": "#C9B3E6", "variants": variants,
+                    "build": fn, "resolve": resolve, "en": en, "style": fid, "size": "office_chair"}
     return out

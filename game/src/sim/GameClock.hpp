@@ -55,6 +55,8 @@ public:
     void advance(long long minutes, const std::function<void(long long)>& onMinute);
 
     long long totalMinutes() const { return total_; }
+    // Minute de jeu à la fraction près (véhicules qui roulent sans à-coups).
+    double exactMinutes() const { return static_cast<double>(total_) + accumulated_; }
     int hour() const { return static_cast<int>((total_ / 60) % 24); }
     int minute() const { return static_cast<int>(total_ % 60); }
     long long day() const { return total_ / kMinutesPerDay + 1; }        // 1, 2, 3...

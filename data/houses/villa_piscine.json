@@ -849,85 +849,103 @@
  ],
  "furniture": [
   {
-   "id": "fridge",
+   "id": "fridge_french",
    "x": 1,
    "z": 2,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "fridge",
+   "v": "inox"
   },
   {
-   "id": "stove",
+   "id": "stove_piano",
    "x": 2,
    "z": 2,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "stove",
+   "v": "creme_laiton"
   },
   {
-   "id": "kitchen_sink",
+   "id": "sink_kitchen_luxe",
    "x": 3,
    "z": 2,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "kitchen_sink",
+   "v": "noyer_marbre"
   },
   {
-   "id": "kitchen_counter",
+   "id": "counter_luxe",
    "x": 4,
    "z": 2,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "kitchen_counter",
+   "v": "noyer_marbre"
   },
   {
-   "id": "kitchen_counter",
+   "id": "counter_luxe",
    "x": 5,
    "z": 2,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "kitchen_counter",
+   "v": "noyer_marbre"
   },
   {
-   "id": "shower",
+   "id": "shower_pluie",
    "x": 1,
    "z": 6,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "shower",
+   "v": "marbre_laiton"
   },
   {
-   "id": "toilet",
+   "id": "toilet_luxe",
    "x": 2,
    "z": 6,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "toilet",
+   "v": "marbre_laiton"
   },
   {
-   "id": "bathroom_sink",
+   "id": "sink_luxe",
    "x": 3,
    "z": 6,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "bathroom_sink",
+   "v": "noyer_laiton"
   },
   {
-   "id": "bed_double",
+   "id": "bed_double_cuir",
    "x": 1,
    "z": 9,
    "rot": 3,
    "w": 2,
    "d": 2,
-   "l": 0
+   "l": 0,
+   "role": "bed_double",
+   "v": "cuir_cognac"
   },
   {
    "id": "nightstand",
@@ -939,94 +957,114 @@
    "l": 0
   },
   {
-   "id": "wardrobe",
+   "id": "wardrobe_vitree",
    "x": 5,
    "z": 6,
    "rot": 1,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "wardrobe",
+   "v": "laiton"
   },
   {
-   "id": "dining_table",
+   "id": "table_marbre",
    "x": 10,
    "z": 3,
    "rot": 2,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "dining_table",
+   "v": "pierre_blanche"
   },
   {
-   "id": "chair",
+   "id": "chair_velours",
    "x": 10,
    "z": 2,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "velours_rose"
   },
   {
-   "id": "chair",
+   "id": "chair_velours",
    "x": 11,
    "z": 2,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "velours_rose"
   },
   {
-   "id": "chair",
+   "id": "chair_velours",
    "x": 10,
    "z": 4,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "velours_rose"
   },
   {
-   "id": "chair",
+   "id": "chair_velours",
    "x": 11,
    "z": 4,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "velours_rose"
   },
   {
-   "id": "sofa",
+   "id": "sofa_courbe",
    "x": 10,
    "z": 7,
    "rot": 3,
    "w": 3,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "sofa",
+   "v": "bouclette_ecru"
   },
   {
-   "id": "coffee_table",
+   "id": "coffee_travertin",
    "x": 11,
    "z": 7,
    "rot": 1,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "coffee_table",
+   "v": "pierre_beige"
   },
   {
-   "id": "tv_stand",
+   "id": "tv_marbre",
    "x": 13,
    "z": 7,
    "rot": 1,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "tv_stand",
+   "v": "marbre_blanc"
   },
   {
-   "id": "armchair",
+   "id": "armchair_lounge",
    "x": 11,
    "z": 10,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "armchair",
+   "v": "chene_cognac"
   },
   {
    "id": "plant",
@@ -1038,13 +1076,15 @@
    "l": 0
   },
   {
-   "id": "floor_lamp",
+   "id": "floor_lamp_arc",
    "x": 13,
    "z": 5,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "floor_lamp",
+   "v": "marbre_laiton_dome"
   },
   {
    "id": "plant",
@@ -1056,13 +1096,15 @@
    "l": 0
   },
   {
-   "id": "bed_double",
+   "id": "bed_double_cuir",
    "x": 2,
    "z": 2,
    "rot": 0,
    "w": 2,
    "d": 2,
-   "l": 1
+   "l": 1,
+   "role": "bed_double",
+   "v": "cuir_cognac"
   },
   {
    "id": "nightstand",
@@ -1074,58 +1116,70 @@
    "l": 1
   },
   {
-   "id": "wardrobe",
+   "id": "wardrobe_vitree",
    "x": 1,
    "z": 4,
    "rot": 3,
    "w": 2,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "wardrobe",
+   "v": "laiton"
   },
   {
-   "id": "shower",
+   "id": "shower_pluie",
    "x": 1,
    "z": 6,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "shower",
+   "v": "marbre_laiton"
   },
   {
-   "id": "toilet",
+   "id": "toilet_luxe",
    "x": 2,
    "z": 6,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "toilet",
+   "v": "marbre_laiton"
   },
   {
-   "id": "bathroom_sink",
+   "id": "sink_luxe",
    "x": 3,
    "z": 6,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "bathroom_sink",
+   "v": "noyer_laiton"
   },
   {
-   "id": "bathtub",
+   "id": "bath_marbre",
    "x": 4,
    "z": 6,
    "rot": 0,
    "w": 2,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "bathtub",
+   "v": "marbre_laiton"
   },
   {
-   "id": "bed_double",
+   "id": "bed_double_cuir",
    "x": 11,
    "z": 2,
    "rot": 0,
    "w": 2,
    "d": 2,
-   "l": 1
+   "l": 1,
+   "role": "bed_double",
+   "v": "cuir_cognac"
   },
   {
    "id": "nightstand",
@@ -1137,22 +1191,26 @@
    "l": 1
   },
   {
-   "id": "wardrobe",
+   "id": "wardrobe_vitree",
    "x": 13,
    "z": 4,
    "rot": 1,
    "w": 2,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "wardrobe",
+   "v": "laiton"
   },
   {
-   "id": "bed_double",
+   "id": "bed_double_cuir",
    "x": 12,
    "z": 7,
    "rot": 1,
    "w": 2,
    "d": 2,
-   "l": 1
+   "l": 1,
+   "role": "bed_double",
+   "v": "cuir_cognac"
   },
   {
    "id": "nightstand",
@@ -1173,13 +1231,15 @@
    "l": 1
   },
   {
-   "id": "wardrobe",
+   "id": "wardrobe_vitree",
    "x": 9,
    "z": 10,
    "rot": 2,
    "w": 2,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "wardrobe",
+   "v": "laiton"
   },
   {
    "id": "plant",

@@ -65,57 +65,29 @@ DecodedImage decodeImage(const cgltf_image& image, const std::filesystem::path& 
         out.pixels.assign(pixels, pixels + static_cast<size_t>(out.w) * static_cast<size_t>(out.h) * 4);
         stbi_image_free(pixels);
     }
-    return out;
-}
-
-// hasAlpha : vrai si l'image contient de la transparence (cils, sourcils, mèches de cheveux). decoded : image déjà
-// décodée en arrière-plan (sinon décodée ici).
-std::unique_ptr<Texture> loadImage(const Device& device, const cgltf_image& image,
-                                   const std::filesystem::path& folder, bool& hasAlpha, bool srgb = true,
-                                   const DecodedImage* decoded = nullptr) {
-    if (decoded && !decoded->pixels.empty()) {
-        hasAlpha = false;
-        if (decoded->channels == 2 || decoded->channels == 4) {
-            for (size_t i = 3; i < decoded->pixels.size(); i += 4) {
-                if (decoded->pixels[i] < 250) {
-                    hasAlpha = true;
-                    break;
+    // Plus de kMaxTexture pixels de côté (vêtements en 4K) : réduite de moitié jusque-là (moyenne de 2 x 2). Quatre fois
+    // moins à envoyer au GPU et à garder en mémoire, sans différence visible à la distance de jeu.
+    constexpr int kMaxTexture = 2048;
+    while ((out.w > kMaxTexture || out.h > kMaxTexture) && out.w >= 2 && out.h >= 2) {
+        const int w = out.w / 2, h = out.h / 2;
+        std::vector<stbi_uc> half(static_cast<size_t>(w) * static_cast<size_t>(h) * 4);
+        for (int y = 0; y < h; ++y) {
+            const stbi_uc* r0 = out.pixels.data() + static_cast<size_t>(y * 2) * static_cast<size_t>(out.w) * 4;
+            const stbi_uc* r1 = r0 + static_cast<size_t>(out.w) * 4;
+            stbi_uc* dst = half.data() + static_cast<size_t>(y) * static_cast<size_t>(w) * 4;
+            for (int x = 0; x < w; ++x) {
+                for (int c = 0; c < 4; ++c) {
+                    const size_t i = static_cast<size_t>(x * 2) * 4 + static_cast<size_t>(c);
+                    dst[static_cast<size_t>(x) * 4 + static_cast<size_t>(c)] =
+                        static_cast<stbi_uc>((r0[i] + r0[i + 4] + r1[i] + r1[i + 4] + 2) / 4);
                 }
             }
         }
-        return std::make_unique<Texture>(device, static_cast<uint32_t>(decoded->w), static_cast<uint32_t>(decoded->h),
-                                         srgb ? VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM,
-                                         std::as_bytes(std::span(decoded->pixels)), true);
+        out.pixels = std::move(half);
+        out.w = w;
+        out.h = h;
     }
-    int w = 0;
-    int h = 0;
-    int channels = 0;
-    stbi_uc* pixels = nullptr;
-    if (image.buffer_view) {
-        const auto* view = image.buffer_view;
-        const auto* data = static_cast<const stbi_uc*>(view->buffer->data) + view->offset;
-        pixels = stbi_load_from_memory(data, static_cast<int>(view->size), &w, &h, &channels, 4);
-    } else if (image.uri) {
-        pixels = stbi_load((folder / image.uri).string().c_str(), &w, &h, &channels, 4);
-    }
-    if (!pixels) {
-        AFL_WARN("Texture illisible dans le modèle ({})", image.name ? image.name : "sans nom");
-        return nullptr;
-    }
-    hasAlpha = false;
-    if (channels == 2 || channels == 4) {
-        for (size_t i = 3; i < size_t(w) * size_t(h) * 4; i += 4) {
-            if (pixels[i] < 250) {
-                hasAlpha = true;
-                break;
-            }
-        }
-    }
-    const auto bytes = std::span(reinterpret_cast<const std::byte*>(pixels), size_t(w) * size_t(h) * 4);
-    auto texture = std::make_unique<Texture>(device, static_cast<uint32_t>(w), static_cast<uint32_t>(h),
-                                             srgb ? VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM, bytes, true);
-    stbi_image_free(pixels);
-    return texture;
+    return out;
 }
 
 } // namespace
@@ -141,30 +113,13 @@ std::string fileKey(const std::filesystem::path& file) {
     return std::filesystem::absolute(file, ec).lexically_normal().string() + '|' + std::to_string(static_cast<long long>(stamp));
 }
 
-// Fichiers préparés en arrière-plan (prefetch) : lus et images décodées par un fil de travail, consommés par le
-// chargement sur le fil principal, qui n'a plus que la mise en forme et l'envoi au GPU.
-struct Prepared {
-    std::unique_ptr<cgltf_data, CgltfDeleter> data;
-    std::vector<DecodedImage> images;   // par indice d'image du fichier
-};
+// Fichiers préparés en arrière-plan (prefetch) : mis en forme par un fil de travail (SkinnedModel::cookFile), consommés
+// par le chargement sur le fil principal, qui n'a plus que l'envoi au GPU. Pointeurs vers SkinnedModel::Cooked.
 std::mutex gPreparedMutex;
-std::map<std::string, std::shared_future<std::shared_ptr<Prepared>>> gPrepared;
+std::map<std::string, std::shared_future<std::shared_ptr<void>>> gPrepared;
 constexpr size_t kMaxPrepared = 64;
 
-std::shared_ptr<Prepared> prepareFile(std::filesystem::path file) {
-    cgltf_options options{};
-    cgltf_data* raw = nullptr;
-    const std::string path = file.string();
-    if (cgltf_parse_file(&options, path.c_str(), &raw) != cgltf_result_success) return nullptr;
-    auto prepared = std::make_shared<Prepared>();
-    prepared->data.reset(raw);
-    if (cgltf_load_buffers(&options, raw, path.c_str()) != cgltf_result_success) return nullptr;
-    prepared->images.resize(raw->images_count);
-    for (cgltf_size i = 0; i < raw->images_count; ++i) prepared->images[i] = decodeImage(raw->images[i], file.parent_path());
-    return prepared;
-}
-
-std::shared_ptr<Prepared> takePrepared(const std::string& key) {
+std::shared_ptr<void> takePrepared(const std::string& key) {
     std::lock_guard lock(gPreparedMutex);
     const auto it = gPrepared.find(key);
     if (it == gPrepared.end() || it->second.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return nullptr;
@@ -202,7 +157,13 @@ bool SkinnedModel::prefetch(const std::filesystem::path& file) {
             it = it->second.wait_for(std::chrono::seconds(0)) == std::future_status::ready ? gPrepared.erase(it) : std::next(it);
         }
     }
-    gPrepared.emplace(key, std::async(std::launch::async, prepareFile, file).share());
+    gPrepared.emplace(key, std::async(std::launch::async, [file]() -> std::shared_ptr<void> {
+                               try {
+                                   return cookFile(file);
+                               } catch (const std::exception&) {
+                                   return nullptr;   // illisible : le chargement sur place le dira
+                               }
+                           }).share());
     return false;
 }
 
@@ -320,46 +281,70 @@ void SkinnedModel::load() {
         gpu_->sets.push_back(gpu_->jointSets[f]);
     }
 }
-std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
-    auto s = std::make_shared<Shared>();
-    s->scene = &scene_;
+struct SkinnedModel::Cooked {
+    std::vector<Node> nodes;
+    std::vector<int> nodeOrder;
+    std::vector<int> joints;
+    std::vector<glm::mat4> inverseBind;
+    std::vector<Material> materials;     // sans textures ni descripteurs (posés à l'envoi)
+    std::vector<int> colorImage;         // par matériau : image de la couleur (-1 : aucune, texture blanche)
+    std::vector<int> normalImage;        // par matériau : image du relief (-1 : aucune)
+    std::vector<DecodedImage> images;    // par image du fichier
+    std::vector<int> imageSrgb;          // par image : 1 couleur (sRGB), 0 relief (linéaire), -1 inutilisée
+    std::vector<Primitive> primitives;
+    std::vector<Animation> animations;
+    std::vector<std::string> morphNames;
+    std::vector<SkinnedVertex> vertices;
+    std::vector<uint32_t> indices;
+    std::vector<glm::uvec2> morphFlat;   // demi-précision : deltas[forme * morphVertexCount + sommet]
+    std::vector<int32_t> vertexTags;
+    std::vector<glm::vec3> positions;
+    glm::vec3 boundsMin{0.0f};
+    glm::vec3 boundsMax{0.0f};
+    uint32_t morphVertexCount = 0;
+};
+
+std::shared_ptr<SkinnedModel::Cooked> SkinnedModel::cookFile(const std::filesystem::path& file) {
     cgltf_options options{};
     cgltf_data* raw = nullptr;
-    const std::string path = file_.string();
-    // Préparé en arrière-plan (prefetch) : fichier lu et images décodées ; sinon tout se fait ici.
-    const std::shared_ptr<Prepared> prepared = takePrepared(fileKey(file_));
-    lastLoadPrepared_ = prepared && prepared->data;
-    std::unique_ptr<cgltf_data, CgltfDeleter> data;
-    if (prepared && prepared->data) {
-        data = std::move(prepared->data);
-        raw = data.get();
-    } else {
-        if (cgltf_parse_file(&options, path.c_str(), &raw) != cgltf_result_success) {
-            fail("Modèle 3D illisible : " + path);
-        }
-        data.reset(raw);
-        if (cgltf_load_buffers(&options, raw, path.c_str()) != cgltf_result_success) {
-            fail("Données du modèle 3D introuvables : " + path);
-        }
+    const std::string path = file.string();
+    if (cgltf_parse_file(&options, path.c_str(), &raw) != cgltf_result_success) {
+        fail("Modèle 3D illisible : " + path);
     }
-    double textureMs = 0.0;   // journal : part des textures dans le chargement
-    const auto timedImage = [&](auto&&... args) {
-        const auto t0 = std::chrono::steady_clock::now();
-        auto texture = loadImage(std::forward<decltype(args)>(args)...);
-        textureMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-        return texture;
-    };
-    const auto decodedOf = [&](size_t image) -> const DecodedImage* {
-        return prepared && image < prepared->images.size() ? &prepared->images[image] : nullptr;
-    };
-    const Device& device = scene_.renderer().device();
+    std::unique_ptr<cgltf_data, CgltfDeleter> data(raw);
+    if (cgltf_load_buffers(&options, raw, path.c_str()) != cgltf_result_success) {
+        fail("Données du modèle 3D introuvables : " + path);
+    }
+    auto c = std::make_shared<Cooked>();
     auto nodeIndex = [&](const cgltf_node* n) { return static_cast<int>(n - raw->nodes); };
 
+    // --- Images : décodées ici (fil de travail quand le fichier est préparé d'avance)
+    c->images.resize(raw->images_count);
+    c->imageSrgb.assign(raw->images_count, -1);
+    std::vector<bool> imageAlpha(raw->images_count, false);
+    for (cgltf_size i = 0; i < raw->images_count; ++i) {
+        c->images[i] = decodeImage(raw->images[i], file.parent_path());
+        const DecodedImage& d = c->images[i];
+        if (d.pixels.empty()) {
+            AFL_WARN("Texture illisible dans le modèle {} ({})", file.filename().string(), raw->images[i].name ? raw->images[i].name : "sans nom");
+            continue;
+        }
+        if (d.channels == 2 || d.channels == 4) {
+            for (size_t p = 3; p < d.pixels.size(); p += 4) {
+                if (d.pixels[p] < 250) {
+                    imageAlpha[i] = true;
+                    break;
+                }
+            }
+        }
+    }
+    const auto usable = [&](size_t image) { return image < c->images.size() && !c->images[image].pixels.empty(); };
+
     // --- Nœuds (transformations locales) et ordre de calcul parents -> enfants
-    s->nodes.resize(raw->nodes_count);
+    c->nodes.resize(raw->nodes_count);
     for (cgltf_size i = 0; i < raw->nodes_count; ++i) {
         const cgltf_node& src = raw->nodes[i];
-        Node& node = s->nodes[i];
+        Node& node = c->nodes[i];
         node.parent = src.parent ? nodeIndex(src.parent) : -1;
         if (src.has_translation) node.translation = glm::make_vec3(src.translation);
         if (src.has_rotation) node.rotation = glm::quat(src.rotation[3], src.rotation[0], src.rotation[1], src.rotation[2]);
@@ -370,9 +355,9 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
         node.restScale = node.scale;
     }
     std::function<void(int)> visit = [&](int i) {
-        s->nodeOrder.push_back(i);
-        for (cgltf_size c = 0; c < raw->nodes[i].children_count; ++c) {
-            visit(nodeIndex(raw->nodes[i].children[c]));
+        c->nodeOrder.push_back(i);
+        for (cgltf_size k = 0; k < raw->nodes[i].children_count; ++k) {
+            visit(nodeIndex(raw->nodes[i].children[k]));
         }
     };
     for (cgltf_size i = 0; i < raw->nodes_count; ++i) {
@@ -382,22 +367,20 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
     // --- Squelette
     if (raw->skins_count > 0) {
         if (raw->skins_count > 1) {
-            AFL_WARN("{} squelettes dans {} : seul le premier est utilisé", raw->skins_count, file_.filename().string());
+            AFL_WARN("{} squelettes dans {} : seul le premier est utilisé", raw->skins_count, file.filename().string());
         }
         const cgltf_skin& skin = raw->skins[0];
         for (cgltf_size j = 0; j < skin.joints_count; ++j) {
-            s->joints.push_back(nodeIndex(skin.joints[j]));
+            c->joints.push_back(nodeIndex(skin.joints[j]));
             glm::mat4 inverse(1.0f);
             if (skin.inverse_bind_matrices) {
                 cgltf_accessor_read_float(skin.inverse_bind_matrices, j, glm::value_ptr(inverse), 16);
             }
-            s->inverseBind.push_back(inverse);
+            c->inverseBind.push_back(inverse);
         }
     }
 
-    // --- Textures et matériaux
-    std::vector<int> imageTexture(raw->images_count, -1);
-    std::vector<bool> imageAlpha(raw->images_count, false);
+    // --- Matériaux (les textures sont envoyées au GPU par loadShared)
     for (cgltf_size i = 0; i < raw->materials_count; ++i) {
         const cgltf_material& src = raw->materials[i];
         Material material;
@@ -407,20 +390,13 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
                          : src.alpha_mode == cgltf_alpha_mode_mask ? AlphaMode::Mask
                                                                    : AlphaMode::Opaque;
         material.cutoff = src.alpha_cutoff;
-        VkImageView view = scene_.whiteTexture();
+        int color = -1;
         const cgltf_texture* texture = src.pbr_metallic_roughness.base_color_texture.texture;
         if (texture && texture->image) {
             const auto image = static_cast<size_t>(texture->image - raw->images);
-            if (imageTexture[image] < 0) {
-                bool hasAlpha = false;
-                if (auto loaded = timedImage(device, *texture->image, file_.parent_path(), hasAlpha, true, decodedOf(image))) {
-                    imageTexture[image] = static_cast<int>(s->textures.size());
-                    imageAlpha[image] = hasAlpha;
-                    s->textures.push_back(std::move(loaded));
-                }
-            }
-            if (imageTexture[image] >= 0) {
-                view = s->textures[static_cast<size_t>(imageTexture[image])]->view();
+            if (usable(image)) {
+                color = static_cast<int>(image);
+                if (c->imageSrgb[image] < 0) c->imageSrgb[image] = 1;
                 // Exports MPFB : le mode alpha déclaré n'est pas fiable (tout est « BLEND », même la peau).
                 // La texture fait foi : sans transparence -> opaque ; avec -> découpe nette (cheveux, cils)
                 // dessinée avec test de profondeur, donc toujours dans le bon ordre.
@@ -446,40 +422,34 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
             {"MEUBLE_peint", 31, 0.0f}, {"MEUBLE_metal", 32, 0.0f}, {"MEUBLE_ceramique", 33, 0.0f},
             {"VEHICULE_carrosserie", 50, 0.0f}, {"VEHICULE_vitre", 51, 0.0f}, {"VEHICULE_pneu", 52, 0.0f},
             {"VEHICULE_chrome", 53, 0.0f}, {"VEHICULE_coque", 54, 0.0f}};
-        for (const auto& s : kSurfaces) {
-            if (material.name.starts_with(s.prefix)) {
-                material.surfaceKind = s.kind;
-                material.waterDepth = s.depth;
+        for (const auto& surface : kSurfaces) {
+            if (material.name.starts_with(surface.prefix)) {
+                material.surfaceKind = surface.kind;
+                material.waterDepth = surface.depth;
                 break;
             }
         }
         // Carte de relief (vêtements, coiffures de la communauté…) : données linéaires, lues telles quelles.
-        if (const cgltf_texture* normal = src.normal_texture.texture; normal && normal->image) {
-            const auto image = static_cast<size_t>(normal->image - raw->images);
-            if (imageTexture[image] < 0) {
-                bool unused = false;
-                if (auto loaded = timedImage(device, *normal->image, file_.parent_path(), unused, false, decodedOf(image))) {
-                    imageTexture[image] = static_cast<int>(s->textures.size());
-                    s->textures.push_back(std::move(loaded));
-                }
-            }
-            if (imageTexture[image] >= 0) {
-                material.normalView = s->textures[static_cast<size_t>(imageTexture[image])]->view();
+        int normal = -1;
+        if (const cgltf_texture* relief = src.normal_texture.texture; relief && relief->image) {
+            const auto image = static_cast<size_t>(relief->image - raw->images);
+            if (usable(image)) {
+                normal = static_cast<int>(image);
+                if (c->imageSrgb[image] < 0) c->imageSrgb[image] = 0;
                 material.normalStrength = src.normal_texture.scale > 0.0f ? src.normal_texture.scale : 1.0f;
             }
         }
-        material.colorView = view;
-        material.descriptor = scene_.allocateMaterial(view, material.normalView);
-        s->sets.push_back(material.descriptor);
-        s->materials.push_back(std::move(material));
+        c->materials.push_back(std::move(material));
+        c->colorImage.push_back(color);
+        c->normalImage.push_back(normal);
     }
 
     // --- Formes (morph targets) : liste unifiée des noms sur tout le modèle
     auto morphIndex = [&](const std::string& name) {
-        const auto it = std::ranges::find(s->morphNames, name);
-        if (it != s->morphNames.end()) return static_cast<size_t>(it - s->morphNames.begin());
-        s->morphNames.push_back(name);
-        return s->morphNames.size() - 1;
+        const auto it = std::ranges::find(c->morphNames, name);
+        if (it != c->morphNames.end()) return static_cast<size_t>(it - c->morphNames.begin());
+        c->morphNames.push_back(name);
+        return c->morphNames.size() - 1;
     };
     // Deltas de chaque forme dans l'« espace des formes » : les sommets des primitives qui ont leurs propres formes. Une
     // primitive qui reprend exactement les attributs, indices et formes d'une autre (couche de volume des cheveux :
@@ -492,8 +462,8 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
     std::vector<MorphSource> morphSources;
 
     // --- Maillages : un seul tampon de sommets et d'indices pour tout le modèle
-    std::vector<SkinnedVertex> vertices;
-    std::vector<uint32_t> indices;
+    auto& vertices = c->vertices;
+    auto& indices = c->indices;
     for (cgltf_size n = 0; n < raw->nodes_count; ++n) {
         const cgltf_node& node = raw->nodes[n];
         if (!node.mesh) continue;
@@ -511,7 +481,7 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
                     tags = prim.attributes[a].data;
                 }
             }
-            if (tags && s->vertexTags.size() < vertices.size()) s->vertexTags.resize(vertices.size(), -1);
+            if (tags && c->vertexTags.size() < vertices.size()) c->vertexTags.resize(vertices.size(), -1);
 
             Primitive primitive;
             primitive.vertexOffset = static_cast<int32_t>(vertices.size());
@@ -525,12 +495,14 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
                 primitive.outline = !(nodeName.size() >= 4 && nodeName.substr(nodeName.size() - 4) == "_Sol");
             }
 
+            vertices.reserve(vertices.size() + positions->count);
+            c->positions.reserve(c->positions.size() + positions->count);
             for (cgltf_size v = 0; v < positions->count; ++v) {
                 SkinnedVertex vertex;
                 float p3[3];
                 readFloats(positions, v, p3);
                 vertex.position = glm::make_vec3(p3);
-                s->positions.push_back(vertex.position);
+                c->positions.push_back(vertex.position);
                 if (normals) {
                     readFloats(normals, v, p3);
                     vertex.normal = glm::make_vec3(p3);
@@ -553,9 +525,9 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
                 if (tags) {
                     float tag = -1.0f;
                     cgltf_accessor_read_float(tags, v, &tag, 1);
-                    s->vertexTags.push_back(static_cast<int32_t>(std::lround(tag)));
-                } else if (!s->vertexTags.empty()) {
-                    s->vertexTags.push_back(-1);
+                    c->vertexTags.push_back(static_cast<int32_t>(std::lround(tag)));
+                } else if (!c->vertexTags.empty()) {
+                    c->vertexTags.push_back(-1);
                 }
             }
             if (prim.targets_count > 0) {
@@ -566,12 +538,12 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
                     for (cgltf_size a = 0; a < prim.targets[t].attributes_count; ++a) key.push_back(prim.targets[t].attributes[a].data);
                 }
                 const auto same = std::ranges::find(morphSources, key, &MorphSource::key);
-                uint32_t first = s->morphVertexCount;
+                uint32_t first = c->morphVertexCount;
                 if (same != morphSources.end()) {
                     first = same->first;
                 } else {
                     morphSources.push_back({key, first});
-                    s->morphVertexCount += static_cast<uint32_t>(positions->count);
+                    c->morphVertexCount += static_cast<uint32_t>(positions->count);
                     for (cgltf_size t = 0; t < prim.targets_count; ++t) {
                         const std::string name = t < node.mesh->target_names_count ? node.mesh->target_names[t]
                                                                                     : "morph" + std::to_string(t);
@@ -581,7 +553,7 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
                         for (cgltf_size a = 0; a < target.attributes_count; ++a) {
                             if (target.attributes[a].type != cgltf_attribute_type_position) continue;
                             auto& deltas = morphDeltas[m];
-                            deltas.resize(s->morphVertexCount, glm::vec4(0.0f));
+                            deltas.resize(c->morphVertexCount, glm::vec4(0.0f));
                             // Les formes sont souvent des accesseurs « creux » (sparse) : seuls les sommets
                             // déplacés sont stockés. unpack_floats reconstruit le tableau complet.
                             std::vector<float> packed(positions->count * 3, 0.0f);
@@ -607,44 +579,40 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
             primitive.indexCount = static_cast<uint32_t>(indices.size()) - primitive.firstIndex;
             primitive.sourceFirst = primitive.firstIndex;
             primitive.sourceCount = primitive.indexCount;
-            s->primitives.push_back(primitive);
+            c->primitives.push_back(primitive);
         }
     }
     if (vertices.empty()) {
         fail("Aucun maillage dans le modèle 3D : " + path);
     }
-    s->vertices = uploadBuffer(device, std::as_bytes(std::span(vertices)), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
-    s->vertexCount = static_cast<uint32_t>(vertices.size());
     {
         // Formes sans aucun déplacement sur ce modèle (une forme du visage sur une chaussure) : retirées. Les autres en
         // demi-précision (au millimètre près sur quelques centimètres) : deltas[forme * morphVertexCount + sommet].
         std::vector<std::string> kept;
-        std::vector<glm::uvec2> flat;
-        const size_t count = s->morphVertexCount;
-        for (size_t m = 0; m < morphDeltas.size() && m < s->morphNames.size(); ++m) {
+        auto& flat = c->morphFlat;
+        const size_t count = c->morphVertexCount;
+        for (size_t m = 0; m < morphDeltas.size() && m < c->morphNames.size(); ++m) {
             const auto& deltas = morphDeltas[m];
             if (std::ranges::none_of(deltas, [](const glm::vec4& d) { return d.x != 0.0f || d.y != 0.0f || d.z != 0.0f; })) continue;
-            kept.push_back(s->morphNames[m]);
+            kept.push_back(c->morphNames[m]);
             const size_t base = flat.size();
             flat.resize(base + count, glm::uvec2(0u));
             for (size_t v = 0; v < deltas.size(); ++v) {
                 flat[base + v] = {glm::packHalf2x16(glm::vec2(deltas[v].x, deltas[v].y)), glm::packHalf2x16(glm::vec2(deltas[v].z, 0.0f))};
             }
         }
-        s->morphNames = std::move(kept);
+        c->morphNames = std::move(kept);
         if (flat.empty()) flat.assign(1, glm::uvec2(0u));
-        s->morphDeltas = uploadBuffer(device, std::as_bytes(std::span(flat)), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
-    }    s->indices = uploadBuffer(device, std::as_bytes(std::span(indices)), VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
-    if (!s->vertexTags.empty()) s->vertexTags.resize(vertices.size(), -1);
-    s->sourceIndices = std::move(indices);  // gardés pour reconstruire les indices (vêtements, chapeau)
-    s->boundsMin = s->boundsMax = s->positions.front();
-    for (const glm::vec3& p : s->positions) {
-        s->boundsMin = glm::min(s->boundsMin, p);
-        s->boundsMax = glm::max(s->boundsMax, p);
+    }
+    if (!c->vertexTags.empty()) c->vertexTags.resize(vertices.size(), -1);
+    c->boundsMin = c->boundsMax = c->positions.front();
+    for (const glm::vec3& p : c->positions) {
+        c->boundsMin = glm::min(c->boundsMin, p);
+        c->boundsMax = glm::max(c->boundsMax, p);
     }
     // Matériaux transparents dessinés après les opaques : tri stable par mode.
-    std::ranges::stable_sort(s->primitives, {}, [&](const Primitive& p) {
-        return p.material >= 0 && s->materials[static_cast<size_t>(p.material)].alpha == AlphaMode::Blend;
+    std::ranges::stable_sort(c->primitives, {}, [&](const Primitive& p) {
+        return p.material >= 0 && c->materials[static_cast<size_t>(p.material)].alpha == AlphaMode::Blend;
     });
 
     // --- Animations
@@ -652,8 +620,8 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
         const cgltf_animation& src = raw->animations[a];
         Animation animation;
         animation.name = src.name ? src.name : "";
-        for (cgltf_size c = 0; c < src.channels_count; ++c) {
-            const cgltf_animation_channel& ch = src.channels[c];
+        for (cgltf_size k = 0; k < src.channels_count; ++k) {
+            const cgltf_animation_channel& ch = src.channels[k];
             if (!ch.target_node || !ch.sampler) continue;
             Channel channel;
             channel.node = nodeIndex(ch.target_node);
@@ -668,23 +636,80 @@ std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
             const cgltf_accessor* input = ch.sampler->input;
             const cgltf_accessor* output = ch.sampler->output;
             const int components = channel.path == Path::Rotation ? 4 : 3;
-            for (cgltf_size k = 0; k < input->count; ++k) {
-                float t = 0.0f;
-                cgltf_accessor_read_float(input, k, &t, 1);
-                channel.times.push_back(t);
+            for (cgltf_size t = 0; t < input->count; ++t) {
+                float time = 0.0f;
+                cgltf_accessor_read_float(input, t, &time, 1);
+                channel.keys->times.push_back(time);
                 float value[4] = {0, 0, 0, 1};
-                cgltf_accessor_read_float(output, cubic ? k * 3 + 1 : k, value, static_cast<cgltf_size>(components));
-                channel.values.emplace_back(value[0], value[1], value[2], value[3]);
-                animation.duration = std::max(animation.duration, t);
+                cgltf_accessor_read_float(output, cubic ? t * 3 + 1 : t, value, static_cast<cgltf_size>(components));
+                channel.keys->values.emplace_back(value[0], value[1], value[2], value[3]);
+                animation.duration = std::max(animation.duration, time);
             }
             animation.channels.push_back(std::move(channel));
         }
-        s->animations.push_back(std::move(animation));
+        c->animations.push_back(std::move(animation));
+    }
+    return c;
+}
+
+std::shared_ptr<SkinnedModel::Shared> SkinnedModel::loadShared() const {
+    // Mis en forme d'avance par un fil de travail (prefetch), sinon ici.
+    std::shared_ptr<Cooked> c = std::static_pointer_cast<Cooked>(takePrepared(fileKey(file_)));
+    lastLoadPrepared_ = c != nullptr;
+    if (!c) c = cookFile(file_);
+    auto s = std::make_shared<Shared>();
+    s->scene = &scene_;
+    const Device& device = scene_.renderer().device();
+
+    // --- Textures (dans l'ordre de leur premier usage) et matériaux
+    const auto started = std::chrono::steady_clock::now();
+    std::vector<int> imageTexture(c->images.size(), -1);
+    const auto textureOf = [&](int image) -> VkImageView {
+        if (image < 0) return VK_NULL_HANDLE;
+        auto& slot = imageTexture[static_cast<size_t>(image)];
+        if (slot < 0) {
+            const DecodedImage& d = c->images[static_cast<size_t>(image)];
+            slot = static_cast<int>(s->textures.size());
+            s->textures.push_back(std::make_unique<Texture>(
+                device, static_cast<uint32_t>(d.w), static_cast<uint32_t>(d.h),
+                c->imageSrgb[static_cast<size_t>(image)] != 0 ? VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM,
+                std::as_bytes(std::span(d.pixels)), true));
+        }
+        return s->textures[static_cast<size_t>(slot)]->view();
+    };
+    s->materials = std::move(c->materials);
+    for (size_t m = 0; m < s->materials.size(); ++m) {
+        Material& material = s->materials[m];
+        const VkImageView color = textureOf(c->colorImage[m]);
+        material.colorView = color != VK_NULL_HANDLE ? color : scene_.whiteTexture();
+        material.normalView = textureOf(c->normalImage[m]);
+        material.descriptor = scene_.allocateMaterial(material.colorView, material.normalView);
+        s->sets.push_back(material.descriptor);
+    }
+    if (const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count(); ms > 100.0) {
+        AFL_INFO("Textures de {} : {:.0f} ms", file_.filename().string(), ms);
     }
 
-    if (textureMs > 100.0) AFL_INFO("Textures de {} : {:.0f} ms", file_.filename().string(), textureMs);
+    // --- Tampons
+    s->vertices = uploadBuffer(device, std::as_bytes(std::span(c->vertices)), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
+    s->vertexCount = static_cast<uint32_t>(c->vertices.size());
+    s->morphDeltas = uploadBuffer(device, std::as_bytes(std::span(c->morphFlat)), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
+    s->indices = uploadBuffer(device, std::as_bytes(std::span(c->indices)), VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
+    s->sourceIndices = std::move(c->indices);  // gardés pour reconstruire les indices (vêtements, chapeau)
+    s->morphVertexCount = c->morphVertexCount;
+    s->vertexTags = std::move(c->vertexTags);
+    s->positions = std::move(c->positions);
+    s->boundsMin = c->boundsMin;
+    s->boundsMax = c->boundsMax;
+    s->nodes = std::move(c->nodes);
+    s->nodeOrder = std::move(c->nodeOrder);
+    s->joints = std::move(c->joints);
+    s->inverseBind = std::move(c->inverseBind);
+    s->primitives = std::move(c->primitives);
+    s->animations = std::move(c->animations);
+    s->morphNames = std::move(c->morphNames);
     AFL_INFO("Modèle {} : {} sommets, {} os, {} forme(s), {} animation(s)", file_.filename().string(),
-             vertices.size(), s->joints.size(), s->morphNames.size(), s->animations.size());
+             s->vertexCount, s->joints.size(), s->morphNames.size(), s->animations.size());
     return s;
 }
 
@@ -804,12 +829,12 @@ void SkinnedModel::retargetRotations(const std::vector<Node>& nodes_, const std:
             targetWorld[ti] = glm::normalize(delta * targetRestWorld[ti]);
             glm::quat local = glm::normalize(glm::inverse(parentWorld) * targetWorld[ti]);
             Channel& channel = animation.channels[static_cast<size_t>(channelOf[ti])];
-            if (!channel.values.empty()) {  // même hémisphère que la clé précédente : interpolation sans saut
-                const glm::vec4& prev = channel.values.back();
+            if (!channel.keys->values.empty()) {  // même hémisphère que la clé précédente : interpolation sans saut
+                const glm::vec4& prev = channel.keys->values.back();
                 if (glm::dot(glm::quat(prev.w, prev.x, prev.y, prev.z), local) < 0.0f) local = -local;
             }
-            channel.times.push_back(time);
-            channel.values.emplace_back(local.x, local.y, local.z, local.w);
+            channel.keys->times.push_back(time);
+            channel.keys->values.emplace_back(local.x, local.y, local.z, local.w);
         }
         animation.duration = std::max(animation.duration, time);
     }
@@ -988,8 +1013,8 @@ std::vector<SkinnedModel::Animation> SkinnedModel::transposeLibrary(const std::v
                     float v[3] = {0, 0, 0};
                     cgltf_accessor_read_float(ch.sampler->output, cubic ? k * 3 + 1 : k, v, 3);
                     const glm::vec3 offset = (glm::make_vec3(v) - srcRest) * ratio;
-                    channel.times.push_back(t);
-                    channel.values.emplace_back(targetRest + offset, 0.0f);
+                    channel.keys->times.push_back(t);
+                    channel.keys->values.emplace_back(targetRest + offset, 0.0f);
                     animation.duration = std::max(animation.duration, t);
                 }
                 animation.channels.push_back(std::move(channel));
@@ -1078,13 +1103,13 @@ void SkinnedModel::sampleInto(std::vector<Node>& nodes, int animation, float tim
     const Animation& anim = animations_[static_cast<size_t>(animation)];
     const float t = anim.duration <= 0.0f ? 0.0f : loop ? std::fmod(timeSeconds, anim.duration) : std::clamp(timeSeconds, 0.0f, anim.duration);
     for (const Channel& ch : anim.channels) {
-        const auto next = std::ranges::upper_bound(ch.times, t);
-        const size_t k1 = std::min(static_cast<size_t>(next - ch.times.begin()), ch.times.size() - 1);
+        const auto next = std::ranges::upper_bound(ch.keys->times, t);
+        const size_t k1 = std::min(static_cast<size_t>(next - ch.keys->times.begin()), ch.keys->times.size() - 1);
         const size_t k0 = k1 > 0 ? k1 - 1 : 0;
-        const float span = ch.times[k1] - ch.times[k0];
-        const float u = (ch.step || span <= 0.0f) ? 0.0f : std::clamp((t - ch.times[k0]) / span, 0.0f, 1.0f);
-        const glm::vec4& a = ch.values[k0];
-        const glm::vec4& b = ch.values[k1];
+        const float span = ch.keys->times[k1] - ch.keys->times[k0];
+        const float u = (ch.step || span <= 0.0f) ? 0.0f : std::clamp((t - ch.keys->times[k0]) / span, 0.0f, 1.0f);
+        const glm::vec4& a = ch.keys->values[k0];
+        const glm::vec4& b = ch.keys->values[k1];
         Node& node = nodes[static_cast<size_t>(ch.node)];
         if (ch.path == Path::Rotation) {
             node.rotation = glm::slerp(glm::quat(a.w, a.x, a.y, a.z), glm::quat(b.w, b.x, b.y, b.z), u);
@@ -1769,6 +1794,25 @@ void SkinnedModel::hideWhere(const std::function<bool(const glm::vec3&)>& hidden
     rebuildIndices([&](size_t vertex) { return hidden && hidden(positions[vertex]); });
 }
 
+void SkinnedModel::hideMaterialWhere(std::string_view materialPrefix, const std::function<bool(const glm::vec3&)>& hidden) {
+    const auto& positions = shared_->positions;
+    std::vector<bool> hide(positions.size(), false);
+    bool any = false;
+    for (const Primitive& prim : primitives_) {
+        if (prim.material < 0 || !materials_[static_cast<size_t>(prim.material)].name.starts_with(materialPrefix)) continue;
+        const bool placed = !prim.skinned && prim.node >= 0;
+        const glm::mat4 m = placed ? nodes_[static_cast<size_t>(prim.node)].global : glm::mat4(1.0f);
+        const auto base = static_cast<size_t>(prim.vertexOffset);
+        for (uint32_t i = 0; i < prim.sourceCount; ++i) {
+            const size_t v = base + shared_->sourceIndices[prim.sourceFirst + i];
+            if (v >= positions.size() || hide[v]) continue;
+            const glm::vec3 p = placed ? glm::vec3(m * glm::vec4(positions[v], 1.0f)) : positions[v];
+            if (hidden(p)) hide[v] = any = true;
+        }
+    }
+    if (any) rebuildIndices([&](size_t vertex) { return hide[vertex]; });
+}
+
 const std::pair<glm::vec3, glm::vec3>& SkinnedModel::placedBounds() const {
     if (placedBounds_) return *placedBounds_;
     glm::vec3 lo(1e30f), hi(-1e30f);
@@ -1798,10 +1842,13 @@ const std::pair<glm::vec3, glm::vec3>& SkinnedModel::placedBounds() const {
 }
 
 void SkinnedModel::forEachTriangle(const std::function<void(const glm::vec3&, const glm::vec3&, const glm::vec3&)>& fn,
-                                   std::string_view materialPrefix) const {
+                                   std::string_view materialPrefix, std::string_view excludePrefix) const {
     const auto& positions = shared_->positions;
     const auto& sourceIndices = shared_->sourceIndices;
     for (const Primitive& prim : primitives_) {
+        if (!excludePrefix.empty() && prim.material >= 0 && materials_[static_cast<size_t>(prim.material)].name.starts_with(excludePrefix)) {
+            continue;
+        }
         if (!materialPrefix.empty() &&
             (prim.material < 0 || !materials_[static_cast<size_t>(prim.material)].name.starts_with(materialPrefix))) {
             continue;

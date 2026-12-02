@@ -9,7 +9,7 @@ Pas de bpy ici.
 """
 import importlib
 
-NAMES = ["lits", "sieges", "teles", "frigos", "cuisinieres", "tables", "canapes", "chaises", "salle_de_bain", "bureaux"]   # une fiche par famille, dans l'ordre du catalogue
+NAMES = ["lits", "sieges", "teles", "frigos", "cuisinieres", "tables", "canapes", "chaises", "salle_de_bain", "bureaux", "rangements", "luminaires", "cuisine"]   # une fiche par famille, dans l'ordre du catalogue
 
 
 def _modules():

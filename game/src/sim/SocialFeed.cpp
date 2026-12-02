@@ -73,12 +73,6 @@ FeedTuning FeedTuning::load(const std::filesystem::path& file) {
                             parseDays(e.attribute("days").as_string()), e.attribute("hour").as_int(18), e.attribute("hours").as_int(3),
                             e.attribute("host").as_string()});
     }
-    if (const auto m = root.child("Market")) {
-        t.marketListings = m.attribute("listings").as_int(t.marketListings);
-        t.marketDays = std::max(1, m.attribute("days").as_int(t.marketDays));
-        t.marketMin = m.attribute("min").as_float(t.marketMin);
-        t.marketMax = m.attribute("max").as_float(t.marketMax);
-    }
     return t;
 }
 
@@ -334,38 +328,6 @@ SocialFeed SocialFeed::fromJson(const nlohmann::json& data) {
     f.going_ = data.value("going", Map{});
     f.done_ = data.value("done", Map{});
     return f;
-}
-
-// ------------------------------------------------------------------ marché d'occasion
-std::vector<MarketListing> marketListings(const FeedTuning& tuning, long long day, const std::vector<std::pair<std::string, long long>>& furniture,
-                                          const std::vector<FeedPerson>& sellers, const nlohmann::json& sold) {
-    std::vector<MarketListing> out;
-    if (furniture.empty()) return out;
-    const long long period = (day - 1) / tuning.marketDays;
-    std::mt19937 rng(static_cast<unsigned>(period * 7919 + 17));
-    std::vector<size_t> order(furniture.size());
-    for (size_t i = 0; i < order.size(); ++i) order[i] = i;
-    std::ranges::shuffle(order, rng);
-    std::uniform_real_distribution<float> share(tuning.marketMin, tuning.marketMax);
-    std::vector<const FeedPerson*> townies;
-    for (const FeedPerson& p : sellers) {
-        if (!p.family) townies.push_back(&p);
-    }
-    for (int i = 0; i < tuning.marketListings && i < static_cast<int>(order.size()); ++i) {
-        const auto& [id, price] = furniture[order[static_cast<size_t>(i)]];
-        MarketListing l;
-        l.id = "m" + std::to_string(period) + "-" + std::to_string(i);
-        l.furniture = id;
-        l.price = static_cast<long long>(std::lround(static_cast<double>(price) * share(rng) / 500.0)) * 500;
-        if (!townies.empty()) {
-            const FeedPerson* s = townies[static_cast<size_t>(rng() % townies.size())];
-            l.seller = s->uid;
-            l.sellerName = s->name;
-        }
-        if (sold.is_array() && std::ranges::find(sold, nlohmann::json(l.id)) != sold.end()) continue;
-        out.push_back(std::move(l));
-    }
-    return out;
 }
 
 } // namespace afl::game::sim

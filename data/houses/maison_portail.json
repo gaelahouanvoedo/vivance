@@ -477,13 +477,15 @@
  ],
  "furniture": [
   {
-   "id": "bed_double",
+   "id": "bed_double_scandinave",
    "x": 1,
    "z": 4,
    "rot": 0,
    "w": 2,
    "d": 2,
-   "l": 0
+   "l": 0,
+   "role": "bed_double",
+   "v": "chene"
   },
   {
    "id": "nightstand",
@@ -495,49 +497,59 @@
    "l": 0
   },
   {
-   "id": "wardrobe",
+   "id": "wardrobe_miroir",
    "x": 1,
    "z": 7,
    "rot": 3,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "wardrobe",
+   "v": "chene"
   },
   {
-   "id": "shower",
+   "id": "shower_basique",
    "x": 5,
    "z": 4,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "shower",
+   "v": "blanc_chrome"
   },
   {
-   "id": "toilet",
+   "id": "toilet_compact",
    "x": 6,
    "z": 4,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "toilet",
+   "v": "blanc_chene"
   },
   {
-   "id": "bathroom_sink",
+   "id": "sink_bois",
    "x": 5,
    "z": 6,
    "rot": 3,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "bathroom_sink",
+   "v": "chene_chrome"
   },
   {
-   "id": "bed_double",
+   "id": "bed_double_scandinave",
    "x": 8,
    "z": 4,
    "rot": 0,
    "w": 2,
    "d": 2,
-   "l": 0
+   "l": 0,
+   "role": "bed_double",
+   "v": "chene"
   },
   {
    "id": "nightstand",
@@ -558,49 +570,59 @@
    "l": 0
   },
   {
-   "id": "wardrobe",
+   "id": "wardrobe_miroir",
    "x": 10,
    "z": 7,
    "rot": 1,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "wardrobe",
+   "v": "chene"
   },
   {
-   "id": "sofa",
+   "id": "sofa_scandinave",
    "x": 1,
    "z": 11,
    "rot": 3,
    "w": 3,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "sofa",
+   "v": "chene_lin"
   },
   {
-   "id": "coffee_table",
+   "id": "coffee_scandinave",
    "x": 2,
    "z": 11,
    "rot": 1,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "coffee_table",
+   "v": "chene"
   },
   {
-   "id": "tv_stand",
+   "id": "tv_scandinave",
    "x": 4,
    "z": 11,
    "rot": 1,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "tv_stand",
+   "v": "chene"
   },
   {
-   "id": "armchair",
+   "id": "armchair_scandinave",
    "x": 2,
    "z": 15,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "armchair",
+   "v": "lin_moutarde"
   },
   {
    "id": "plant",
@@ -612,85 +634,103 @@
    "l": 0
   },
   {
-   "id": "dining_table",
+   "id": "table_scandinave",
    "x": 5,
    "z": 11,
    "rot": 0,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "dining_table",
+   "v": "chene"
   },
   {
-   "id": "chair",
+   "id": "chair_scandinave",
    "x": 5,
    "z": 10,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "chene"
   },
   {
-   "id": "chair",
+   "id": "chair_scandinave",
    "x": 6,
    "z": 10,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "chene"
   },
   {
-   "id": "chair",
+   "id": "chair_scandinave",
    "x": 5,
    "z": 12,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "chene"
   },
   {
-   "id": "chair",
+   "id": "chair_scandinave",
    "x": 6,
    "z": 12,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "chene"
   },
   {
-   "id": "fridge",
+   "id": "fridge_inox",
    "x": 8,
    "z": 9,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "fridge",
+   "v": "blanc"
   },
   {
-   "id": "stove",
+   "id": "stove_classique",
    "x": 9,
    "z": 9,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "stove",
+   "v": "blanc"
   },
   {
-   "id": "kitchen_sink",
+   "id": "sink_kitchen_scandinave",
    "x": 10,
    "z": 9,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "kitchen_sink",
+   "v": "blanc_chene"
   },
   {
-   "id": "kitchen_counter",
+   "id": "counter_scandinave",
    "x": 10,
    "z": 11,
    "rot": 1,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "kitchen_counter",
+   "v": "blanc_chene"
   }
  ],
  "floors": {

@@ -237,12 +237,14 @@ int main() {
         auto s = family(200000);
         CHECK(!proposeDate(s, "sim-1", "t-1", "plage", 2, 18, 0.0f, 0.0f, 50, 0.99f));   // refusé
         CHECK(proposeDate(s, "sim-1", "t-1", "plage", 2, 18, 20.0f, 0.0f, 60, 0.1f));
-        CHECK(romanceStage(s, "sim-1") == "dating" && romancePartner(s, "sim-1") == "t-1");
+        CHECK(romanceStage(s, "sim-1") == "first_date" && romancePartner(s, "sim-1") == "t-1");   // d'abord un premier rendez-vous
         CHECK(takenBySomeoneElse(s, "sim-2", "t-1") && !takenBySomeoneElse(s, "sim-1", "t-1"));
         CHECK(dateHere(s, "sim-1", "parc", 2, 19).is_null());
         CHECK(dateHere(s, "sim-1", "plage", 2, 17).is_null());               // trop tôt
         CHECK(!dateHere(s, "sim-1", "plage", 2, 19).is_null());
         CHECK(dateHere(s, "sim-1", "plage", 2, 20).is_null());                // une seule fois
+        CHECK(updateStage(s, t, "sim-1", 40.0f, 2).empty());   // premier rendez-vous : pas encore « on se fréquente »
+        s["romance"]["sim-1"]["stage"] = "dating";             // il a plu (LotScreen : firstDateWorks)
         CHECK(updateStage(s, t, "sim-1", 20.0f, 2).empty() && updateStage(s, t, "sim-1", 40.0f, 3) == "couple");
         // Demande en mariage : une réponse raisonnée (romance, compatibilité), jamais un tirage au sort.
         CHECK(proposeMarriage(s, t, "sim-1", 50.0f, 80, nullptr) == ProposalAnswer::NotYet);
@@ -253,6 +255,29 @@ int main() {
         CHECK(wedding(s, t, "sim-1", false, 10, "w0") == WeddingResult::NotAtTownHall);
         CHECK(wedding(s, t, "sim-1", true, 10, "w1") == WeddingResult::Done && romanceStage(s, "sim-1") == "married");
         CHECK(anniversary(s, t, "sim-1", 20) == 0 && anniversary(s, t, "sim-1", 33) == 1 && anniversary(s, t, "sim-1", 34) == 0);
+    }
+    // ---------------------------------------------------------------- Crushy : j'aime, match, premier rendez-vous
+    {
+        const DatingTuning t = DatingTuning::load(kTuning / "dating.xml");
+        CHECK(t.answerMin > 0 && t.answerMax >= t.answerMin);
+        nlohmann::json s = nlohmann::json::object();
+        CHECK(like(s, t, "sim-1", "t-1", 99, 0.0f, 100));                  // très compatible, pas difficile
+        CHECK(!like(s, t, "sim-1", "t-1", 99, 0.0f, 101));                 // une seule fois
+        CHECK(likeState(s, "sim-1", "t-1") == "pending" && matchedAt(s, "sim-1", "t-1") == -1);
+        CHECK(dueAnswers(s, "sim-1", 100 + t.answerMin - 1).empty());     // la réponse n'est pas encore là
+        const auto due = dueAnswers(s, "sim-1", 100 + t.answerMax);
+        CHECK(due.size() == 1 && due[0] == "t-1" && likeState(s, "sim-1", "t-1") == "match");
+        CHECK(matchedAt(s, "sim-1", "t-1") >= 100 + t.answerMin);
+        CHECK(like(s, t, "sim-1", "t-2", 5, 1.0f, 100));                   // incompatible et très difficile : pas de match
+        CHECK(dueAnswers(s, "sim-1", 100 + t.answerMax).empty() && likeState(s, "sim-1", "t-2") == "no");
+        pass(s, "sim-1", "t-3", 100);
+        CHECK(likeState(s, "sim-1", "t-3") == "passed" && !like(s, t, "sim-1", "t-3", 90, 0.0f, 102));
+        endMatch(s, "sim-1", "t-1");
+        CHECK(likeState(s, "sim-1", "t-1") == "ended");
+        CHECK(firstDateWorks(90, 20.0f, 0.5f) && !firstDateWorks(10, 0.0f, 0.5f));
+        const nlohmann::json open = {{"uid", "x"}, {"traits", {"outgoing", "passionate"}}};
+        const nlohmann::json picky = {{"uid", "x"}, {"traits", {"serious", "ambitious"}}};
+        CHECK(selectivity(t, open) < selectivity(t, picky));
     }
     // ---------------------------------------------------------------- Couples des habitants (Crushy)
     {

@@ -733,49 +733,59 @@
  ],
  "furniture": [
   {
-   "id": "tv_stand",
+   "id": "tv_cinema",
    "x": 1,
    "z": 9,
    "rot": 3,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "tv_stand",
+   "v": "noir_mat"
   },
   {
-   "id": "coffee_table",
+   "id": "coffee_marbre",
    "x": 3,
    "z": 10,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "coffee_table",
+   "v": "pierre_blanche"
   },
   {
-   "id": "sofa",
+   "id": "sofa_cuir",
    "x": 4,
    "z": 9,
    "rot": 1,
    "w": 3,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "sofa",
+   "v": "cuir_noir"
   },
   {
-   "id": "armchair",
+   "id": "armchair_lounge",
    "x": 6,
    "z": 10,
    "rot": 3,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "armchair",
+   "v": "noyer_noir"
   },
   {
-   "id": "floor_lamp",
+   "id": "floor_lamp_globe",
    "x": 8,
    "z": 12,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "floor_lamp",
+   "v": "fumee_noir"
   },
   {
    "id": "plant",
@@ -787,94 +797,114 @@
    "l": 0
   },
   {
-   "id": "fridge",
+   "id": "fridge_americain",
    "x": 11,
    "z": 8,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "fridge",
+   "v": "noir_mat"
   },
   {
-   "id": "stove",
+   "id": "stove_pro",
    "x": 12,
    "z": 8,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "stove",
+   "v": "noir_mat_inox"
   },
   {
-   "id": "kitchen_sink",
+   "id": "sink_kitchen_laque",
    "x": 13,
    "z": 8,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "kitchen_sink",
+   "v": "noir_quartz"
   },
   {
-   "id": "kitchen_counter",
+   "id": "counter_laque",
    "x": 14,
    "z": 8,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "kitchen_counter",
+   "v": "noir_quartz"
   },
   {
-   "id": "dining_table",
+   "id": "table_marbre",
    "x": 10,
    "z": 10,
    "rot": 0,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "dining_table",
+   "v": "pierre_grise"
   },
   {
-   "id": "chair",
+   "id": "chair_cuir",
    "x": 11,
    "z": 11,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "chrome_noir"
   },
   {
-   "id": "chair",
+   "id": "chair_cuir",
    "x": 10,
    "z": 11,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "chrome_noir"
   },
   {
-   "id": "toilet",
+   "id": "toilet_lavant",
    "x": 14,
    "z": 13,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "toilet",
+   "v": "noir_mat"
   },
   {
-   "id": "bathroom_sink",
+   "id": "sink_noir",
    "x": 13,
    "z": 13,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "bathroom_sink",
+   "v": "noir_chrome"
   },
   {
-   "id": "bed_double",
+   "id": "bed_double_plateforme",
    "x": 3,
    "z": 8,
    "rot": 0,
    "w": 2,
    "d": 2,
-   "l": 1
+   "l": 1,
+   "role": "bed_double",
+   "v": "noyer_fume"
   },
   {
    "id": "nightstand",
@@ -895,22 +925,26 @@
    "l": 1
   },
   {
-   "id": "wardrobe",
+   "id": "wardrobe_laque",
    "x": 1,
    "z": 11,
    "rot": 2,
    "w": 2,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "wardrobe",
+   "v": "noir_mat"
   },
   {
-   "id": "bed_double",
+   "id": "bed_double_plateforme",
    "x": 8,
    "z": 8,
    "rot": 0,
    "w": 2,
    "d": 2,
-   "l": 1
+   "l": 1,
+   "role": "bed_double",
+   "v": "noyer_fume"
   },
   {
    "id": "nightstand",
@@ -922,58 +956,70 @@
    "l": 1
   },
   {
-   "id": "wardrobe",
+   "id": "wardrobe_laque",
    "x": 7,
    "z": 11,
    "rot": 2,
    "w": 2,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "wardrobe",
+   "v": "noir_mat"
   },
   {
-   "id": "bathroom_sink",
+   "id": "sink_noir",
    "x": 12,
    "z": 8,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "bathroom_sink",
+   "v": "noir_chrome"
   },
   {
-   "id": "toilet",
+   "id": "toilet_lavant",
    "x": 13,
    "z": 8,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "toilet",
+   "v": "noir_mat"
   },
   {
-   "id": "shower",
+   "id": "shower_pluie",
    "x": 14,
    "z": 8,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "shower",
+   "v": "marbre_noir_or"
   },
   {
-   "id": "bathtub",
+   "id": "bath_noire",
    "x": 14,
    "z": 10,
    "rot": 1,
    "w": 2,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "bathtub",
+   "v": "noir_chrome"
   },
   {
-   "id": "bed_single",
+   "id": "bed_single_plateforme",
    "x": 14,
    "z": 12,
    "rot": 0,
    "w": 1,
    "d": 2,
-   "l": 1
+   "l": 1,
+   "role": "bed_single",
+   "v": "noyer_fume"
   },
   {
    "id": "nightstand",

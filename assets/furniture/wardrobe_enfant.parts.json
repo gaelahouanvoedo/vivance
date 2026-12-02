@@ -1,0 +1,34 @@
+{
+  "parts": [
+    {
+      "name": "door_left",
+      "model": "wardrobe_enfant_door_left.glb",
+      "hinge": [
+        -0.425,
+        0.0,
+        0.027000000000000003
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "open": -100.0
+    },
+    {
+      "name": "door_right",
+      "model": "wardrobe_enfant_door_right.glb",
+      "hinge": [
+        0.425,
+        0.0,
+        0.027000000000000003
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "open": 100.0
+    }
+  ]
+}

@@ -842,7 +842,10 @@ void Stage3D::drawContent(VkCommandBuffer cmd) {
             for (const auto phase : {SceneRenderer::Phase::Opaque, SceneRenderer::Phase::Outline, SceneRenderer::Phase::Transparent}) {
                 scene_.bindMesh(cmd, phase);
                 for (const Prop& p : props_) {
-                    if (p.model) p.model->draw(cmd, p.transform, phase);
+                    if (!p.model) continue;
+                    // Hors du champ (caméra, carte d'ombre) : pas dessiné (voitures et Cab de toute la ville).
+                    const auto& [lo, hi] = p.model->placedBounds();
+                    if (scene_.visible(lo, hi, p.transform)) p.model->draw(cmd, p.transform, phase);
                 }
             }
         }

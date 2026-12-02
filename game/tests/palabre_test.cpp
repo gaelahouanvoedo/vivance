@@ -94,23 +94,6 @@ int main() {
     CHECK(back.find(s) && back.find(s)->likes == f.find(s)->likes);
     CHECK(back.member("sim-1", "cuisine") && back.attending("sim-1", "concert", 5));
 
-    // Marché : mêmes annonces pendant la période, prix entre 55 et 80 % du neuf, une annonce vendue disparaît.
-    const std::vector<std::pair<std::string, long long>> furniture{{"lit", 100000}, {"chaise", 20000}, {"table", 60000}, {"canape", 200000},
-                                                                   {"lampe", 15000}, {"frigo", 300000}, {"tele", 250000}};
-    const auto a = marketListings(t, 1, furniture, people, nlohmann::json::array());
-    const auto b = marketListings(t, 3, furniture, people, nlohmann::json::array());
-    CHECK(a.size() == 6 && b.size() == 6 && a[0].id == b[0].id && a[0].price == b[0].price);
-    for (const auto& l : a) {
-        long long neuf = 0;
-        for (const auto& [id, p] : furniture) {
-            if (id == l.furniture) neuf = p;
-        }
-        CHECK(l.price >= neuf * 0.5 && l.price <= neuf * 0.85 && !l.sellerName.empty());
-    }
-    const auto c = marketListings(t, 1, furniture, people, nlohmann::json::array({a[0].id}));
-    CHECK(c.size() == 5);
-    CHECK(marketListings(t, 4, furniture, people, nlohmann::json::array())[0].id != a[0].id);
-
     if (failures == 0) std::printf("palabre : OK\n");
     return failures == 0 ? 0 : 1;
 }

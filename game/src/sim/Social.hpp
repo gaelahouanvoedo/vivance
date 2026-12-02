@@ -61,6 +61,18 @@ struct SocialInteraction {
     std::vector<std::string> actorAges;   // âges de celui qui parle (vide : tous) : aider aux devoirs, adultes
     std::vector<std::string> targetAges;  // âges de l'autre (vide : tous)
     std::string targetFlag;               // proposée seulement si l'autre a cet état (SocialPerson::flags : homework...)
+    // Sujet de conversation (social.xml <Topics>) : le goût dont on parle (préférence). Si l'autre l'aime, gros
+    // succès ; s'il le déteste, échec ; on apprend alors ce goût.
+    std::string topic;
+    bool stranger = false;   // possible avant de s'être présentés (se saluer, la météo, se présenter)
+    bool introduce = false;  // « Se présenter » : réussie, ils se connaissent
+};
+
+// Ambiance d'une conversation (social.xml <Vibes>) : laissée par le dernier échange entre deux personnes, elle dure
+// `minutes` minutes de jeu et ajoute `bonus` (catégorie -> points de chance) aux échanges suivants.
+struct SocialVibe {
+    std::string id;   // friendly, funny, romantic, awkward, tense (textes : social.vibe.<id>)
+    std::map<std::string, float> bonus;
 };
 
 struct SocialTuning {
@@ -99,6 +111,14 @@ struct SocialTuning {
     float familiarityPerMinute = 0.25f;
     float familiarityMaxPerTalk = 4.0f;
     float familiarityDecay = 0.5f;
+    // Sujets de conversation : chance de base, bonus si l'autre aime le sujet, pénalité s'il le déteste, bonus si celui
+    // qui parle l'aime aussi (il en parle avec passion).
+    float topicLiked = 30.0f;
+    float topicDisliked = 35.0f;
+    float topicPassion = 8.0f;
+    std::vector<SocialVibe> vibes;
+    int vibeMinutes = 60;
+    const SocialVibe* vibe(const std::string& id) const;
     const SocialInteraction* find(const std::string& id) const;
     std::string friendshipLevel(float value) const;
     std::string romanceLevel(float value) const;  // vide sous le premier seuil
@@ -138,6 +158,9 @@ struct Bond {
     float jealousy = 0.0f;
     int talks = 0;
     long long lastDay = -1;   // dernier jour de jeu où ils ont eu affaire l'un à l'autre (-1 : inconnu)
+    bool introduced = false;  // ils se sont présentés (avant : seulement les échanges légers)
+    std::string vibe;         // ambiance laissée par leur dernier échange (SocialVibe), jusqu'à vibeUntil (minute)
+    long long vibeUntil = 0;
     float peak = 0.0f;        // plus haut niveau d'amitié atteint (l'usure ne descend pas sous sa moitié)
     std::map<std::string, std::vector<std::string>> known;  // uid -> faits appris par lui sur l'autre
 };
@@ -160,6 +183,7 @@ struct SocialOutcome {
     float respect = 0.0f;
     std::string fact;          // fait appris (vide : rien de nouveau)
     bool tooEarly = false;     // question trop personnelle pour leur relation
+    std::string vibe;          // ambiance laissée par cet échange
 };
 
 class SocialGraph {
@@ -190,6 +214,10 @@ public:
     }
     // Jour de jeu courant : tout lien touché (bond) est daté de ce jour.
     void setDay(long long day) { today_ = day; }
+    // Minute de jeu courante : durée des ambiances de conversation.
+    void setNow(long long minute) { now_ = minute; }
+    // Ambiance du moment entre deux personnes (vide : aucune, ou passée).
+    std::string vibe(const std::string& a, const std::string& b) const;
     // Usure des liens négligés, une fois par jour ; family(clé « a|b ») : vrai si c'est un lien de famille.
     template <typename Family>
     void fade(const SocialTuning& tuning, long long day, Family family) {
@@ -207,6 +235,7 @@ public:
 
 private:
     long long today_ = -1;
+    long long now_ = 0;
     static std::string key(const std::string& a, const std::string& b);
     std::map<std::string, Bond> bonds_;
 };

@@ -1,4 +1,8 @@
 #include "Game.hpp"
+
+#include <glm/glm.hpp>
+
+#include "world/NeighborhoodView.hpp"
 #include "LoadingPulse.hpp"
 
 #include <chrono>
@@ -148,5 +152,27 @@ void Game::openSettings() {
 bool Game::settingsOpen() const {
     return settingsPanel_ && settingsPanel_->isOpen();
 }
+
+} // namespace afl::game
+
+namespace afl::game {
+
+std::shared_ptr<world::NeighborhoodView> Game::cityView(const world::Neighborhood& neighborhood, int hiddenLot, int animatedLot) {
+    if (cityView_ && cityView_->neighborhood().id == neighborhood.id) {
+        // Déjà chargée : on remet son état d'écran à zéro (carte : survol, sélection, trajet) et on change la parcelle active.
+        cityView_->setHovered(-1);
+        cityView_->setSelected(-1);
+        cityView_->setOwned(-1);
+        cityView_->setRoute({});
+        cityView_->setVehicle(nullptr, glm::mat4(1.0f));
+        cityView_->setActiveLot(hiddenLot, animatedLot);
+        return cityView_;
+    }
+    cityView_.reset();   // une autre ville (ou aucune) : l'ancienne vue est rendue d'abord (mémoire)
+    cityView_ = std::make_shared<world::NeighborhoodView>(scene_, neighborhood, hiddenLot, animatedLot);
+    return cityView_;
+}
+
+void Game::releaseCityView() { cityView_.reset(); }
 
 } // namespace afl::game

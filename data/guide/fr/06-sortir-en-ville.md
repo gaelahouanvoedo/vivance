@@ -23,10 +23,26 @@ En mode vie, la ville autour de vous n'est pas un décor : on peut y marcher.
 - **Parler aux passants** : cliquez sur quelqu'un dans la rue (Saluer, Discuter…) ; votre personnage va droit vers lui
   par les trottoirs, sans rentrer d'abord. Le passant s'arrête et l'attend, puis reprend son chemin après la discussion.
 - **Les gens dans la rue sont les vrais habitants** de Lilas-sur-Mer, en chemin vers leur travail, chez eux ou une
-  sortie : il n'y a pas de passants inventés.
-- **Les voitures aussi sont les leurs.** Ceux qui ont une voiture la prennent pour tous leurs trajets et la garent
-  devant chez eux (dans le garage s'ils en ont un) ou devant le lieu où ils sont allés : vous les voyez garées en
-  passant dans la rue. Les autres prennent un Cab ou marchent. Les vitres sont fumées : on ne voit pas qui conduit.
+  sortie : il n'y a pas de passants inventés. Celui qui marche suit son vrai chemin, de la porte d'où il sort à celle
+  où il va, et met le temps qu'il faut pour le parcourir : vous le voyez à l'endroit exact où il en est.
+- **Suivre quelqu'un** : double-cliquez sur un habitant ou un passant, la caméra le suit partout où il marche dans
+  la ville. Elle s'arrête quand il entre quelque part (un bâtiment, une voiture) ou dès que vous déplacez la vue.
+- **D'un terrain à l'autre sans écran de chargement** : une fois la partie lancée, arriver dans un lieu ou rentrer
+  chez soi (à pied, en Cab, en voiture) se fait sans écran de chargement : la vue reste où elle était et glisse
+  jusqu'à votre personnage. Seul le premier terrain de la partie passe par l'écran de chargement.
+- **Au parc, à la plage et à la piscine**, vous voyez depuis chez vous (ou depuis un lieu voisin) les habitants qui y
+  sont : ils s'y promènent, y entrent à pied en arrivant et en repartent à pied, d'où ils sont. Ceux qui sont dans un
+  lieu fermé (restaurant, musée, salle de sport…) ou chez eux n'y sont pas encore visibles depuis un autre terrain
+  **(bientôt)**.
+- **Les voitures aussi sont les leurs, et elles existent vraiment.** Une voiture part de sa place, roule par les routes
+  jusqu'où va son propriétaire, entre dans la parcelle en marche avant et s'y gare (garage, allée ou cour pavée
+  derrière le portail ; parking du lieu public), puis en ressort en marche arrière au trajet suivant. **Aucune voiture
+  ne se gare sur la chaussée** : la rue reste libre. Une maison sans place (portail trop étroit, ou qui ne donne pas
+  sur la rue) envoie ses visiteurs au parking public le plus proche. Elle ne quitte la ville que pour aller hors de la carte (travail,
+  école), par une route qui continue dans la forêt. Les vitres sont fumées : on ne voit pas qui conduit.
+- **Six Cab circulent en permanence** dans la ville (davantage si tous sont pris) : un Cab libre va chercher
+  l'habitant qui l'a appelé, l'emmène, puis va se garer au parking du lieu public le plus proche en attendant le
+  client suivant (jamais chez les gens).
 - Les enfants des habitants vont à l'école de 8 h à 16 h en semaine, sauf pendant les vacances (août et décembre),
   en Cab payé par un parent, sinon dans sa voiture, sinon à pied.
 - Parti à pied faire un tour quand l'heure du travail arrive : il rejoint directement le taxi au bord de la rue.
@@ -82,6 +98,15 @@ sont là (ni au travail, ni ailleurs), une fenêtre demande **« Qui vient avec 
 qui l'accompagnent, puis **Partir**. Ceux qui ne viennent pas **restent où ils sont** (à la maison, par exemple) : leur
 portrait indique **Ailleurs** tant que vous êtes sortis, et vous les retrouvez en rentrant. Seuls les passagers sont
 comptés dans le prix de la course.
+
+## Rentrer seul
+
+Hors de chez lui, un personnage qui a **très faim**, **besoin des toilettes** ou qui **tombe de fatigue**, sans rien
+pour ça sur place (pas de restaurant, pas de toilettes, pas de lit), **rentre de lui-même à la maison** : il sort
+jusqu'au trottoir, prend la voiture du foyer si elle est garée là, sinon un Cab payé de sa poche, ou rentre à pied s'il
+n'a pas de quoi payer. Un message vous le dit. Le reste de la famille reste où il est ; si plus personne n'est là, le
+jeu le suit à la maison. Sans logement, le jeu vous prévient seulement. Les lieux n'ont pas encore de toilettes
+publiques (bientôt).
 
 ## Les tarifs
 

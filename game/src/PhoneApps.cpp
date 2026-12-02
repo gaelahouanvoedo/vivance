@@ -175,7 +175,6 @@ void LotScreen::bindPhoneApps(Rml::DataModelConstructor& model) {
     model.Bind("pal_posts", &palPosts_);
     model.Bind("pal_groups", &palGroups_);
     model.Bind("pal_events", &palEvents_);
-    model.Bind("pal_market", &palMarket_);
     model.Bind("pal_suggest", &palSuggest_);
     model.Bind("pal_badges", &palBadges_);
     model.Bind("pal_topics", &palTopics_);
@@ -953,17 +952,6 @@ std::vector<sim::FeedPerson> LotScreen::feedPeople() const {
     return out;
 }
 
-std::vector<sim::FeedPerson> LotScreen::marketSellers() const {
-    // Vendeurs du marché d'occasion : le personnel des lieux et tous les habitants de la ville (vie de la ville) ; la
-    // famille est écartée par sim::marketListings. Même liste pour l'affichage et l'achat (tirage déterministe).
-    std::vector<sim::FeedPerson> out = feedPeople();
-    for (const auto& p : save_.value("world", nlohmann::json::object()).value("people", nlohmann::json::array())) {
-        if (p.value("uid", std::string()).empty() || p.value("age", std::string()) == "child" || p.value("age", std::string()) == "baby") continue;
-        out.push_back({p.value("uid", std::string()), p.value("first_name", std::string()), {}, false});
-    }
-    return out;
-}
-
 std::string LotScreen::furniturePhoto(const std::string& id) const {
     // Gardée avec les sauvegardes (vignettes communes à toutes les parties), refaite si le modèle a changé depuis.
     const auto* type = catalog_ ? catalog_->find(id) : nullptr;
@@ -1155,36 +1143,6 @@ void LotScreen::palabreAction(const std::string& action, const std::string& arg)
         phoneOpen_ = false;
         openCompanions(arg);
         return;
-    } else if (action == "buy") {
-        const auto sellable = [&] {
-            std::vector<std::pair<std::string, long long>> out;
-            if (catalog_) {
-                for (const auto& f : catalog_->furniture) {
-                    if (!f.fixture && f.price > 0) out.push_back({f.id, f.price});
-                }
-            }
-            return out;
-        }();
-        auto& sold = save_["palabre"]["sold"];
-        if (!sold.is_array()) sold = nlohmann::json::array();
-        for (const auto& l : sim::marketListings(feedTuning_, day, sellable, marketSellers(), sold)) {
-            if (l.id != arg) continue;
-            const auto paid = sim::applyTransaction(save_, {"occasion-" + l.id, "occasion", "Occasion : " + l.furniture + " (" + l.sellerName + ")",
-                                                            l.seller, -l.price, me});
-            if (paid != sim::LedgerResult::Applied) {
-                say(i18n::tr("phone.not_enough", {{"name", myName}}));
-                break;
-            }
-            sold.push_back(l.id);
-            if (nlohmann::json* seller = residentRecord(l.seller)) seller->operator[]("money") = seller->value("money", 0LL) + l.price;   // le vendeur est payé
-            save_["deliveries"].push_back({{"furniture", l.furniture}, {"price", l.price}, {"day", day}});
-            if (!l.seller.empty()) live_->befriend(me, l.seller, 1.0f);
-            const auto* type = catalog_ ? catalog_->find(l.furniture) : nullptr;
-            say(i18n::tr("pal.bought", {{"item", i18n::trData("furniture." + l.furniture + ".name", type ? type->name : l.furniture)}, {"price", game_.economy().format(l.price)}}));
-            fundsLabel_ = game_.economy().format(funds());
-            refreshFurnitureLabels();
-            break;
-        }
     } else {
         return;
     }
@@ -1197,7 +1155,7 @@ void LotScreen::palabreAction(const std::string& action, const std::string& arg)
 
 void LotScreen::refreshPalabre() {
     palPosts_.clear();
-    for (auto* rows : {&palGroups_, &palEvents_, &palMarket_, &palSuggest_, &palBadges_}) rows->clear();
+    for (auto* rows : {&palGroups_, &palEvents_, &palSuggest_, &palBadges_}) rows->clear();
     palTopics_.clear();
     palPhotos_.clear();
     if (time_ && live_) {
@@ -1279,25 +1237,6 @@ void LotScreen::refreshPalabre() {
                                   i18n::tr("event." + e->id + ".desc"), going ? i18n::tr("pal.going_yes") : i18n::tr("pal.going_btn"),
                                   d == day ? e->lot : std::string(), {}, going});
         }
-        // Marché d'occasion.
-        if (catalog_) {
-            std::vector<std::pair<std::string, long long>> sellable;
-            for (const auto& f : catalog_->furniture) {
-                if (!f.fixture && f.price > 0) sellable.push_back({f.id, f.price});
-            }
-            const auto sold = save_.value("palabre", nlohmann::json::object()).value("sold", nlohmann::json::array());
-            for (const auto& l : sim::marketListings(feedTuning_, day, sellable, marketSellers(), sold)) {
-                const auto* type = catalog_->find(l.furniture);
-                const auto cat = type ? std::ranges::find(catalog_->categories, type->category, &build::FurnitureCategory::id) : catalog_->categories.end();
-                // Photo du vrai meuble (rendue une fois par le moteur) ; en attendant, l'icône de sa catégorie.
-                const std::string photo = furniturePhoto(l.furniture);
-                if (photo.empty()) wantPhoto("meuble:" + l.furniture);
-                palMarket_.push_back({l.id, iconChar(cat != catalog_->categories.end() ? cat->icon : "e0cc"),
-                                      i18n::trData("furniture." + l.furniture + ".name", type ? type->name : l.furniture),
-                                      i18n::tr("pal.sold_by", {{"name", l.sellerName.empty() ? std::string("?") : l.sellerName}}), eco.format(l.price),
-                                      type ? eco.format(type->price) : std::string(), {}, photo, false});
-            }
-        }
         // Moi : réputation, amis, badges, suggestions.
         int friends = 0;
         for (const auto& p : people) {
@@ -1327,7 +1266,7 @@ void LotScreen::refreshPalabre() {
     }
     if (model_) {
         for (const char* v : {"pal_tab", "pal_sub", "pal_group", "pal_topic", "pal_photo", "pal_audience", "pal_compose", "pal_posts", "pal_groups", "pal_events",
-                              "pal_market", "pal_suggest", "pal_badges", "pal_topics", "pal_photos", "pal_me_name", "pal_me_photo", "pal_me_initial",
+                              "pal_suggest", "pal_badges", "pal_topics", "pal_photos", "pal_me_name", "pal_me_photo", "pal_me_initial",
                               "pal_me_stats", "pal_friends", "pal_friends_width", "pal_group_title", "pal_notice"}) {
             model_.DirtyVariable(v);
         }

@@ -94,6 +94,7 @@ void Screen::languageChanged() {
 
 // ================================================================== Menu principal
 MainMenuScreen::MainMenuScreen(Game& game) : Screen(game, "menu") {
+    game_.releaseCityView();   // plus de partie en cours : la ville gardée est rendue (mémoire)
     const auto saves = game_.saves().list();
     if (!saves.empty()) {
         latest_ = saves.front();

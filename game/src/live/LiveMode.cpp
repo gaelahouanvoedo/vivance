@@ -2312,15 +2312,36 @@ std::vector<LiveMode::SocialChoice> LiveMode::socialChoices(size_t person) const
     for (const sim::SocialInteraction& si : interactions_.social.interactions) {
         const sim::SocialAvailability av = social_.available(interactions_.social, si, a, b, family);
         if (!av.shown) continue;
-        out.push_back({si.id, si.category, si.tone, av.usable, av.reason});
+        std::string hint;
+        if (!si.topic.empty()) {   // ce que l'on sait déjà de ses goûts
+            if (const sim::Bond* bond = social_.find(me.uid, other.uid); bond && bond->known.contains(me.uid)) {
+                const auto& known = bond->known.at(me.uid);
+                if (std::ranges::find(known, "like:" + si.topic) != known.end()) hint = "like";
+                if (std::ranges::find(known, "dislike:" + si.topic) != known.end()) hint = "dislike";
+            }
+        }
+        out.push_back({si.id, si.category, si.tone, av.usable, av.reason, hint});
     }
     return out;
+}
+
+std::string LiveMode::conversationVibe(size_t person) const {
+    if (sims_.empty() || person >= sims_.size() || person == selected_) return {};
+    return social_.vibe(sims_[selected_]->uid, sims_[person]->uid);
 }
 
 std::vector<int> LiveMode::furnitureInUse() const {
     std::vector<int> out;
     for (const auto& s : sims_) {
         if (s->action.empty() || s->furniture < 0 || s->walking || !s->path.empty()) continue;
+        // Placard : ouvert le temps de sortir ce qu'il faut, refermé ensuite.
+        const auto& items = blueprint_.furniture();
+        if (static_cast<size_t>(s->furniture) < items.size()) {
+            if (const build::FurnitureType* t = catalog_.find(items[static_cast<size_t>(s->furniture)].id);
+                t && t->openMinutes > 0 && minute_ - s->startMinute > t->openMinutes) {
+                continue;
+            }
+        }
         out.push_back(s->furniture);
     }
     return out;
@@ -3574,6 +3595,7 @@ void LiveMode::finish(Sim& sim) {
 }
 
 void LiveMode::update(float realSeconds, float speed, long long minute) {
+    townBuiltThisFrame_ = 0;
     minute_ = minute;
     const float dt = realSeconds * speed;
     time_ += dt;
@@ -3581,6 +3603,7 @@ void LiveMode::update(float realSeconds, float speed, long long minute) {
     const long long elapsed = lastMinute_ < 0 ? 0 : std::clamp(minute - lastMinute_, 0LL, 24LL * 60LL);
     lastMinute_ = minute;
     social_.setDay(minute / (24 * 60));
+    social_.setNow(minute);   // ambiances de conversation
     serviceTick();   // service à table : assiettes prêtes en cuisine, clients partis
     if (const long long day = minute / (24 * 60); day != fadeDay_) {
         // Liens négligés : une fois par jour, l'amitié sans contact depuis une semaine s'use un peu.
@@ -3719,13 +3742,14 @@ void LiveMode::update(float realSeconds, float speed, long long minute) {
                     if (!done) sim.retryWait = needsTuning_.retryMinutes;  // pas de solution ici : il ne réessaie pas en boucle
                 }
                 if (!done) {
-                    // Besoin vital sans solution hors de chez lui (parc sans toilettes ni restaurant...) : le joueur est
-                    // prévenu (une fois toutes les 3 h par besoin), pour qu'il le ramène ou l'emmène ailleurs.
+                    // Besoin vital sans solution hors de chez lui (parc sans toilettes ni restaurant...) : il rentre
+                    // de lui-même à la maison (LotScreen : Cab, voiture ou à pied) ; sans maison, le joueur est prévenu.
+                    // Une demande toutes les 3 h par besoin au plus.
                     const std::string home = save_.contains("home") && save_["home"].is_object() ? save_["home"].value("lot", std::string()) : std::string();
-                    if ((need == "hunger" || need == "bladder" || need == "energy") && lotId_ != home &&
+                    if ((need == "hunger" || need == "bladder" || need == "energy") && lotId_ != home && !sim.away && !sim.leaving &&
                         sim.needs.value(needsTuning_, need) < 15.0f && minute >= warnUntil_[sim.uid + ":" + need]) {
                         warnUntil_[sim.uid + ":" + need] = minute + 180;
-                        notices_.push_back({sim.name, "live.toast.nothing_here_" + need});
+                        homeRequests_.push_back({sim.uid, need});
                     }
                     continue;  // pas de meuble pour ça ici : le besoin suivant
                 }
@@ -4409,6 +4433,13 @@ glm::vec3 LiveMode::selectedFocus() const {
     const float above = sim.posture == "lie" ? 0.35f : sim.posture == "sit" ? 0.45f * sim.height : 0.42f * sim.height;
     const float base = sim.action.empty() ? feet.y + 0.5f * sim.height : pelvis.y;
     return {feet.x, base + above, feet.z};
+}
+
+std::optional<glm::vec3> LiveMode::focusOf(const std::string& uid) const {
+    for (const auto& sim : sims_) {
+        if (sim->uid == uid && sim->body) return glm::vec3(transformOf(*sim) * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+    }
+    return std::nullopt;
 }
 
 void LiveMode::select(size_t index) {

@@ -157,8 +157,8 @@ public:
     static void setRecentBudget(size_t bytes);
     // Lâche les fichiers gardés : à appeler avant de détruire le rendu (fin du jeu), GPU au repos.
     static void clearRecent();
-    // Prépare un fichier en arrière-plan (lecture, images décodées sur un fil de travail) : le chargement qui suivra
-    // n'aura plus que l'envoi au GPU. true quand il est prêt (préparé, ou déjà en mémoire) ; à rappeler jusque-là.
+    // Prépare un fichier en arrière-plan (lecture, images décodées, sommets, formes et animations mis en forme sur un fil
+    // de travail) : le chargement qui suivra n'aura plus que l'envoi au GPU. true quand il est prêt (préparé, ou déjà en mémoire) ; à rappeler jusque-là.
     static bool prefetch(const std::filesystem::path& file);
     // Animations d'une bibliothèque transposées d'avance sur le squelette d'un modèle (fil de travail, sans GPU) :
     // le premier personnage de ce squelette ne gèle plus le jeu (calcul de plusieurs secondes).
@@ -167,9 +167,12 @@ public:
     // nœud appliquée). Sert aux emprises de collision calculées d'après la géométrie.
     // materialPrefix non vide : seulement les triangles des matériaux dont le nom commence ainsi (globes des lampes…).
     void forEachTriangle(const std::function<void(const glm::vec3&, const glm::vec3&, const glm::vec3&)>& fn,
-                         std::string_view materialPrefix = {}) const;
+                         std::string_view materialPrefix = {}, std::string_view excludePrefix = {}) const;
     // Cache les triangles dont un sommet vérifie hidden(position) ; nullptr : tout redevient visible.
     void hideWhere(const std::function<bool(const glm::vec3&)>& hidden);
+    // Cache les triangles des matériaux qui commencent par materialPrefix dont un sommet (placé : transformation de son
+    // nœud appliquée) vérifie hidden : le gazon sous une place de stationnement pavée.
+    void hideMaterialWhere(std::string_view materialPrefix, const std::function<bool(const glm::vec3&)>& hidden);
 
     const std::filesystem::path& file() const { return file_; }
 
@@ -253,12 +256,17 @@ private:
         int32_t morphShift = 0;
         bool morphed = false;  // a des formes (sinon aucune ne s'applique à ses sommets)
     };
+    // Clés d'une piste : figées une fois construites, partagées par toutes les copies (chaque pièce d'un personnage
+    // reçoit les mêmes animations : seules les pistes sont recopiées, pas leurs milliers de clés).
+    struct Keys {
+        std::vector<float> times;
+        std::vector<glm::vec4> values;
+    };
     struct Channel {
         int node = -1;
         Path path = Path::Translation;
         bool step = false;
-        std::vector<float> times;
-        std::vector<glm::vec4> values;
+        std::shared_ptr<Keys> keys = std::make_shared<Keys>();
     };
     struct Animation {
         std::string name;
@@ -305,6 +313,10 @@ private:
 
     void load();
     std::shared_ptr<Shared> loadShared() const;
+    // Fichier mis en forme sans GPU (lecture, images décodées, sommets, formes, animations) : fait par un fil de travail
+    // quand le fichier est préparé d'avance (prefetch), sinon sur place ; loadShared n'a plus que l'envoi au GPU.
+    struct Cooked;
+    static std::shared_ptr<Cooked> cookFile(const std::filesystem::path& file);
     void computeGlobals();
     // Animations d'une bibliothèque transposées sur un squelette (calcul coûteux : gardé en cache par clipsFor).
     static std::vector<Animation> transposeLibrary(const std::vector<Node>& nodes, const std::filesystem::path& file);

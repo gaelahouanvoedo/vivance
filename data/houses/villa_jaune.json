@@ -887,148 +887,180 @@
  ],
  "furniture": [
   {
-   "id": "fridge",
+   "id": "fridge_inox",
    "x": 1,
    "z": 4,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "fridge",
+   "v": "blanc"
   },
   {
-   "id": "stove",
+   "id": "stove_classique",
    "x": 2,
    "z": 4,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "stove",
+   "v": "blanc"
   },
   {
-   "id": "kitchen_sink",
+   "id": "sink_kitchen_scandinave",
    "x": 3,
    "z": 4,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "kitchen_sink",
+   "v": "blanc_chene"
   },
   {
-   "id": "kitchen_counter",
+   "id": "counter_scandinave",
    "x": 5,
    "z": 4,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "kitchen_counter",
+   "v": "blanc_chene"
   },
   {
-   "id": "shower",
+   "id": "shower_basique",
    "x": 6,
    "z": 4,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "shower",
+   "v": "blanc_chrome"
   },
   {
-   "id": "toilet",
+   "id": "toilet_compact",
    "x": 7,
    "z": 4,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "toilet",
+   "v": "blanc_chene"
   },
   {
-   "id": "bathroom_sink",
+   "id": "sink_bois",
    "x": 8,
    "z": 4,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "bathroom_sink",
+   "v": "chene_chrome"
   },
   {
-   "id": "tv_stand",
+   "id": "tv_scandinave",
    "x": 1,
    "z": 8,
    "rot": 0,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "tv_stand",
+   "v": "chene"
   },
   {
-   "id": "coffee_table",
+   "id": "coffee_scandinave",
    "x": 1,
    "z": 10,
    "rot": 0,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "coffee_table",
+   "v": "chene"
   },
   {
-   "id": "sofa",
+   "id": "sofa_scandinave",
    "x": 1,
    "z": 12,
    "rot": 2,
    "w": 3,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "sofa",
+   "v": "chene_lin"
   },
   {
-   "id": "dining_table",
+   "id": "table_scandinave",
    "x": 6,
    "z": 10,
    "rot": 0,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "dining_table",
+   "v": "chene"
   },
   {
-   "id": "chair",
+   "id": "chair_scandinave",
    "x": 6,
    "z": 9,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "chene"
   },
   {
-   "id": "chair",
+   "id": "chair_scandinave",
    "x": 7,
    "z": 9,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "chene"
   },
   {
-   "id": "chair",
+   "id": "chair_scandinave",
    "x": 6,
    "z": 11,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "chene"
   },
   {
-   "id": "chair",
+   "id": "chair_scandinave",
    "x": 7,
    "z": 11,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "chair",
+   "v": "chene"
   },
   {
-   "id": "floor_lamp",
+   "id": "floor_lamp_trepied",
    "x": 8,
    "z": 12,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "floor_lamp",
+   "v": "chene"
   },
   {
    "id": "plant",
@@ -1040,13 +1072,15 @@
    "l": 0
   },
   {
-   "id": "bed_double",
+   "id": "bed_double_scandinave",
    "x": 11,
    "z": 4,
    "rot": 0,
    "w": 2,
    "d": 2,
-   "l": 0
+   "l": 0,
+   "role": "bed_double",
+   "v": "chene"
   },
   {
    "id": "nightstand",
@@ -1067,40 +1101,48 @@
    "l": 0
   },
   {
-   "id": "wardrobe",
+   "id": "wardrobe_miroir",
    "x": 13,
    "z": 7,
    "rot": 1,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "wardrobe",
+   "v": "chene"
   },
   {
-   "id": "desk",
+   "id": "pc_scandinave",
    "x": 11,
    "z": 10,
    "rot": 2,
    "w": 2,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "desk",
+   "v": "chene"
   },
   {
-   "id": "office_chair",
+   "id": "office_chair_bois",
    "x": 11,
    "z": 9,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 0
+   "l": 0,
+   "role": "office_chair",
+   "v": "chene"
   },
   {
-   "id": "bed_double",
+   "id": "bed_double_scandinave",
    "x": 1,
    "z": 4,
    "rot": 0,
    "w": 2,
    "d": 2,
-   "l": 1
+   "l": 1,
+   "role": "bed_double",
+   "v": "chene"
   },
   {
    "id": "nightstand",
@@ -1112,67 +1154,81 @@
    "l": 1
   },
   {
-   "id": "wardrobe",
+   "id": "wardrobe_miroir",
    "x": 1,
    "z": 7,
    "rot": 3,
    "w": 2,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "wardrobe",
+   "v": "chene"
   },
   {
-   "id": "desk",
+   "id": "pc_scandinave",
    "x": 4,
    "z": 6,
    "rot": 1,
    "w": 2,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "desk",
+   "v": "chene"
   },
   {
-   "id": "office_chair",
+   "id": "office_chair_bois",
    "x": 3,
    "z": 7,
    "rot": 3,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "office_chair",
+   "v": "chene"
   },
   {
-   "id": "shower",
+   "id": "shower_basique",
    "x": 5,
    "z": 4,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "shower",
+   "v": "blanc_chrome"
   },
   {
-   "id": "toilet",
+   "id": "toilet_compact",
    "x": 6,
    "z": 4,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "toilet",
+   "v": "blanc_chene"
   },
   {
-   "id": "bathroom_sink",
+   "id": "sink_bois",
    "x": 7,
    "z": 4,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "bathroom_sink",
+   "v": "chene_chrome"
   },
   {
-   "id": "bed_double",
+   "id": "bed_double_scandinave",
    "x": 11,
    "z": 4,
    "rot": 0,
    "w": 2,
    "d": 2,
-   "l": 1
+   "l": 1,
+   "role": "bed_double",
+   "v": "chene"
   },
   {
    "id": "nightstand",
@@ -1193,67 +1249,81 @@
    "l": 1
   },
   {
-   "id": "wardrobe",
+   "id": "wardrobe_miroir",
    "x": 13,
    "z": 7,
    "rot": 1,
    "w": 2,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "wardrobe",
+   "v": "chene"
   },
   {
-   "id": "dresser",
+   "id": "dresser_scandinave",
    "x": 13,
    "z": 10,
    "rot": 1,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "dresser",
+   "v": "chene"
   },
   {
-   "id": "tv_stand",
+   "id": "tv_scandinave",
    "x": 1,
    "z": 10,
    "rot": 3,
    "w": 2,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "tv_stand",
+   "v": "chene"
   },
   {
-   "id": "sofa",
+   "id": "sofa_scandinave",
    "x": 5,
    "z": 10,
    "rot": 1,
    "w": 3,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "sofa",
+   "v": "chene_lin"
   },
   {
-   "id": "coffee_table",
+   "id": "coffee_scandinave",
    "x": 3,
    "z": 10,
    "rot": 1,
    "w": 2,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "coffee_table",
+   "v": "chene"
   },
   {
-   "id": "bookshelf",
+   "id": "bookshelf_scandinave",
    "x": 9,
    "z": 12,
    "rot": 2,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "bookshelf",
+   "v": "chene"
   },
   {
-   "id": "floor_lamp",
+   "id": "floor_lamp_trepied",
    "x": 8,
    "z": 12,
    "rot": 0,
    "w": 1,
    "d": 1,
-   "l": 1
+   "l": 1,
+   "role": "floor_lamp",
+   "v": "chene"
   },
   {
    "id": "plant",

@@ -97,6 +97,17 @@ SocialTuning SocialTuning::load(const std::filesystem::path& file) {
     out.fadePerDay = std::max(0.0f, fade.attribute("per_day").as_float(1.0f));
     out.fadeFamilyPerDay = std::max(0.0f, fade.attribute("family_per_day").as_float(0.3f));
     out.fadeFloor = std::clamp(fade.attribute("floor").as_float(0.5f), 0.0f, 1.0f);
+    const auto vibes = root.child("Vibes");
+    out.vibeMinutes = std::max(1, vibes.attribute("minutes").as_int(out.vibeMinutes));
+    for (auto v : vibes.children("Vibe")) {
+        SocialVibe vibe{v.attribute("id").as_string(), {}};
+        std::istringstream list(v.attribute("bonus").as_string());
+        for (std::string pair; list >> pair;) {
+            const auto colon = pair.find(':');
+            if (colon != std::string::npos) vibe.bonus[pair.substr(0, colon)] = std::stof(pair.substr(colon + 1));
+        }
+        out.vibes.push_back(std::move(vibe));
+    }
     for (auto c : root.child("Categories").children("Category")) {
         out.categories.push_back({c.attribute("id").as_string(), iconChar(c.attribute("icon").as_string("e16e"))});
     }
@@ -134,6 +145,8 @@ SocialTuning SocialTuning::load(const std::filesystem::path& file) {
             for (std::string a; list >> a;) (attr[0] == 'a' ? in.actorAges : in.targetAges).push_back(a);
         }
         in.targetFlag = n.attribute("target_flag").as_string("");
+        in.stranger = n.attribute("stranger").as_bool(false);
+        in.introduce = n.attribute("introduce").as_bool(false);
         std::istringstream effects(n.attribute("needs").as_string());
         for (std::string pair; effects >> pair;) {
             const auto colon = pair.find(':');
@@ -141,7 +154,41 @@ SocialTuning SocialTuning::load(const std::filesystem::path& file) {
         }
         out.interactions.push_back(std::move(in));
     }
+    // Sujets de conversation : une interaction « Parler de … » par goût listé (topic_<goût>).
+    const auto topics = root.child("Topics");
+    out.topicLiked = topics.attribute("liked").as_float(out.topicLiked);
+    out.topicDisliked = topics.attribute("disliked").as_float(out.topicDisliked);
+    out.topicPassion = topics.attribute("passion").as_float(out.topicPassion);
+    for (auto t : topics.children("Topic")) {
+        SocialInteraction in;
+        in.topic = t.attribute("pref").as_string();
+        in.id = "topic_" + in.topic;
+        in.category = "topics";
+        in.anim = t.attribute("anim").as_string(topics.attribute("anim").as_string("Talk"));
+        in.minutes = std::max(1, topics.attribute("minutes").as_int(15));
+        in.success = topics.attribute("success").as_float(55.0f);
+        in.friendship = topics.attribute("friendship").as_float(6.0f);
+        in.failFriendship = topics.attribute("fail_friendship").as_float(-4.0f);
+        in.trust = 1.5f;
+        in.respect = 0.5f;
+        in.failRespect = -0.5f;
+        in.tooEarly = topics.attribute("too_early").as_float(-1000.0f);
+        in.activity = "chat";
+        in.moodlet = topics.attribute("moodlet").as_string("good_chat");
+        in.failMoodlet = topics.attribute("fail_moodlet").as_string("awkward_chat");
+        std::istringstream effects(topics.attribute("needs").as_string("social:90 fun:20"));
+        for (std::string pair; effects >> pair;) {
+            const auto colon = pair.find(':');
+            if (colon != std::string::npos) in.needs[pair.substr(0, colon)] = std::stof(pair.substr(colon + 1));
+        }
+        out.interactions.push_back(std::move(in));
+    }
     return out;
+}
+
+const SocialVibe* SocialTuning::vibe(const std::string& id) const {
+    const auto it = std::ranges::find(vibes, id, &SocialVibe::id);
+    return it != vibes.end() ? &*it : nullptr;
 }
 
 std::vector<std::string> factsAbout(const SocialPerson& person) {
@@ -158,6 +205,11 @@ Bond& SocialGraph::bond(const std::string& a, const std::string& b) {
     Bond& out = bonds_[key(a, b)];
     if (today_ >= 0) out.lastDay = today_;  // ils viennent d'avoir affaire l'un à l'autre
     return out;
+}
+
+std::string SocialGraph::vibe(const std::string& a, const std::string& b) const {
+    const Bond* bond = find(a, b);
+    return bond && now_ < bond->vibeUntil ? bond->vibe : std::string();
 }
 
 const Bond* SocialGraph::find(const std::string& a, const std::string& b) const {
@@ -197,7 +249,16 @@ SocialAvailability SocialGraph::available(const SocialTuning&, const SocialInter
     const Bond* b = find(actor.uid, target.uid);
     const float friendship = b ? b->friendship : 0.0f;
     const float romance = b ? b->romance : 0.0f;
-    if (friendship < in.minFriendship) {
+    const bool introduced = !family.empty() || (b && b->introduced);
+    if (in.introduce && introduced) {   // déjà présentés : plus besoin
+        out.shown = false;
+        out.usable = false;
+        return out;
+    }
+    if (!introduced && !in.stranger && !in.introduce) {
+        out.usable = false;
+        out.reason = "introduce";
+    } else if (friendship < in.minFriendship) {
         out.usable = false;
         out.reason = "friendship";
     } else if (romance < in.minRomance) {
@@ -244,6 +305,20 @@ float SocialGraph::chance(const SocialTuning& tuning, const SocialInteraction& i
     // Ce que l'autre garde de leurs souvenirs communs (sim/Relations) ; fâché, il n'écoute plus (sauf des excuses).
     if (const auto it = target.regard.find(actor.uid); it != target.regard.end()) c += it->second;
     if (in.targetFlag != "grudge" && std::ranges::find(target.flags, "grudge:" + actor.uid) != target.flags.end()) c -= tuning.grudgePenalty;
+    // Sujet de conversation : ce que l'autre en pense compte plus que tout ; celui qui l'aime en parle avec passion.
+    if (!in.topic.empty()) {
+        if (const auto it = target.preferences.find(in.topic); it != target.preferences.end()) {
+            c += it->second > 0 ? tuning.topicLiked : it->second < 0 ? -tuning.topicDisliked : 0.0f;
+        }
+        if (const auto it = actor.preferences.find(in.topic); it != actor.preferences.end() && it->second > 0) c += tuning.topicPassion;
+    }
+    // Ambiance de leur conversation : une bonne ambiance porte la suite, une ambiance tendue la plombe.
+    if (b && !b->vibe.empty() && now_ < b->vibeUntil) {
+        if (const SocialVibe* v = tuning.vibe(b->vibe)) {
+            if (const auto it = v->bonus.find(in.category); it != v->bonus.end()) c += it->second;
+            else if (const auto all = v->bonus.find("all"); all != v->bonus.end()) c += all->second;
+        }
+    }
     return std::clamp(c, 5.0f, 95.0f);
 }
 
@@ -266,6 +341,30 @@ SocialOutcome SocialGraph::resolve(const SocialTuning& tuning, const SocialInter
     b.familiarity = std::clamp(b.familiarity + std::min(tuning.familiarityMaxPerTalk, tuning.familiarityPerMinute * static_cast<float>(in.minutes)),
                                0.0f, 100.0f);
     ++b.talks;
+    if (in.introduce && out.success) b.introduced = true;
+    // L'ambiance que laisse cet échange : dispute réussie, tendue ; raté (ou gênant), gênante ; sinon selon le genre.
+    out.vibe = !out.success || in.tone == "awkward" ? (in.tone == "hostile" ? "tense" : "awkward")
+             : in.tone == "hostile"                 ? "tense"
+             : in.category == "humor"               ? "funny"
+             : in.category == "romance"             ? "romantic"
+                                                    : "friendly";
+    if (tuning.vibe(out.vibe)) {
+        b.vibe = out.vibe;
+        b.vibeUntil = now_ + tuning.vibeMinutes;
+    } else {
+        out.vibe.clear();
+    }
+    // Sujet de conversation : on apprend ce que l'autre en pense (il aime, ou il déteste et le fait savoir).
+    if (!in.topic.empty()) {
+        if (const auto it = target.preferences.find(in.topic); it != target.preferences.end() && it->second != 0) {
+            const std::string f = std::string(it->second > 0 ? "like:" : "dislike:") + in.topic;
+            auto& known = b.known[actor.uid];
+            if (std::ranges::find(known, f) == known.end()) {
+                known.push_back(f);
+                out.fact = f;
+            }
+        }
+    }
     if (out.success && !in.reveals.empty()) {
         // Un fait encore inconnu de ce genre (le premier dans l'ordre de sa fiche) : on l'apprend.
         auto& known = b.known[actor.uid];
@@ -295,7 +394,11 @@ nlohmann::json SocialGraph::toJson() const {
     for (const auto& [k, b] : bonds_) {
         out[k] = {{"friendship", b.friendship}, {"romance", b.romance}, {"talks", b.talks}, {"known", b.known},
                   {"last_day", b.lastDay}, {"peak", b.peak}, {"trust", b.trust}, {"respect", b.respect},
-                  {"familiarity", b.familiarity}, {"jealousy", b.jealousy}};
+                  {"familiarity", b.familiarity}, {"jealousy", b.jealousy}, {"introduced", b.introduced}};
+        if (!b.vibe.empty()) {
+            out[k]["vibe"] = b.vibe;
+            out[k]["vibe_until"] = b.vibeUntil;
+        }
     }
     return out;
 }
@@ -314,6 +417,10 @@ SocialGraph SocialGraph::fromJson(const nlohmann::json& data) {
         b.familiarity = std::clamp(v.value("familiarity", static_cast<float>(b.talks) * 2.0f), 0.0f, 100.0f);
         b.jealousy = std::clamp(v.value("jealousy", 0.0f), 0.0f, 100.0f);
         b.lastDay = v.value("last_day", -1LL);
+        // Anciennes parties : ceux qui se sont déjà parlé (ou ont un lien) se connaissent.
+        b.introduced = v.value("introduced", b.talks > 0 || b.friendship != 0.0f || b.romance > 0.0f);
+        b.vibe = v.value("vibe", std::string());
+        b.vibeUntil = v.value("vibe_until", 0LL);
         b.peak = std::max(v.value("peak", 0.0f), b.friendship);
         if (v.contains("known") && v["known"].is_object()) {
             for (const auto& [uid, list] : v["known"].items()) {

@@ -22,12 +22,16 @@
 #include "afl/ui/UiSystem.hpp"
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 #include <chrono>
 #include <cstdlib>
 #include <deque>
 #include <format>
 #include <fstream>
 #include <cmath>
+#include <map>
+#include <tuple>
 #include <random>
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -340,7 +344,25 @@ LotScreen::LotScreen(Game& game, nlohmann::json save, std::string lotId)
             blueprint_ = Blueprint::fromJson(plan);
             houseModel_ = plan.value("model", std::string());
             if (save_.contains("lots") && save_["lots"].contains(lotId_)) {
-                blueprint_.setFurniture(Blueprint::fromJson(save_["lots"][lotId_]).furniture());
+                // Meubles gardés par la sauvegarde. Le plan peut avoir changé de style d'ameublement depuis
+                // (tools/houses/ameublement.py : « role » = meuble de base remplacé) : un meuble d'origine resté à sa
+                // place d'origine, jamais recoloré, prend le modèle et le coloris du style ; ce que le joueur a acheté
+                // ou déplacé ne change pas.
+                std::map<std::tuple<int, int, int, int>, std::pair<std::string, const nlohmann::json*>> styled;
+                const nlohmann::json planFurniture = plan.value("furniture", nlohmann::json::array());   // gardée : on y pointe
+                for (const auto& f : planFurniture) {
+                    if (f.contains("role")) {
+                        styled[{f.value("x", 0), f.value("z", 0), f.value("rot", 0), f.value("l", 0)}] = {f["role"].get<std::string>(), &f};
+                    }
+                }
+                std::vector<build::Furniture> kept = Blueprint::fromJson(save_["lots"][lotId_]).furniture();
+                for (build::Furniture& f : kept) {
+                    const auto it = styled.find({f.x, f.z, f.rotation, f.level});
+                    if (it == styled.end() || it->second.first != f.id || !f.variant.empty()) continue;
+                    f.id = it->second.second->value("id", f.id);
+                    f.variant = it->second.second->value("v", std::string());
+                }
+                blueprint_.setFurniture(std::move(kept));
             }
         } catch (const std::exception& e) {
             AFL_WARN("Plan de la maison {} illisible : {}", lotId_, e.what());
@@ -368,7 +390,7 @@ LotScreen::LotScreen(Game& game, nlohmann::json save, std::string lotId)
 
     // En visite, le lieu reste dessiné par la ville (plage, parc, terrains...) ; chez soi, le plan le remplace.
     // En visite, le lieu est dessiné par la ville, sauf ses battants de portail (animés par la vue du terrain).
-    city_ = std::make_unique<world::NeighborhoodView>(game_.scene(), city, visiting_ ? -1 : lotIndex, visiting_ ? lotIndex : -1);
+    city_ = game_.cityView(city, visiting_ ? -1 : lotIndex, visiting_ ? lotIndex : -1);
     view_ = std::make_unique<build::LotView>(game_.scene(), *catalog_, lot_.center - lot_.size * 0.5f, width, depth);
     view_->setFixtureModels(std::move(fixtureModels));
     // Meubles du lieu (<lieu>.furniture.json, écrit par build_city) : comme chez soi, ce sont des meubles du catalogue,
@@ -434,6 +456,12 @@ LotScreen::LotScreen(Game& game, nlohmann::json save, std::string lotId)
                 parts.push_back(std::move(part));
             }
             view_->setHouse(parts, folder);
+            if (city_) {   // places de stationnement de la parcelle : dalle pavée (vue de la ville), sans gazon dessous
+                const auto& spots = lotSpots(lot_);
+                view_->hideLawnWhere([&](glm::vec2 p) {
+                    return std::ranges::any_of(spots, [&](const glm::vec3& s) { return world::NeighborhoodView::underParkingPad(s, p); });
+                });
+            }
         } catch (const std::exception& e) {
             AFL_WARN("Modèle de la maison {} illisible : {}", lotId_, e.what());
         }
@@ -441,7 +469,11 @@ LotScreen::LotScreen(Game& game, nlohmann::json save, std::string lotId)
     Stage3D& stage = game_.stage();
     stage.showNeighborhood(city_.get());
     stage.showLot(view_.get());
-    stage.setLotCamera(lot_.center, std::max(lot_.size.x, lot_.size.y));
+    if (game_.takeKeepLotView()) {
+        stage.moveLotCamera(lot_.center, std::max(lot_.size.x, lot_.size.y));   // d'un terrain à l'autre : pas de coupure
+    } else {
+        stage.setLotCamera(lot_.center, std::max(lot_.size.x, lot_.size.y));
+    }
     stage.setFraming(Stage3D::Framing::Lot);
 
     for (const auto& f : catalog_->furniture) {
@@ -1387,6 +1419,7 @@ void LotScreen::takePhoto() {
 // Celui qui agit (le personnage choisi) : c'est lui qui paie ses achats, ses courses, ses recharges.
 void LotScreen::followSelected() {
     if (!live_) return;
+    followUid_.clear();
     const glm::vec3 focus = live_->selectedFocus();
     game_.stage().setLotFollowPoint({focus.x, focus.z});
     game_.stage().followOnLot(true);
@@ -2740,6 +2773,13 @@ void LotScreen::tick() {
         arrivalFramed_ = true;
     }
     // Option --photo (développement) : quelques secondes après l'arrivée, mode photo, une photo, puis retour au jeu.
+    // Développement : VIVANCE_PHOTO_AT="x,z" (monde) : la photo de contrôle vise ce point de la ville (rue, parking).
+    if (arrivalFramed_ && save_.value("test_photo", false) && photoTestFrames_ == 30) {
+        if (const char* at = std::getenv("VIVANCE_PHOTO_AT")) {
+            float x = 0.0f, z = 0.0f;
+            if (std::sscanf(at, "%f,%f", &x, &z) == 2) game_.stage().glideLotTo({x, z});
+        }
+    }
     if (arrivalFramed_ && save_.value("test_photo", false) && ++photoTestFrames_ >= 90) {
         if (!photoMode_) {
             togglePhotoMode();
@@ -2965,8 +3005,16 @@ bool LotScreen::onEvent(SDL_Event& event) {
             if (event.button.clicks >= 2 && clicked >= 0 && static_cast<size_t>(clicked) < live_->count()) {
                 // Double-clic sur quelqu'un de la famille : il devient le personnage choisi, la caméra le suit.
                 live_->select(static_cast<size_t>(clicked));
+                followUid_.clear();
                 followSelected();
                 refreshLive();
+                return true;
+            }
+            if (event.button.clicks >= 2 && clicked >= 0) {
+                // Double-clic sur un habitant, un passant : la caméra le suit partout où il va dans la ville.
+                followUid_ = live_->uid(static_cast<size_t>(clicked));
+                game_.stage().followOnLot(true);
+                say(i18n::tr("live.toast.following", {{"name", live_->displayName(followUid_)}}));
                 return true;
             }
             if (const int person = clicked;
@@ -3231,7 +3279,15 @@ void LotScreen::tickLive(float realSeconds) {
             followedLevel_ = level;
         }
     }
-    if (game_.stage().followingOnLot()) {  // caméra verrouillée : elle suit le personnage choisi
+    if (game_.stage().followingOnLot() && !followUid_.empty()) {   // caméra verrouillée sur un habitant
+        if (const auto at = live_->focusOf(followUid_)) {
+            game_.stage().setLotFollowPoint({at->x, at->z});
+        } else {   // il est entré quelque part (bâtiment, voiture) : la caméra le laisse là
+            say(i18n::tr("live.toast.follow_lost"));
+            followUid_.clear();
+            game_.stage().followOnLot(false);
+        }
+    } else if (game_.stage().followingOnLot()) {  // caméra verrouillée : elle suit le personnage choisi
         const glm::vec3 focus = live_->selectedFocus();
         game_.stage().setLotFollowPoint({focus.x, focus.z});
     }
@@ -3261,7 +3317,7 @@ void LotScreen::tickLive(float realSeconds) {
     advanceDeliveries(factor > 0.0f ? realSeconds : 0.0f);
     std::vector<Stage3D::Prop> props = commuteProps();
     for (auto& car : parkedCarProps()) props.push_back(std::move(car));   // voitures du foyer garées ici
-    for (auto& car : trafficProps()) props.push_back(std::move(car));
+    for (auto& car : cityVehicleProps()) props.push_back(std::move(car));   // voitures des habitants et Cab de la ville
     for (const auto& p : live_->props()) props.push_back({p.mesh, p.transform, p.tint, p.model});
     if (weather_) {
         const float rainNow = weather_->at(time_->clock().totalMinutes()).rain;
@@ -3347,6 +3403,14 @@ void LotScreen::tickLive(float realSeconds) {
         else if (n.kind == "power_cut") live_->addMoodlet("power_cut");
         else if (n.kind == "water_cut") live_->addMoodlet("water_cut");
         else if (n.kind == "tax_overdue") live_->addMoodlet("unpaid_bill");
+    }
+    // Rentrer seul : besoin vital sans solution sur ce lieu ; sans maison (ou sans route), le joueur est prévenu.
+    for (const auto& r : live_->takeHomeRequests()) {
+        if (!goHomeAlone(r.uid, r.need)) {
+            for (size_t i = 0; i < live_->count(); ++i) {
+                if (live_->uid(i) == r.uid) say(i18n::tr("live.toast.nothing_here_" + r.need, {{"name", live_->name(i)}}));
+            }
+        }
     }
     for (const auto& n : live_->takeNotices()) {
         i18n::Params params = about(n.who);
@@ -3926,11 +3990,18 @@ void LotScreen::refreshSocial() {
         socialSub_ = i18n::tr("social.level." + b.friendshipLevel);
         if (!b.romanceLevel.empty()) socialSub_ += " · " + i18n::tr("social.level." + b.romanceLevel);
     }
+    // Ambiance de la conversation en cours (laissée par le dernier échange, pendant une heure de jeu).
+    if (const std::string vibe = live_->conversationVibe(person); !vibe.empty()) {
+        socialSub_ += (socialSub_.empty() ? "" : " · ") + i18n::tr("social.vibe_line", {{"vibe", i18n::tr("social.vibe." + vibe)}});
+    }
     const auto& tuning = live_->interactions().social;
     for (const auto& c : tuning.categories) socialTabs_.push_back({c.id, c.icon, i18n::tr("social.category." + c.id)});
     for (const auto& c : live_->socialChoices(person)) {
-        socialItems_.push_back({c.id, c.category, i18n::tr("social." + c.id), c.tone, c.usable,
-                                c.reason.empty() ? std::string() : i18n::tr("social.locked." + c.reason)});
+        // Sujet dont on connaît déjà l'avis de l'autre : le rappel s'affiche sous le libellé.
+        const std::string note = !c.reason.empty() ? i18n::tr("social.locked." + c.reason)
+                               : !c.hint.empty()   ? i18n::tr("social.topic_hint." + c.hint)
+                                                   : std::string();
+        socialItems_.push_back({c.id, c.category, i18n::tr("social." + c.id), c.tone, c.usable, note});
     }
     if (std::ranges::none_of(socialItems_, [&](const SocialItem& i) { return i.category == socialCategory_; })) {
         socialCategory_ = socialItems_.empty() ? std::string("chitchat") : socialItems_.front().category;
@@ -4158,7 +4229,7 @@ long long LotScreen::commuteFare(const std::string& uid, bool homeward, int* car
     return transport_.quote(transport_.classes.front(), km, 1).price;
 }
 
-void LotScreen::startCommute(const std::string& uid, const std::string& name, bool homeward, bool school) {
+void LotScreen::startCommute(const std::string& uid, const std::string& name, bool homeward, bool school, bool toHome) {
     if (!live_ || uid.empty() || !lotRoads_) return;
     std::erase_if(commutes_, [&](const Commute& c) { return c.uid == uid; });
     if (homeward && !live_->isAway(uid)) return;  // jamais parti : pas de retour (ni de taxi, ni de course payée)
@@ -4167,7 +4238,14 @@ void LotScreen::startCommute(const std::string& uid, const std::string& name, bo
     c.name = name;
     c.homeward = homeward;
     c.school = school;
-    if (school) {  // car scolaire (abonnement du mois, payé le 1er) ou à pied ; rien à payer en route
+    c.toHome = toHome;
+    if (toHome) {   // de ce lieu à la maison : la voiture du foyer garée ici, sinon un Cab, payé de sa poche
+        c.price = homeFare(&c.ownCar);
+        if (c.ownCar >= 0) c.vehicle = familyCarModel(c.ownCar);
+        if (!c.vehicle) c.ownCar = -1;
+        c.taxi = (c.ownCar >= 0 || taxiModel_) && sim::balance(save_, uid) >= c.price;
+        if (!c.taxi) c.ownCar = -1;
+    } else if (school) {  // car scolaire (abonnement du mois, payé le 1er) ou à pied ; rien à payer en route
         c.price = 0;
         bool bus = false;
         for (const auto& m : save_["sims"]) {
@@ -4200,10 +4278,12 @@ void LotScreen::startCommute(const std::string& uid, const std::string& name, bo
         c.curbLot = road + glm::vec2(-dir.y, dir.x) * (kCurbFromAxis - 0.9f) - (lot_.center - lot_.size * 0.5f);
     }
     if (!homeward) {
-        if (!live_->leaveHome(uid, c.curbLot, school ? "school" : "work")) return;  // déjà parti
-        say(i18n::tr(school ? (c.taxi ? "school.toast.leave_bus" : "school.toast.leave_walk")
-                            : (c.taxi ? "work.toast.leave_taxi" : "work.toast.leave_walk"),
-                     {{"name", name}, {"price", game_.economy().format(c.price)}}));
+        if (!live_->leaveHome(uid, c.curbLot, toHome ? "home" : school ? "school" : "work")) return;  // déjà parti
+        if (!toHome) {
+            say(i18n::tr(school ? (c.taxi ? "school.toast.leave_bus" : "school.toast.leave_walk")
+                                : (c.taxi ? "work.toast.leave_taxi" : "work.toast.leave_walk"),
+                         {{"name", name}, {"price", game_.economy().format(c.price)}}));
+        }
     }
     if (!c.taxi) {
         if (homeward) {  // rentré à pied
@@ -4295,7 +4375,7 @@ bool LotScreen::returnHomeAfterWork(const std::string& uid, const std::string& n
     save_["location"] = {{"neighborhood", city_->neighborhood().id}, {"lot", home}};
     save_["active_sim"] = uid;
     game_.saves().write(save_);
-    game_.showLoading<LotScreen>("loading.lot", save_, home);
+    game_.showSeamless<LotScreen>("loading.lot", save_, home);
     return true;
 }
 
@@ -4311,6 +4391,7 @@ void LotScreen::advanceCommutes(float seconds) {
     }
     if (seconds <= 0.0f) return;
     const long long day = time_ ? time_->clock().day() : 0;
+    std::vector<std::string> arrived;   // rentrés chez eux (pour rentrer seul) pendant cette image
     for (Commute& c : commutes_) {
         switch (c.stage) {
         case Commute::Stage::Approach:
@@ -4337,6 +4418,12 @@ void LotScreen::advanceCommutes(float seconds) {
             break;
         case Commute::Stage::Waiting:
             if (!live_->atCurb(c.uid)) break;
+            if (!c.taxi && c.toHome) {   // à pied : il rentre chez lui par la rue
+                arrived.push_back(c.uid);
+                c.stage = Commute::Stage::Leaving;
+                c.timer = 1e9f;
+                break;
+            }
             if (!c.taxi) {  // à pied : il s'en va par la rue
                 sim::NeedRates rates;
                 for (const auto& m : save_["sims"]) {
@@ -4347,10 +4434,13 @@ void LotScreen::advanceCommutes(float seconds) {
                 c.timer = 1e9f;  // rien à dessiner : terminé
                 break;
             }
-            // Il monte : la course est payée au départ (une seule fois par jour, même identifiant).
-            if (c.price > 0 && sim::applyTransaction(save_, {"taxi-travail-" + c.uid + "-" + std::to_string(day) + "-aller",
+            // Il monte : la course est payée au départ (une seule fois par jour, même identifiant ; pour rentrer seul :
+            // une par heure).
+            if (c.price > 0 && sim::applyTransaction(save_, {c.toHome ? "taxi-maison-" + c.uid + "-" + std::to_string(time_ ? time_->clock().totalMinutes() / 60 : day)
+                                                                      : "taxi-travail-" + c.uid + "-" + std::to_string(day) + "-aller",
                                                              c.ownCar >= 0 ? "carburant" : "taxi",
-                                                             (c.ownCar >= 0 ? std::string("Carburant") : transport_.appName) + " : maison -> travail",
+                                                             (c.ownCar >= 0 ? std::string("Carburant") : transport_.appName) +
+                                                                 (c.toHome ? " : " + lotName_ + " -> maison" : std::string(" : maison -> travail")),
                                                              lotId_, -c.price, c.uid}) == sim::LedgerResult::InsufficientFunds) {
                 c.taxi = false;  // plus assez entre-temps : il y va à pied, le taxi repart à vide (la voiture reste garée)
                 c.ownCar = -1;
@@ -4362,7 +4452,10 @@ void LotScreen::advanceCommutes(float seconds) {
             break;
         case Commute::Stage::Boarding:
             c.timer += seconds;
-            if (!c.homeward && c.timer >= kBoardSeconds * 0.5f && c.timer - seconds < kBoardSeconds * 0.5f) {  // il est monté
+            if (c.toHome && c.timer >= kBoardSeconds * 0.5f && c.timer - seconds < kBoardSeconds * 0.5f) {  // monté : il rentre
+                if (c.ownCar >= 0) sim::moveCar(save_, static_cast<size_t>(c.ownCar), save_["home"].value("lot", std::string()));
+                arrived.push_back(c.uid);
+            } else if (!c.homeward && c.timer >= kBoardSeconds * 0.5f && c.timer - seconds < kBoardSeconds * 0.5f) {  // il est monté
                 sim::NeedRates rates;
                 for (const auto& m : save_["sims"]) {
                     if (m.value("uid", std::string()) == c.uid) rates = c.school ? schoolNeeds(m) : workNeeds(m);
@@ -4390,6 +4483,75 @@ void LotScreen::advanceCommutes(float seconds) {
         }
     }
     std::erase_if(commutes_, [](const Commute& c) { return c.stage == Commute::Stage::Leaving && (c.travelled >= c.path.length || c.timer > 1e8f); });
+    // Rentrés chez eux (après la boucle : suivre le dernier à la maison change d'écran).
+    for (size_t k = 0; k < arrived.size(); ++k) arriveHome(arrived[k], k + 1 == arrived.size());
+}
+
+bool LotScreen::goHomeAlone(const std::string& uid, const std::string& need) {
+    if (!live_ || !city_ || !lotRoads_ || !hasHomeLot()) return false;
+    const std::string home = save_["home"].value("lot", std::string());
+    if (home.empty() || home == lotId_) return false;
+    if (std::ranges::any_of(commutes_, [&](const Commute& c) { return c.uid == uid; })) return true;   // déjà en route
+    if (taxiRide_ && std::ranges::find(taxiRide_->riders, uid) != taxiRide_->riders.end()) return true;
+    std::string name;
+    for (size_t i = 0; i < live_->count(); ++i) {
+        if (live_->uid(i) == uid) name = live_->name(i);
+    }
+    if (name.empty()) return false;
+    startCommute(uid, name, false, false, true);
+    const auto it = std::ranges::find(commutes_, uid, &Commute::uid);
+    if (it == commutes_.end()) return false;
+    const std::string how = it->ownCar >= 0 ? i18n::tr("home.toast.by_car")
+                          : it->taxi        ? i18n::tr("home.toast.by_taxi", {{"app", transport_.appName}, {"price", game_.economy().format(it->price)}})
+                                            : i18n::tr("home.toast.by_foot");
+    say(i18n::tr("home.toast.leave_" + need, {{"name", name}, {"how", how}}));
+    AFL_INFO("Rentrer seul : {} rentre à la maison ({}) depuis {} ({})", name, home, lotId_, need);
+    return true;
+}
+
+long long LotScreen::homeFare(int* car) const {
+    if (car) *car = -1;
+    if (!lotRoads_ || transport_.classes.empty() || !city_ || !hasHomeLot()) return 0;
+    const std::string home = save_["home"].value("lot", std::string());
+    const auto& lots = city_->neighborhood().lots;
+    const auto target = std::ranges::find(lots, home, &world::Lot::id);
+    if (target == lots.end()) return 0;
+    const auto route = lotRoads_->route(lot_.center, target->center);
+    const double km = (route.found ? route.length : glm::distance(lot_.center, target->center)) * city_->neighborhood().realScale / 1000.0;
+    if (const int own = sim::drivableCarAt(save_, lotId_); own >= 0) {
+        if (car) *car = own;
+        return sim::fuelCost(householdTuning_, save_["cars"][static_cast<size_t>(own)], km);
+    }
+    return transport_.quote(transport_.classes.front(), km, 1).price;
+}
+
+void LotScreen::arriveHome(const std::string& uid, bool follow) {
+    if (!live_ || !hasHomeLot()) return;
+    const std::string home = save_["home"].value("lot", std::string());
+    std::string name;
+    for (size_t i = 0; i < live_->count(); ++i) {
+        if (live_->uid(i) == uid) name = live_->name(i);
+    }
+    for (auto& m : save_["sims"]) {
+        if (m.value("uid", std::string()) == uid) m["place"] = home;
+    }
+    if (save_.contains("live") && save_["live"].contains(home) && save_["live"][home].is_array()) {   // il arrive devant la porte
+        auto& there = save_["live"][home];
+        for (auto it = there.begin(); it != there.end();) it = it->value("uid", std::string()) == uid ? there.erase(it) : std::next(it);
+    }
+    live_->sendElsewhere(uid);
+    fundsLabel_ = game_.economy().format(funds());
+    say(i18n::tr("home.toast.arrived", {{"name", name}}));
+    if (!follow || !city_) return;
+    for (size_t i = 0; i < live_->count(); ++i) {
+        if (live_->present(i)) return;   // la famille reste ici : lui est rentré seul
+    }
+    // Plus personne de la famille ici : le jeu le suit à la maison.
+    storeLive();
+    save_["location"] = {{"neighborhood", city_->neighborhood().id}, {"lot", home}};
+    save_["active_sim"] = uid;
+    game_.saves().write(save_);
+    game_.showSeamless<LotScreen>("loading.lot", save_, home);
 }
 
 std::vector<Stage3D::Prop> LotScreen::commuteProps() const {
@@ -4955,7 +5117,7 @@ void LotScreen::arriveAt(int lot, const std::vector<std::string>& who, glm::vec2
     save_["location"] = {{"neighborhood", hood.id}, {"lot", to.id}};
     save_["active_sim"] = active;
     game_.saves().write(save_);
-    game_.showLoading<LotScreen>("loading.lot", save_, to.id);
+    game_.showSeamless<LotScreen>("loading.lot", save_, to.id);
 }
 
 std::array<bool, 4> LotScreen::blockedSides() const {
@@ -5429,18 +5591,49 @@ glm::vec2 LotScreen::curbOf(const world::Lot& lot) const {
                              : lotRoads_->nearestRoadPoint(world::frontEntrance(lot, roads) + world::streetSide(lot, roads) * 2.0f);
 }
 
-std::pair<glm::vec2, glm::vec2> LotScreen::parkingSpotAt(const world::Lot& lot, glm::vec2 curb, int slot) const {
-    // Le long du trottoir, en aval de l'arrêt des taxis (dans le sens où l'on roule, la maison à droite), une place de
-    // 5,5 m par voiture.
+namespace {
+// Le long de la clôture d'une parcelle : sens de la rue (on y roule, la parcelle à droite) et demi-longueur de sa façade.
+struct Frontage {
+    glm::vec2 dir{0.0f, 1.0f};
+    float half = 5.0f;
+};
+Frontage frontageOf(const world::Lot& lot, glm::vec2 curb) {
     const glm::vec2 out = glm::length(curb - lot.center) > 1e-3f ? glm::normalize(curb - lot.center) : glm::vec2(0.0f, 1.0f);
     glm::vec2 along{-out.y, out.x};
     if (glm::dot(glm::vec2(along.y, -along.x), -out) < 0.0f) along = -along;
-    const glm::vec2 dir = -along;
-    glm::vec2 road = curb + dir * (8.0f + 5.5f * static_cast<float>(std::max(0, slot)));
+    Frontage f;
+    f.dir = -along;
+    f.half = 0.5f * (std::abs(f.dir.x) * lot.size.x + std::abs(f.dir.y) * lot.size.y);
+    return f;
+}
+constexpr float kParkLength = 5.5f;   // une place
+constexpr float kParkEnd = 3.0f;      // marge au bout de la clôture
+constexpr float kParkTaxi = 4.5f;     // l'arrêt des taxis (au milieu de la façade) reste libre
+// Places d'un côté de l'arrêt des taxis.
+int sideCapacity(const Frontage& f) {
+    return std::max(0, static_cast<int>(std::floor((f.half - kParkEnd - kParkTaxi) / kParkLength)) + 1);
+}
+} // namespace
+
+int LotScreen::parkingCapacity(const world::Lot& lot) const {
+    // Sans garage, on se gare le long de sa propre clôture, des deux côtés de l'arrêt des taxis, jamais devant la parcelle
+    // d'à côté (décision du joueur, 2 décembre 2026).
+    return 2 * sideCapacity(frontageOf(lot, curbOf(lot))) + (lot.garage ? 1 : 0);
+}
+
+std::pair<glm::vec2, glm::vec2> LotScreen::parkingSpotAt(const world::Lot& lot, glm::vec2 curb, int slot) const {
+    // Contre le trottoir, le long de la clôture de la parcelle : d'abord en aval de l'arrêt des taxis (en partant du bout
+    // de la clôture), puis en amont ; une place de 5,5 m par voiture.
+    const Frontage f = frontageOf(lot, curb);
+    const int side = std::max(1, sideCapacity(f));
+    slot = std::max(0, slot);
+    const float offset = slot < side ? f.half - kParkEnd - kParkLength * static_cast<float>(slot)
+                                     : -(f.half - kParkEnd - kParkLength * static_cast<float>(slot - side));
+    glm::vec2 road = curb + f.dir * offset;
     if (lotRoads_) road = lotRoads_->nearestRoadPoint(road);
     // Contre le trottoir : 0,9 m plus près du bord que la voie des taxis (la carrosserie est dessinée à kTaxiLane de ce
     // point, comme une voiture en route : elle démarre sans sauter de côté).
-    return {road + glm::vec2(-dir.y, dir.x) * 0.9f, dir};
+    return {road + glm::vec2(-f.dir.y, f.dir.x) * 0.9f, f.dir};
 }
 
 glm::mat4 LotScreen::parkedCarPose(int slot) const { return parkedCarPoseAt(lot_, curbRoad_, slot); }
@@ -5455,10 +5648,33 @@ glm::mat4 LotScreen::parkedCarPoseAt(const world::Lot& lot, glm::vec2 curb, int 
         }
         --slot;
     }
+    // Dans la parcelle (allée, cour) : plus jamais sur la chaussée.
+    if (const auto& spots = lotSpots(lot); slot >= 0 && static_cast<size_t>(slot) < spots.size()) {
+        const glm::vec3 s = spots[static_cast<size_t>(slot)];
+        glm::mat4 m = glm::translate(glm::mat4(1.0f), glm::vec3(s.x, 0.03f, s.y));
+        return glm::rotate(m, s.z, glm::vec3(0.0f, 1.0f, 0.0f));
+    }
     const auto [road, dir] = parkingSpotAt(lot, curb, slot);
     const glm::vec2 p = road + glm::vec2(-dir.y, dir.x) * kTaxiLane;
     glm::mat4 m = glm::translate(glm::mat4(1.0f), glm::vec3(p.x, 0.03f, p.y));
     return glm::rotate(m, std::atan2(-dir.x, -dir.y), glm::vec3(0.0f, 1.0f, 0.0f));
+}
+
+const std::vector<glm::vec3>& LotScreen::lotSpots(const world::Lot& lot) const {
+    static const std::vector<glm::vec3> kNone;
+    if (!city_) return kNone;
+    const auto& lots = city_->neighborhood().lots;
+    for (size_t i = 0; i < lots.size(); ++i) {
+        if (lots[i].id == lot.id) return city_->parking(static_cast<int>(i));
+    }
+    return kNone;
+}
+
+glm::vec2 LotScreen::spotMouth(const glm::mat4& spot) const {
+    // Nez vers la parcelle : la rue est derrière la voiture (axe -Z du modèle tourné).
+    const glm::vec2 p{spot[3].x, spot[3].z};
+    const glm::vec2 out = glm::normalize(glm::vec2(spot[2][0], spot[2][2]));
+    return lotRoads_ ? lotRoads_->nearestRoadPoint(p + out * 6.0f) : p + out * 6.0f;
 }
 
 int LotScreen::parkedSlot(int index) const {
@@ -5515,29 +5731,89 @@ std::vector<Stage3D::Prop> LotScreen::parkedCarProps() {
         if (slot < 0) continue;
         if (SkinnedModel* model = familyCarModel(index)) out.push_back({nullptr, parkedCarPose(slot), glm::vec4(1.0f), model});
     }
-    // Les voitures des habitants (families.xml) : garées chez eux, ou devant le lieu où ils sont allés, sur toutes les
-    // parcelles visibles d'ici (pas seulement ce terrain) ; celles qui roulent sont dessinées dans la circulation.
-    if (!city_ || !save_.contains("world") || !save_["world"].contains("people") || !save_["world"]["people"].is_array()) return out;
-    constexpr float kParkedView = 180.0f;   // m : au-delà, la voiture n'est plus visible depuis ce terrain
-    std::map<std::string, int> slots;       // parcelle -> prochaine place libre
-    for (size_t i = 0; i < cars.size(); ++i) ++slots[sim::carLocation(save_, i)];
-    for (const auto& p : save_["world"]["people"]) {
-        const auto car = p.value("car", nlohmann::json::object());
-        if (car.value("model", std::string()).empty()) continue;
-        const auto travel = p.value("world", nlohmann::json::object()).value("travel", nlohmann::json::object());
-        if (p.value("place", std::string()) == "route" && travel.value("mode", std::string()) == "car") continue;   // au volant
-        std::string at = car.value("at", std::string());
-        if (at.empty() || at == "home") at = p.value("home_lot", std::string());
-        const world::Lot* lot = nullptr;
-        for (const world::Lot& l : city_->neighborhood().lots) {
-            if (l.id == at) lot = &l;
+    // (Les voitures des habitants et les Cab de la ville : LotScreen::cityVehicleProps, de vrais trajets.)
+    return out;
+}
+
+glm::mat4 LotScreen::freeParking(const world::Lot& lot, std::vector<glm::vec2>& taken, bool& garageTaken) const {
+    const auto pose = [](glm::vec2 road, glm::vec2 dir) {
+        const glm::vec2 p = road + glm::vec2(-dir.y, dir.x) * kTaxiLane;
+        glm::mat4 m = glm::translate(glm::mat4(1.0f), glm::vec3(p.x, 0.03f, p.y));
+        return glm::rotate(m, std::atan2(-dir.x, -dir.y), glm::vec3(0.0f, 1.0f, 0.0f));
+    };
+    const auto isFree = [&](glm::vec2 p) {
+        return std::ranges::none_of(taken, [&](glm::vec2 q) { return glm::distance(p, q) < kParkLength - 0.3f; });
+    };
+    // 1. Son garage (une maison qui en a un).
+    if (lot.garage && !garageTaken) {
+        garageTaken = true;
+        const glm::mat4 m = parkedCarPoseAt(lot, curbOf(lot), 0);
+        taken.emplace_back(m[3].x, m[3].z);
+        return m;
+    }
+    const glm::vec2 curb = curbOf(lot);
+    const Frontage f = frontageOf(lot, curb);
+    const glm::vec2 inward = glm::length(lot.center - curb) > 1e-3f ? glm::normalize(lot.center - curb) : glm::vec2(0.0f, -1.0f);
+    const auto spotPose = [](glm::vec3 s) {
+        glm::mat4 m = glm::translate(glm::mat4(1.0f), glm::vec3(s.x, 0.03f, s.y));
+        return glm::rotate(m, s.z, glm::vec3(0.0f, 1.0f, 0.0f));
+    };
+    // 2. Dans la parcelle : l'allée, la cour (décision du joueur, 2 décembre 2026 : jamais sur la chaussée).
+    for (const glm::vec3& s : lotSpots(lot)) {
+        if (!isFree({s.x, s.y})) continue;
+        taken.emplace_back(s.x, s.y);
+        return spotPose(s);
+    }
+    // 3. Parcelle pleine, ou sans place (immeuble, lieu bâti jusqu'à la clôture) : le parking du lieu public le plus proche.
+    if (city_) {
+        const auto& all = city_->neighborhood().lots;
+        std::vector<std::pair<float, glm::vec3>> near;
+        for (size_t i = 0; i < all.size(); ++i) {
+            if (all[i].residential() || all[i].id == lot.id) continue;
+            for (const glm::vec3& s : city_->parking(static_cast<int>(i))) near.emplace_back(glm::distance(glm::vec2(s.x, s.y), lot.center), s);
         }
-        if (!lot || glm::distance(lot->center, lot_.center) > kParkedView) continue;   // au travail, hors carte, trop loin
-        if (SkinnedModel* model = vehicleFile("voiture_" + car.value("model", std::string()))) {
-            out.push_back({nullptr, parkedCarPoseAt(*lot, curbOf(*lot), slots[at]++), glm::vec4(1.0f), model});
+        std::ranges::sort(near, {}, &std::pair<float, glm::vec3>::first);
+        for (const auto& [d, s] : near) {
+            if (!isFree({s.x, s.y})) continue;
+            taken.emplace_back(s.x, s.y);
+            return spotPose(s);
         }
     }
-    return out;
+    // 4. Toute la ville pleine (jamais vu) : le long de sa clôture, comme avant.
+    const int own = 2 * sideCapacity(f);
+    for (int slot = 0; slot < own; ++slot) {
+        const auto [road, dir] = parkingSpotAt(lot, curb, slot);
+        const glm::mat4 m = pose(road, dir);
+        const glm::vec2 p{m[3].x, m[3].z};
+        if (!isFree(p)) continue;
+        taken.push_back(p);
+        return m;
+    }
+    // 3. Lieu très fréquenté : plus loin dans la même rue, de part et d'autre, jamais devant une maison (une parcelle
+    //    habitée), ni dans un carrefour (le point s'écarte de la rue), ni sur une autre voiture.
+    static const std::vector<world::Lot> kNoLots;
+    const std::vector<world::Lot>& lots = city_ ? city_->neighborhood().lots : kNoLots;
+    for (int step = 0; step < 120; ++step) {
+        for (const float side : {1.0f, -1.0f}) {
+            const float offset = side * (f.half + kParkEnd + kParkLength * static_cast<float>(step));
+            const glm::vec2 wanted = curb + f.dir * offset;
+            glm::vec2 road = lotRoads_ ? lotRoads_->nearestRoadPoint(wanted) : wanted;
+            if (glm::distance(road, wanted) > 1.5f) continue;   // carrefour, virage, bout de rue
+            road += glm::vec2(-f.dir.y, f.dir.x) * 0.9f;
+            const glm::mat4 m = pose(road, f.dir);
+            const glm::vec2 p{m[3].x, m[3].z};
+            const glm::vec2 probe = wanted + inward * 8.0f;   // ce qu'il y a derrière le trottoir
+            const bool beforeHome = std::ranges::any_of(lots, [&](const world::Lot& other) {
+                return other.id != lot.id && other.residential() && other.contains(probe);
+            });
+            if (beforeHome || !isFree(p)) continue;
+            taken.push_back(p);
+            return m;
+        }
+    }
+    // Rue entièrement prise (jamais vu) : la place la plus proche le long de sa clôture, même voisine d'une autre voiture.
+    const auto [road, dir] = parkingSpotAt(lot, curb, 0);
+    return pose(road, dir);
 }
 
 void LotScreen::storeLive() {
@@ -5557,7 +5833,7 @@ void LotScreen::storeTrips() {
         if (c.stage == Commute::Stage::Leaving && c.timer > 1e8f) continue;   // parti à pied : plus rien à reprendre
         const bool aboard = !c.homeward && (c.stage == Commute::Stage::Leaving ||
                                             (c.stage == Commute::Stage::Boarding && c.timer >= kBoardSeconds * 0.5f));
-        commutes.push_back({{"uid", c.uid}, {"name", c.name}, {"homeward", c.homeward}, {"taxi", c.taxi}, {"school", c.school},
+        commutes.push_back({{"uid", c.uid}, {"name", c.name}, {"homeward", c.homeward}, {"taxi", c.taxi}, {"school", c.school}, {"home", c.toHome},
                             {"stage", static_cast<int>(c.stage)}, {"path", routeJson(c.path)}, {"travelled", c.travelled},
                             {"timer", c.timer}, {"price", c.price}, {"curb", vecJson(c.curbLot)}, {"aboard", aboard}, {"car", c.ownCar}});
     }
@@ -5604,6 +5880,7 @@ void LotScreen::restoreTrips() {
         c.homeward = j.value("homeward", false);
         c.taxi = j.value("taxi", false);
         c.school = j.value("school", false);
+        c.toHome = j.value("home", false);
         c.stage = static_cast<Commute::Stage>(std::clamp(j.value("stage", 0), 0, 3));
         c.path = routeFrom(j.value("path", nlohmann::json::object()));
         c.travelled = j.value("travelled", 0.0f);
@@ -5616,7 +5893,11 @@ void LotScreen::restoreTrips() {
         if (c.taxi && c.path.points.size() < 2) continue;   // trajet illisible : la journée suit son cours sans lui
         // Le personnage reprend sa place : en route vers le trottoir (tenue d'école comprise), puis, s'il était déjà
         // monté (ou en taxi pour rentrer), parti.
-        const std::string purpose = c.school ? "school" : "work";
+        if (c.toHome && j.value("aboard", false)) {   // déjà monté pour rentrer : il est chez lui
+            arriveHome(c.uid, false);
+            continue;
+        }
+        const std::string purpose = c.toHome ? "home" : c.school ? "school" : "work";
         if (!live_->isAway(c.uid) && !c.homeward) live_->leaveHome(c.uid, c.curbLot, purpose);
         // Retour : encore dans le taxi tant qu'il roule vers la maison ; déposé (taxi qui attend ou repart), il est déjà
         // rentré à pied et le mode vie l'a repris tel qu'il était.

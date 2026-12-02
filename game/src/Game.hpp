@@ -29,6 +29,10 @@ namespace afl::game {
 class Screen;
 class SettingsPanel;
 class Stage3D;
+namespace world {
+struct Neighborhood;
+class NeighborhoodView;
+}
 
 // État global du jeu : écran actif, sauvegardes, demande de fermeture.
 // Les changements d'écran sont différés à update() : jamais pendant un événement de l'interface.
@@ -53,6 +57,20 @@ public:
         showLoadingFactory(std::move(messageKey), std::move(next));
     }
     void showLoadingFactory(std::string messageKey, std::function<std::unique_ptr<Screen>()> next);
+    // D'un terrain à l'autre pendant la partie (monde réel, docs/plan-streaming.md étape D) : la ville est déjà chargée
+    // (cityView), le terrain d'arrivée est construit sans écran de chargement et la caméra reste exactement où elle était
+    // (même point visé, même recul, même angle) ; au premier terrain de la partie, l'écran de chargement habituel.
+    template <typename T, typename... Args>
+    void showSeamless(std::string messageKey, Args... args) {
+        if (!cityView_) {
+            showLoading<T>(std::move(messageKey), args...);
+            return;
+        }
+        keepLotView_ = true;
+        show<T>(args...);
+    }
+    // Lu (et remis à faux) par le terrain qui arrive : garder la vue de la caméra.
+    bool takeKeepLotView() { return std::exchange(keepLotView_, false); }
     void showFactory(std::function<std::unique_ptr<Screen>()> factory) { pending_ = std::move(factory); }
 
     void update();
@@ -76,6 +94,11 @@ public:
     void setEconomy(sim::Economy economy) { economy_ = std::move(economy); }
     Stage3D& stage() { return stage_; }
     SceneRenderer& scene() { return scene_; }
+    // Vue de la ville gardée d'un écran à l'autre (docs/plan-streaming.md, étape 1) : chargée une fois par partie,
+    // puis seulement la parcelle active change (NeighborhoodView::setActiveLot) ; plus de rechargement de tous les lieux
+    // et décors à chaque terrain. Rendue au menu principal (releaseCityView).
+    std::shared_ptr<world::NeighborhoodView> cityView(const world::Neighborhood& neighborhood, int hiddenLot = -1, int animatedLot = -1);
+    void releaseCityView();
     // Son de clic de l'interface (légère variation de hauteur à chaque clic), au volume des options.
     void playClick();
 
@@ -125,6 +148,8 @@ private:
     std::string appliedLanguage_;  // langue chargée (celle des options une fois appliquée)
     bool languagePending_ = false;
     bool running_ = true;
+    std::shared_ptr<world::NeighborhoodView> cityView_;
+    bool keepLotView_ = false;   // détruite en premier (avant la scène)
 };
 
 } // namespace afl::game

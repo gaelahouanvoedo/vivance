@@ -735,7 +735,7 @@ private:
     std::unique_ptr<build::BuildCatalog> catalog_;
     build::Blueprint blueprint_;
     std::vector<build::CollisionBox> decorBoxes_;  // décor des lieux : rectangles exacts (collisions)
-    std::unique_ptr<world::NeighborhoodView> city_;
+    std::shared_ptr<world::NeighborhoodView> city_;   // gardée d'un terrain à l'autre (Game::cityView)
     std::unique_ptr<build::LotView> view_;
     // Trajets du travail : il sort jusqu'à la rue, un taxi Tukki arrive par la route, l'emmène et repart ; le soir, il le
     // dépose au même endroit. Visible dans la vue où l'on joue (le terrain et les rues autour).
@@ -746,6 +746,7 @@ private:
         bool homeward = false;  // retour du travail
         bool taxi = true;       // sans assez d'argent : à pied, pas de taxi (école : le car scolaire)
         bool school = false;    // trajet de l'école (car scolaire, pas de course à payer)
+        bool toHome = false;    // il rentre chez lui (besoin vital sans solution sur ce lieu) : arrivé, il est à la maison
         Stage stage = Stage::Approach;
         world::RoadNetwork::Route path;  // route parcourue à l'étape en cours
         float travelled = 0.0f;
@@ -813,7 +814,7 @@ private:
     glm::vec2 curbRoad_{0.0f};   // arrêt du taxi sur la route (ville)
     glm::vec2 curbLot_{0.0f};    // où il l'attend, au bord du terrain (repère du terrain)
     // school : trajet de l'école (car scolaire s'il est abonné, sinon à pied ; gratuit, besoins de la classe).
-    void startCommute(const std::string& uid, const std::string& name, bool homeward, bool school = false);
+    void startCommute(const std::string& uid, const std::string& name, bool homeward, bool school = false, bool toHome = false);
     void advanceCommutes(float seconds);
     std::vector<Stage3D::Prop> commuteProps() const;
     // Prix du trajet du travail : le carburant s'il prend la voiture du foyer (garée ici à l'aller ; à son travail au
@@ -825,6 +826,11 @@ private:
     bool atWorkplace(const std::string& uid) const;
     void startWorkOnSite(const std::string& uid, const std::string& name);
     bool returnHomeAfterWork(const std::string& uid, const std::string& name);
+    // Rentrer seul : un besoin vital sans solution sur ce lieu, il rentre à la maison (Cab, voiture ou à pied).
+    bool goHomeAlone(const std::string& uid, const std::string& need);
+    long long homeFare(int* car) const;   // course Cab (ou carburant) de ce lieu à la maison
+    // Il est arrivé chez lui : il quitte ce terrain ; plus personne de la famille ici (follow) : le jeu le suit.
+    void arriveHome(const std::string& uid, bool follow);
     std::vector<Snapshot> undo_;
     std::vector<Snapshot> redo_;
     std::vector<FurnitureChoice> furnitureChoices_;
@@ -977,6 +983,8 @@ private:
     // Crushy : la fiche d'une personne de la ville (personnel des lieux ou habitant) ; rendez-vous donné à un habitant
     // (il s'y rend vraiment : sim/WorldLife) ; activité de la ville qui se fait à ce lieu.
     const nlohmann::json* datingPerson(const std::string& uid) const;
+    // Crushy : depuis le match, chacun a-t-il écrit au moins un message (Messages) ?
+    bool chattedSinceMatch(const std::string& me, const std::string& other) const;
     void meetAt(const std::string& resident, const std::string& lot, long long startMinute, int minutes);
     void staffAction(const std::string& action, const std::string& arg);
     void blinkAction(const std::string& action, const std::string& arg);
@@ -1088,12 +1096,11 @@ private:
     std::string palTab_ = "feed", palSub_ = "all", palGroup_, palTopic_ = "daily", palPhoto_ = "none", palAudience_ = "all";
     bool palCompose_ = false;
     std::vector<PostRow> palPosts_;
-    std::vector<BankRow> palGroups_, palEvents_, palMarket_, palSuggest_, palBadges_;
+    std::vector<BankRow> palGroups_, palEvents_, palSuggest_, palBadges_;
     std::vector<BankChip> palTopics_, palPhotos_;
     std::string palMeName_, palMePhoto_, palMeInitial_, palMeStats_, palFriends_, palFriendsWidth_ = "0%", palGroupTitle_, palNotice_;
     int palUnread_ = 0;
     std::vector<sim::FeedPerson> feedPeople() const;
-    std::vector<sim::FeedPerson> marketSellers() const;
     std::string furniturePhoto(const std::string& id) const;   // vignette du meuble, vide tant qu'elle n'est pas faite
     std::string carPhoto(int index) const;                       // vignette de la voiture du foyer (même règle)
     static std::string roleText(const std::string& role);        // poste du personnel ou métier d'un habitant (« resident:… »)
@@ -1162,6 +1169,15 @@ private:
     glm::mat4 parkedCarPose(int slot) const;
     // Même règle pour n'importe quelle parcelle (voitures des habitants garées chez eux ou là où ils sont allés) :
     // curb = point de la route où s'arrête le taxi de cette parcelle.
+    int parkingCapacity(const world::Lot& lot) const;   // places le long de sa clôture (+ garage)
+    // Une place libre pour une voiture d'habitant qui se gare à cette parcelle : son garage, le long de sa clôture, puis
+    // (lieu très fréquenté) plus loin dans la rue, jamais devant une maison d'autrui ni dans un carrefour, jamais sur une
+    // autre voiture (taken : centres des voitures déjà garées). Toujours une place : aucune voiture ne disparaît.
+    glm::mat4 freeParking(const world::Lot& lot, std::vector<glm::vec2>& taken, bool& garageTaken) const;
+    // Places dans la parcelle (NeighborhoodView::parking : x, z, cap), et le point de la route devant une place (on y
+    // entre en marche avant, on en ressort en marche arrière).
+    const std::vector<glm::vec3>& lotSpots(const world::Lot& lot) const;
+    glm::vec2 spotMouth(const glm::mat4& spot) const;
     std::pair<glm::vec2, glm::vec2> parkingSpotAt(const world::Lot& lot, glm::vec2 curb, int slot) const;
     glm::mat4 parkedCarPoseAt(const world::Lot& lot, glm::vec2 curb, int slot) const;
     glm::vec2 curbOf(const world::Lot& lot) const;
@@ -1368,21 +1384,31 @@ private:
     void cityEconomyEvent(const sim::CityEconomyEvent& event);   // publication Palabre de l'habitant concerné
     void syncResidents(bool atLoad);
     std::vector<std::string> passersby_;
-    float passerbyTimer_ = 0.0f;
-    struct TrafficCar {
-        SkinnedModel* model = nullptr;
-        world::RoadNetwork::Route path;
-        float travelled = 0.0f;
-        float speed = 0.0f;    // m/s : ralentit derrière une voiture, cède le passage aux croisements
-        float blocked = 0.0f;  // s à l'arrêt (au-delà de 10 s : demi-tour, rien ne reste coincé)
-        std::string uid;       // l'habitant en route (sim/WorldLife) : sa voiture, ou le Cab qu'il a pris
-        bool cab = false;      // Cab autonome : l'habitant est assis devant, personne au volant
-        bool leaving = false;  // arrivé : la voiture finit son chemin puis quitte la rue
-    };
     SkinnedModel* vehicleFile(const std::string& file);   // assets/city/vehicules/<file>.glb, chargé une fois
-    std::vector<TrafficCar> traffic_;
     void advanceAmbient(float seconds);
-    std::vector<Stage3D::Prop> trafficProps() const;
+    // Véhicules de la ville : de vrais trajets, pas un décor. Chaque voiture d'habitant (person["car"]) et chaque Cab de
+    // la flotte (save["cabs"], 6 permanents, plus si besoin) a une position à tout instant : garée à une place gardée
+    // (« spot »), ou en route d'un point à un autre par les routes (« trip » / « legs » : points, heures de départ et
+    // d'arrivée, de sim/WorldLife). Elle ne quitte la ville que par une route au bord de la carte (travail, école).
+    void updateCityVehicles();
+    std::vector<Stage3D::Prop> cityVehicleProps();
+    glm::vec2 cityExit(glm::vec2 near) const;   // bout de route hors de la ville le plus proche (trajets hors carte)
+    // Habitants qui marchent : leur vrai chemin (trottoirs, de la porte de départ à la porte d'arrivée), et l'endroit où
+    // ils en sont à cette minute ; dessinés là où ils sont (personnages du mode vie), jamais au hasard.
+    void updateWalkers();
+    float pathMeters(const std::string& fromLot, const std::string& toLot, bool walking);   // vrai chemin (mis en cache)
+    // Habitants dans un lieu en plein air voisin (parc, plage, piscine : world_life.xml <Outdoor>) : visibles d'ici, à une
+    // place libre du lieu (person["world"]["spot"], gardée), où ils se promènent ; ils y entrent à pied en arrivant et en
+    // repartent à pied d'où ils sont.
+    void updatePresence(float seconds);
+    // Caméra qui suit quelqu'un d'autre que la famille (double-clic sur un habitant, un passant) : son identifiant ; vide :
+    // elle suit le personnage choisi.
+    std::string followUid_;
+    std::vector<std::string> present_;
+    std::vector<std::string> leaving_;   // repartis à pied d'un lieu en plein air : finissent leur chemin, sans être recalés
+    std::map<std::string, std::vector<glm::vec4>> lotObstacles_;   // parcelle -> rectangles des obstacles (repère monde)
+    std::map<std::string, float> presenceTimer_;
+    std::map<std::string, float> pathCache_;
     // Occupants des voitures visibles : un chauffeur dans chaque voiture (taxi, trajets, circulation), les passagers
     // du taxi assis à l'arrière ; places lues dans les modèles (repères « seat_<n> », tools/blender/city/voitures.py).
     void seatVehicleOccupants();
@@ -1507,7 +1533,7 @@ private:
 
     nlohmann::json save_;
     std::vector<world::Neighborhood> neighborhoods_;
-    std::unique_ptr<world::NeighborhoodView> view_;
+    std::shared_ptr<world::NeighborhoodView> view_;   // gardée d'un écran à l'autre (Game::cityView)
     std::vector<LotTag> tags_;
     std::vector<UnitRow> units_;  // logements de la maison partagée sélectionnée
     std::vector<FamilyMember> family_;

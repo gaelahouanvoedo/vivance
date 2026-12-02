@@ -1,0 +1,64 @@
+{
+  "parts": [
+    {
+      "name": "door_0",
+      "model": "wardrobe_luxe_door_0.glb",
+      "hinge": [
+        -1.128,
+        0.0,
+        0.147
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "open": -100.0
+    },
+    {
+      "name": "door_1",
+      "model": "wardrobe_luxe_door_1.glb",
+      "hinge": [
+        0.0,
+        0.0,
+        0.147
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "open": 100.0
+    },
+    {
+      "name": "door_2",
+      "model": "wardrobe_luxe_door_2.glb",
+      "hinge": [
+        0.0,
+        0.0,
+        0.147
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "open": -100.0
+    },
+    {
+      "name": "door_3",
+      "model": "wardrobe_luxe_door_3.glb",
+      "hinge": [
+        1.128,
+        0.0,
+        0.147
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "open": 100.0
+    }
+  ]
+}

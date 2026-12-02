@@ -57,7 +57,17 @@ du dessus sont cachés quand vous regardez plus bas, et la vue suit votre person
 
 ## Les rayons de meubles
 
-- **Chambre** : table de chevet, armoire, commode, et toute une gamme de lits (voir plus bas).
+- **Chambre** : table de chevet, et toute une gamme de lits (voir plus bas).
+- **Armoires** (on s'y change ; les portes s'ouvrent sur une penderie garnie ; trois coloris chacune) : penderie
+  ouverte (150 ₳), deux portes (300 ₳), d'enfant (500 ₳), scandinave (700 ₳), cannée (1 100 ₳), à miroir (1 200 ₳),
+  armoire d'origine (1 400 ₳), laquée (1 500 ₳), ancienne (1 800 ₳), vitrée et éclairée (2 200 ₳), grand dressing sur
+  trois cases (3 500 ₳).
+- **Commodes** (on s'y change aussi) : simple (150 ₳), scandinave (350 ₳), chiffonnier (450 ₳), à langer (500 ₳),
+  cannée (600 ₳), commode d'origine (750 ₳), casiers d'atelier (800 ₳), grande commode (900 ₳), cannelée (1 200 ₳),
+  galbée à dessus de marbre (1 400 ₳), à dessus de marbre (2 000 ₳).
+- **Bibliothèques** (on y prend un livre pour lire) : étagère échelle (120 ₳), métallique (200 ₳), à cases (350 ₳),
+  basse (450 ₳), bibliothèque d'origine (600 ₳), scandinave (600 ₳), tubes et planches (900 ₳), arche (1 100 ₳),
+  vitrée (1 300 ₳), murale (1 600 ₳), à l'anglaise avec son échelle (2 400 ₳).
 - **Tables basses** (trois coloris chacune) : simple à tablette (120 ₳), scandinave ovale (300 ₳), gigognes (350 ₳),
   industrielle (400 ₳), d'origine (450 ₳), en verre (450 ₳), en rotin (500 ₳), malle de voyage (600 ₳), laquée à
   tiroirs (800 ₳), tambour de marbre (1 400 ₳), en pierre (1 800 ₳).
@@ -66,7 +76,11 @@ du dessus sont cachés quand vous regardez plus bas, et la vue suit votre person
   (1 200 ₳), velours rétro 2 places (1 600 ₳), housse en lin 3 places (1 800 ₳), modulable 3 places (2 200 ₳),
   canapé d'origine 3 places (2 500 ₳), cuir moderne 3 places (2 600 ₳), Chesterfield 3 places (3 200 ₳), courbe
   3 places (3 800 ₳).
-- **Salon** : meuble télé, bibliothèque, lampadaire, plantes, et onze fauteuils : moderne,
+- **Lampadaires** (trois coloris chacun) : simple (80 ₳), lanterne de papier (150 ₳), trépied (250 ₳), lampadaire
+  d'origine (300 ₳), liseuse (350 ₳), en rotin (400 ₳), colonne (500 ₳), projecteur de cinéma (600 ₳), globe
+  d'opaline (700 ₳), arc à socle de marbre (900 ₳), laiton et marbre (1 500 ₳). Pour l'instant ils décorent : on ne
+  peut pas encore les allumer soi-même (bientôt) ; le soir, les plafonniers éclairent chaque pièce.
+- **Salon** : meuble télé, plantes, et onze fauteuils : moderne,
   scandinave (650 ₳), rotin (700 ₳), coquille (850 ₳), tube et cuir (900 ₳), bergère (1 100 ₳), cocon (1 200 ₳),
   à oreilles (1 300 ₳), club (1 600 ₳), relax (1 800 ₳), lounge (2 500 ₳), chacun en trois coloris.
 - **Télés** (meuble et écran vendus ensemble, trois coloris chacun) : compacte 43 pouces (900 ₳), scandinave 50 pouces
@@ -81,7 +95,14 @@ du dessus sont cachés quand vous regardez plus bas, et la vue suit votre person
 - **Chaises** (trois coloris chacune ; collez-les à une table pour y manger) : pliante (60 ₳), d'écolier (90 ₳),
   d'atelier en tôle (140 ₳), scandinave à barreaux (150 ₳), coque moulée (160 ₳), chaise d'origine (180 ₳), paillée
   (200 ₳), bistrot en bois courbé (240 ₳), cannée (280 ₳), velours (320 ₳), porte-à-faux en cuir (380 ₳).
-- **Cuisine et repas** : plan de travail, évier, onze cuisinières à gaz (on cuisine même pendant une
+- **Plans de travail et éviers** (dix styles de cuisine, chacun en plan de travail où l'on prépare les repas et en
+  évier assorti où l'on se lave les mains ; trois coloris ; tous à 90 cm de haut et collés au mur, pour une ligne
+  continue avec le frigo et la cuisinière) : simple (plan 200 ₳, évier 300 ₳), scandinave (400 / 550 ₳), industrielle
+  plan inox (600 / 800 ₳), laquée sans poignée (750 / 1 000 ₳), cannée (850 / 1 100 ₳), de campagne à timbre d'office
+  (900 / 1 300 ₳), rainurée (1 000 / 1 400 ₳), béton (1 100 / 1 500 ₳), anglaise (1 300 / 1 800 ₳), noyer et marbre
+  (1 600 / 2 200 ₳) ; le plan de travail et l'évier d'origine restent (550 ₳ et 850 ₳).
+  Le placard sous chaque plan de travail s'ouvre quand on y prépare un repas (le temps de sortir les ingrédients).
+- **Cuisine et repas** : onze cuisinières à gaz (on cuisine même pendant une
   coupure ; trois ou quatre coloris chacune) : compacte 56 cm avec couvercle de verre (350 ₳), classique (600 ₳),
   inox à porte de verre noir (950 ₳), gaz sous verre dans son meuble (1 400 ₳), double four (1 500 ₳), cuisinière
   d'origine (1 600 ₳), rétro années 50 à horloge (1 800 ₳), design à dosseret de verre (2 600 ₳), professionnelle
@@ -103,7 +124,11 @@ du dessus sont cachés quand vous regardez plus bas, et la vue suit votre person
   - baignoires (deux cases, on s'y allonge) : encastrée (400 ₳), carrelée (1 200 ₳), îlot (2 000 ₳), pastel à pattes
     (2 200 ₳), à pattes (2 400 ₳), noire mate (2 600 ₳), balnéo (3 000 ₳), en bois (3 500 ₳), en marbre (4 000 ₳),
     en cuivre (4 500 ₳).
-- **Bureau** : chaise de bureau, et onze bureaux avec leur ordinateur (deux cases, trois coloris chacun ; les
+- **Chaises de bureau** (trois coloris chacune ; collez-les à un bureau) : tabouret à roulettes (50 ₳), simple
+  (150 ₳), pivotante en bois (300 ₳), chaise d'origine (400 ₳), ergonomique en maille (450 ₳), velours pivotante
+  (550 ₳), fauteuil de banquier (600 ₳), siège de jeu (700 ₳), fauteuil de direction (900 ₳), ergonomique haut de
+  gamme à appui-tête (1 200 ₳), aluminium et cuir à côtes (1 500 ₳).
+- **Bureau** : onze bureaux avec leur ordinateur (deux cases, trois coloris chacun ; les
   enfants y étudient, assis sur une chaise collée) : étudiant et portable (200 ₳), scandinave et portable (450 ₳),
   bureau d'origine (700 ₳), ordinateur fixe (900 ₳), secrétaire et portable (1 100 ₳), tout-en-un (1 300 ₳), poste à
   deux écrans (1 600 ₳), assis-debout (1 800 ₳), atelier créatif à tablette graphique (2 200 ₳), poste de jeu à écran
@@ -145,4 +170,10 @@ Tous les lits servent de la même façon : dormir, faire la sieste, se détendre
 Un meuble se pose avec son dos contre le mur (télés, réfrigérateurs et cuisinières le touchent) : tournez-le avec **R** pour qu'il fasse face à la pièce.
 Chaque meuble sert ensuite à vos personnages en mode vie : dormir dans le lit, cuisiner, s'asseoir sur le canapé…
 
-Les maisons sont livrées meublées ; vos meubles (achetés, déplacés, vendus) sont enregistrés avec la partie.
+Les maisons sont livrées meublées, dans un style qui va avec leur standing : l'essentiel dans les appartements et
+les duplex, chêne et lin (Villa Lavande, Villa Citron, Villa du Verger), rotin et zellige (Villa Pivoine, Villa
+Bougainvillier, Villa Corail), maison de campagne (Villa Mimosa, Villa Menthe), noir et acier (Villa des Saules),
+contemporain clair (Villa Hibiscus), écrans et poste de jeu (Villa Orchidée), classique en merisier et velours (Villa
+Jasmin, Villa Glycine), grand luxe en marbre et cuir (Villa Azur, Villa Frangipanier), et le Manoir des Lilas au plus
+haut (lits à baldaquin, hammam, fourneau en fonte). Vos meubles (achetés, déplacés, vendus) sont enregistrés avec la
+partie et ne changent jamais d'eux-mêmes.

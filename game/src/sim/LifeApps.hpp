@@ -56,13 +56,18 @@ struct DatingTuning {
     float single = 0.35f, unmarried = 0.20f, singleElder = 0.25f, unfaithful = 0.15f;
     long long weddingFee = 50000;
     int anniversaryDays = 30;
+    // Crushy : délai de réponse à un « j'aime » (minutes de jeu, entre answerMin et answerMax) ; sélectivité des
+    // profils (0 : aime presque tout le monde, 1 : très difficile).
+    long long answerMin = 60, answerMax = 600;
+    float selectivityMin = 0.2f, selectivityMax = 0.8f;
     static DatingTuning load(const std::filesystem::path& file);
     const DatePlace* place(const std::string& lot) const;
 };
 // Compatibilité (0..100) entre deux fiches (traits, goûts, aspiration ; une part stable tirée des identifiants).
 int compatibility(const nlohmann::json& a, const nlohmann::json& b);
 // État : save["romance"][uid] = {partner, stage, since, dates, date:{lot, day, hour}, anniversaries}.
-// stage : dating (on se fréquente), couple, engaged, married, together (il ou elle a emménagé).
+// stage : first_date (premier rendez-vous prévu, après un match), dating (on se fréquente), couple, engaged, married,
+// together (il ou elle a emménagé).
 std::string romanceStage(const nlohmann::json& save, const std::string& uid);
 std::string romancePartner(const nlohmann::json& save, const std::string& uid);
 bool takenBySomeoneElse(const nlohmann::json& save, const std::string& uid, const std::string& person);
@@ -78,6 +83,25 @@ std::string updateStage(nlohmann::json& save, const DatingTuning& tuning, const 
 enum class ProposalAnswer { Yes, NotCouple, NotYet, LowCompat, AlreadyMarried };
 ProposalAnswer proposeMarriage(nlohmann::json& save, const DatingTuning& tuning, const std::string& uid, float romance, int compat,
                                const nlohmann::json* partner);
+
+// ------------------------------------------------------------------ Crushy : j'aime, match, conversation, premier rendez-vous
+// save["crushy"][uid]["likes"][autre] = {state, at, answer, yes} ; state : pending (réponse pas encore arrivée), match
+// (il ou elle aime aussi), no (pas de réponse : comme dans une vraie appli, on ne le sait pas autrement), passed (profil
+// passé), ended (fini après un premier rendez-vous raté ou une rupture).
+// Sélectivité d'un profil (stable, d'après son identifiant ; les traits ouverts la baissent, les exigeants la montent).
+float selectivity(const DatingTuning& tuning, const nlohmann::json& person);
+std::string likeState(const nlohmann::json& save, const std::string& uid, const std::string& other);
+long long matchedAt(const nlohmann::json& save, const std::string& uid, const std::string& other);   // -1 : pas de match
+// « J'aime » : sa réponse est décidée tout de suite (compatibilité, sélectivité ; tirage stable) mais n'arrive qu'entre
+// answerMin et answerMax minutes plus tard. Faux si ce profil a déjà été aimé ou passé.
+bool like(nlohmann::json& save, const DatingTuning& tuning, const std::string& uid, const std::string& other, int compat, float picky,
+          long long minute);
+void pass(nlohmann::json& save, const std::string& uid, const std::string& other, long long minute);
+// Réponses arrivées à cette minute : les profils qui aiment aussi (state -> match) ; les autres passent à « no ».
+std::vector<std::string> dueAnswers(nlohmann::json& save, const std::string& uid, long long minute);
+void endMatch(nlohmann::json& save, const std::string& uid, const std::string& other);
+// Le premier rendez-vous a-t-il plu (compatibilité et romance du moment ; roll 0..1) ?
+bool firstDateWorks(int compat, float romance, float roll);
 
 // ------------------------------------------------------------------ couples des habitants
 // save["world"]["people"][i]["couple"] = {status : single | couple | married, partner : uid, unfaithful : bool}. Un homme

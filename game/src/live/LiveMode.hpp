@@ -226,9 +226,17 @@ public:
         std::string category;
         std::string tone;      // friendly, awkward, hostile
         bool usable = true;
-        std::string reason;    // verrouillée : friendship, romance, known
+        std::string reason;    // verrouillée : friendship, romance, known, introduce
+        std::string hint;      // sujet de conversation : like / dislike si l'on sait ce que l'autre en pense
     };
     std::vector<SocialChoice> socialChoices(size_t person) const;
+    // Hors de chez lui, un besoin vital sans solution sur place (faim, vessie, énergie) : il demande à rentrer.
+    struct HomeRequest {
+        std::string uid, need;
+    };
+    std::vector<HomeRequest> takeHomeRequests() { return std::exchange(homeRequests_, {}); }
+    // Ambiance de la conversation du moment entre le personnage choisi et cette personne (vide : aucune).
+    std::string conversationVibe(size_t person) const;
     // Relations du personnage index avec chacun des autres : lien familial, amitié, romance, ce qu'il sait d'eux.
     struct BondView {
         size_t person = 0;           // personnage présent ; kAbsent : pas sur ce terrain (voir uid)
@@ -491,6 +499,8 @@ public:
     glm::vec3 selectedFeet() const;
     // Hauteur des yeux du personnage choisi, debout, assis ou couché (monde) : ce que suit la caméra à l'épaule.
     glm::vec3 selectedFocus() const;
+    // Où est cette personne (famille, habitant, passant ; pieds, monde) ; vide : elle n'est pas (ou plus) dessinée ici.
+    std::optional<glm::vec3> focusOf(const std::string& uid) const;
     // Besoins d'un personnage pour le panneau : valeur (0 à 100) et évolution actuelle (points par heure de jeu).
     struct NeedView {
         std::string id;
@@ -523,6 +533,7 @@ private:
     std::filesystem::path root_;
     std::filesystem::path townLibrary_, townMocap_;
     bool deferTownies_ = false;
+    int townBuiltThisFrame_ = 0;   // habitants fabriqués depuis la dernière image : un seul par image (pas d'à-coup cumulé)
     std::vector<glm::vec2> streetWalk_;   // du portail au trottoir (voir setStreetWalk)
     const world::CityWalk* cityWalk_ = nullptr;  // la ville à pied (voir setCityWalk)
     // Point de la rue juste devant le passage de cette case du bord du terrain (portail, ou bord sans clôture).
@@ -808,6 +819,7 @@ private:
         long long born = 0;
     };
     std::vector<Stain> stains_;
+    std::vector<HomeRequest> homeRequests_;   // demandes de rentrer à la maison (LotScreen les traite)
     std::map<std::string, long long> warnUntil_;  // « uid:besoin » -> avertissement « rien ici » pas avant
     std::map<std::string, long long> nextTidy_;   // uid -> prochaine minute où il peut décider seul de nettoyer
     void addStain(const std::string& kind, glm::vec2 pos, int level, float size);

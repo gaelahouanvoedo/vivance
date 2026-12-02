@@ -625,6 +625,12 @@ body { display: block; }
 .dt-card:hover { background-color: #FCE4EF; }
 .dt-traits { font-size: 7.5dp; font-weight: 700; color: #8A5FAE; margin-top: 2dp; }
 .dt-match { text-align: center; color: #E87BB0; font-size: 8dp; font-weight: 900; }
+.dt-actions { display: flex; flex-direction: row; gap: 6dp; margin: 2dp 0 6dp 0; }
+.dt-action { flex: 1; text-align: center; padding: 8dp 6dp; border-radius: 22dp; font-size: 9dp; font-weight: 900; cursor: pointer;
+    color: #8A5FAE; background-color: #FFFFFF; border: 1dp #F0D3E2; }
+.dt-action:hover { background-color: #FFF3F8; }
+.dt-action.main { color: #FFFFFF; background-color: #E8578F; border-color: #E8578F; decorator: linear-gradient(160deg, #F0739F, #D9437C); }
+.dt-action.main:hover { background-color: #D9437C; }
 .dt-profile, .dt-couple { padding: 10dp; margin-bottom: 6dp; border-radius: 18dp; text-align: center; decorator: linear-gradient(160deg, #FFF3F8, #F4ECFA); }
 .dt-photo { width: 54dp; height: 54dp; line-height: 54dp; margin: 0 auto 4dp auto; border-radius: 27dp; overflow: hidden; background-color: #FFFFFF;
     color: #E87BB0; font-size: 24dp; border: 2dp #F2A6C9; }

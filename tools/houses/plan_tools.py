@@ -146,6 +146,8 @@ class Plan:
             out["water"] = self.water
         if self.solids:
             out["solids"] = self.solids
+        import ameublement   # style d'ameublement de la maison (standing, famille, architecture)
+        ameublement.apply(name, out)
         path = os.path.join(ROOT, "data", "houses", name + ".json")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:

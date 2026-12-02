@@ -44,6 +44,17 @@ void LotScreen::tickLifeApps() {
             }
         }
     }
+    // Crushy : les réponses aux « j'aime » arrivent plus tard ; seuls les matchs se voient (comme une vraie appli).
+    const long long now = time_->clock().totalMinutes();
+    for (size_t i = 0; i < live_->count(); ++i) {
+        const std::string uid = live_->uid(i);
+        for (const std::string& other : sim::dueAnswers(save_, uid, now)) {
+            live_->befriend(uid, other, 2.0f);   // un lien : le match devient un contact de Messages
+            std::string otherName;
+            if (const nlohmann::json* p = datingPerson(other)) otherName = p->value("first_name", std::string());
+            say(i18n::tr("dating.matched", {{"name", live_->name(i)}, {"partner", otherName}}));
+        }
+    }
     // Rendez-vous amoureux : sur place, le bon jour, à l'heure (ou après).
     for (size_t i = 0; i < live_->count(); ++i) {
         const std::string uid = live_->uid(i);
@@ -68,6 +79,28 @@ void LotScreen::tickLifeApps() {
                 if (place && place->cost > 0) {
                     sim::applyTransaction(save_, {"rdv-" + uid + "-" + std::to_string(day), "loisirs", "Rendez-vous : " + lotName_, lotId_, -place->cost * 2, uid});
                     fundsLabel_ = game_.economy().format(funds());
+                }
+                if (r.value("stage", std::string()) == "first_date") {
+                    // Premier rendez-vous : a-t-il plu ? (compatibilité, romance du moment ; tirage stable)
+                    nlohmann::json mine;
+                    for (const auto& m : save_.value("sims", nlohmann::json::array())) {
+                        if (m.value("uid", std::string()) == uid) mine = m;
+                    }
+                    const nlohmann::json* theirs = datingPerson(partner);
+                    const int compat = sim::compatibility(mine, theirs ? *theirs : nlohmann::json::object());
+                    const float roll = static_cast<float>(std::hash<std::string>{}("first|" + uid + "|" + partner + "|" + std::to_string(day)) % 1000) / 1000.0f;
+                    if (sim::firstDateWorks(compat, bond.romance, roll)) {
+                        r["stage"] = "dating";
+                        r["since"] = day;
+                        live_->addMoodlet("lovely_date", live_->name(i));
+                        say(i18n::tr("dating.first_date_ok", {{"name", live_->name(i)}, {"partner", partnerName}}));
+                    } else {
+                        bond.romance = std::max(0.0f, bond.romance - (place ? place->romance : 8.0f));
+                        sim::breakUp(save_, uid);
+                        sim::endMatch(save_, uid, partner);
+                        say(i18n::tr("dating.first_date_bad", {{"name", live_->name(i)}, {"partner", partnerName}}));
+                    }
+                    continue;
                 }
                 live_->addMoodlet("lovely_date", live_->name(i));
                 say(i18n::tr("dating.date_done", {{"name", live_->name(i)}, {"partner", partnerName}}));
@@ -240,7 +273,7 @@ void LotScreen::lifeAction(const std::string& action, const std::string& a) {
     } else if (phoneApp_ == "dating") {
         const std::string partner = sim::romancePartner(save_, me);
         float romance = 0.0f, friendship = 0.0f;
-        const std::string target = action == "date" || action == "write" || action == "sel" ? appSel_ : partner;
+        const std::string target = action == "date" || action == "write" || action == "sel" || action == "like" || action == "pass" ? appSel_ : partner;
         if (const sim::Bond* b = live_->social().find(me, target)) {
             romance = b->romance;
             friendship = b->friendship;
@@ -251,7 +284,21 @@ void LotScreen::lifeAction(const std::string& action, const std::string& a) {
         }
         if (const nlohmann::json* t = datingPerson(target)) theirs = *t;
         const std::string name = theirs.value("first_name", std::string());
-        if (action == "date") {
+        if (action == "like" || action == "pass") {
+            const long long now = time_->clock().totalMinutes();
+            if (action == "like") {
+                const nlohmann::json* t = datingPerson(appSel_);
+                const float picky = sim::selectivity(datingTuning_, t ? *t : nlohmann::json::object());
+                if (sim::like(save_, datingTuning_, me, appSel_, sim::compatibility(mine, theirs), picky, now)) {
+                    say(i18n::tr("dating.liked", {{"partner", name}}));
+                }
+            } else {
+                sim::pass(save_, me, appSel_, now);
+            }
+            appSel_.clear();
+        } else if (action == "date" && partner != appSel_ && !chattedSinceMatch(me, appSel_)) {
+            say(i18n::tr("dating.write_first", {{"partner", name}}));
+        } else if (action == "date") {
             // Rendez-vous aujourd'hui (dans deux heures) ou demain soir s'il est tard.
             const bool late = hour >= 20;
             const long long when = late ? day + 1 : day;
@@ -322,6 +369,7 @@ void LotScreen::lifeAction(const std::string& action, const std::string& a) {
         } else if (action == "break") {
             live_->befriend(me, partner, -20.0f);
             sim::breakUp(save_, me);
+            sim::endMatch(save_, me, partner);
             live_->addMoodlet("heartbroken", myName);
             say(i18n::tr("dating.broke_up", who));
         } else {
@@ -499,6 +547,8 @@ void LotScreen::refreshLifeApp() {
         }
     } else if (phoneApp_ == "dating") {
         if (appTab_.empty()) appTab_ = sim::romancePartner(save_, me).empty() ? "discover" : "us";
+        appNote_.clear();
+        int waiting = 0;   // « j'aime » envoyés sans réponse (on ne sait pas lesquels n'en auront jamais)
         const std::string mySex = member.value("sex", std::string());
         const bool canDate = adultAge(member.value("age", std::string()));
         appFlag2_ = canDate;
@@ -524,6 +574,9 @@ void LotScreen::refreshLifeApp() {
             const std::string uid = t.value("uid", std::string());
             if (sim::takenBySomeoneElse(save_, me, uid)) continue;
             const int compat = sim::compatibility(member, t);
+            const std::string state = sim::likeState(save_, me, uid);
+            if (state == "pending" || state == "no") ++waiting;
+            if (state == "passed" || state == "ended" || ((state == "pending" || state == "no") && uid != appSel_)) continue;
             std::string traits;
             for (const auto& tr : t.contains("traits") && t["traits"].is_array() ? t["traits"].get<std::vector<std::string>>() : std::vector<std::string>{}) {
                 const auto* def = personality_ ? personality_->characterTrait(tr) : nullptr;
@@ -553,8 +606,32 @@ void LotScreen::refreshLifeApp() {
                 lifeC_ = likes;
                 appValue_ = contactPhoto(uid);
             }
-            appRows_.push_back(std::move(row));
+            const bool matched = state == "match" || uid == partner;
+            if (uid == appSel_) {
+                // Fiche : aimer ou passer un nouveau profil ; avec un match, s'écrire d'abord, puis l'inviter.
+                if (state.empty() && uid != partner) {
+                    appChips3_.push_back({"like", i18n::tr("dating.like"), true, "\ue2a8"});
+                    appChips3_.push_back({"pass", i18n::tr("dating.pass"), false, "\ue4f6"});
+                } else if (state == "pending" || state == "no") {
+                    appNote_ = i18n::tr("dating.waiting_answer", {{"partner", t.value("first_name", std::string())}});
+                } else if (matched) {
+                    appChips3_.push_back({"write", i18n::tr("dating.write"), true, "\ue168"});
+                    if (uid != partner && !chattedSinceMatch(me, uid)) {
+                        appNote_ = i18n::tr("dating.write_first", {{"partner", t.value("first_name", std::string())}});
+                    } else {
+                        appFlag_ = true;   // les lieux de rendez-vous s'affichent
+                    }
+                }
+            }
+            if (matched) {
+                BankRow m = row;
+                m.detail = uid == partner ? i18n::tr("dating.stage." + sim::romanceStage(save_, me))
+                                          : chattedSinceMatch(me, uid) ? i18n::tr("dating.chatting") : i18n::tr("dating.new_match");
+                appRows2_.push_back(std::move(m));
+            }
+            if (state.empty() && uid != partner) appRows_.push_back(std::move(row));
         }
+        if (waiting > 0) appValue2_ = i18n::tr("dating.likes_waiting", {{"n", std::to_string(waiting)}});
         std::ranges::stable_sort(appRows_, [](const BankRow& x, const BankRow& y) { return std::stoi(x.amount) > std::stoi(y.amount); });
         // Photos manquantes demandées dans l'ordre affiché (les plus compatibles, en haut, d'abord) : prises une par une,
         // puis gardées avec la sauvegarde (on ne les reprend plus).
@@ -562,6 +639,7 @@ void LotScreen::refreshLifeApp() {
             if (row.photo.empty()) wantPhoto(row.id);
         }
         for (const sim::DatePlace& p : datingTuning_.places) {
+            if (!appFlag_) break;   // inviter : seulement un match à qui l'on a écrit, ou son partenaire
             std::string place = p.lot;
             if (city_) {
                 for (const world::Lot& lot : city_->neighborhood().lots) {
@@ -585,7 +663,7 @@ void LotScreen::refreshLifeApp() {
             const sim::Bond* b = live_->social().find(me, partner);
             const float romance = b ? b->romance : 0.0f;
             appValue2_ = name;
-            appNote_ = i18n::tr("dating.stage." + stage);
+            if (appSel_.empty()) appNote_ = i18n::tr("dating.stage." + stage);
             appColor_ = contactPhoto(partner);
             lifeB_ = i18n::tr("dating.since", {{"n", std::to_string(day - r.value("since", day))}, {"dates", std::to_string(r.value("dates", 0))}});
             lifeWidth_ = pct(romance / 100.0);
@@ -871,6 +949,18 @@ void LotScreen::refreshLifeApp() {
             model_.DirtyVariable(v);
         }
     }
+}
+
+bool LotScreen::chattedSinceMatch(const std::string& me, const std::string& other) const {
+    const long long since = sim::matchedAt(save_, me, other);
+    const sim::Thread* t = messenger_.find(me, other);
+    if (since < 0 || !t) return false;
+    bool mine = false, theirs = false;
+    for (const sim::ChatMessage& m : t->messages) {
+        if (m.minute < since) continue;
+        (m.mine ? mine : theirs) = true;
+    }
+    return mine && theirs;
 }
 
 const nlohmann::json* LotScreen::datingPerson(const std::string& uid) const {

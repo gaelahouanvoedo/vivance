@@ -11,8 +11,6 @@
   - Topics : sujets proposés quand le joueur publie (post.player.<sujet>.1..3) ; icône Phosphor.
   - Groups : groupes par centre d'intérêt (group.<id>, group.<id>.desc) ; roles : habitants membres d'office.
   - Events : événements de la ville (event.<id>, event.<id>.desc) : lieu, jours, heure, durée, rôle de l'organisateur.
-  - Market : meubles d'occasion vendus par les habitants : annonces par période, durée d'une période (jours),
-             prix en part du prix neuf (une pièce d'occasion se revend au prix payé).
 -->
 <Palabre>
   <Rates idle_posts_per_day="6" react_per_hour="0.6" comment_share="0.35" popular_likes="5" like_friendship="0.5"
@@ -100,5 +98,4 @@
     <Event id="lecture"     icon="e0e6" lot="bibliotheque"  days="mer"     hour="17" hours="2" host="librarian"/>
     <Event id="cinema"      icon="e10e" lot="parc"          days="sam"     hour="20" hours="2" host="clerk_f"/>
   </Events>
-  <Market listings="6" days="3" min="0.55" max="0.8"/>
 </Palabre>

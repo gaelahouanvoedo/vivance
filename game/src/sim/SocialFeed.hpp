@@ -56,10 +56,6 @@ struct FeedTuning {
     int friendsBadge = 7;              // badge « Bien entouré » : ce nombre d'amis
     int maxPosts = 150;
     // Marché d'occasion
-    int marketListings = 6;
-    int marketDays = 3;                // renouvelé tous les n jours
-    float marketMin = 0.55f;           // prix en part du prix neuf
-    float marketMax = 0.8f;
     static FeedTuning load(const std::filesystem::path& file);
     const FeedTemplate* find(const std::string& id) const;
     const CityEvent* event(const std::string& id) const;
@@ -93,11 +89,6 @@ struct FeedNotice {
     std::string owner;    // auteur de la publication
     std::string who;      // prénom de celui qui réagit
     std::string post;
-};
-
-struct MarketListing {
-    std::string id, furniture, seller, sellerName;
-    long long price = 0;
 };
 
 class SocialFeed {
@@ -150,9 +141,5 @@ private:
     std::map<std::string, std::vector<std::string>> done_;      // owner -> « event@jour@quoi »
 };
 
-// Marché d'occasion : annonces de la période (déterministes : mêmes annonces tant que la période dure), sans celles
-// déjà vendues (save["palabre"]["sold"]). furniture : (identifiant, prix neuf) des meubles vendables.
-std::vector<MarketListing> marketListings(const FeedTuning& tuning, long long day, const std::vector<std::pair<std::string, long long>>& furniture,
-                                          const std::vector<FeedPerson>& sellers, const nlohmann::json& sold);
 
 } // namespace afl::game::sim

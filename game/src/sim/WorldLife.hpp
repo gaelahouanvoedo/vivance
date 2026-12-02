@@ -90,6 +90,7 @@ struct WorldLifeTuning {
     int pedestrians = 6;
     int cars = 4;
     float ambientRadius = 45.0f;
+    std::vector<std::string> outdoorLots;   // <Outdoor lots> : lieux en plein air, vus depuis les terrains voisins
     float repChatGood = 1.0f;
     float repChatBad = -2.0f;
     float repAccident = -6.0f;
@@ -142,6 +143,13 @@ struct WorldContext {
     const SchoolTuning* school = nullptr;         // vacances scolaires (school.xml Holidays) des enfants des habitants
     // Goûts et caractère de chaque membre de la famille : activité -> bonus (PersonalityProfile::bonus).
     std::map<std::string, std::map<std::string, float>> tastes;
+    // Monde réel (docs/plan-streaming.md) : longueur du vrai chemin entre deux parcelles, en mètres de maquette, à pied
+    // (trottoirs) ou en voiture (routes) ; négatif : inconnue (on garde l'estimation à vol d'oiseau). Les trajets durent
+    // alors le temps de ce chemin, aux vitesses du jeu (mètres par minute de jeu : celles des personnages et des voitures
+    // dessinés), et les voitures et passants dessinés arrivent exactement à l'heure dite.
+    std::function<float(const std::string& fromLot, const std::string& toLot, bool walking)> pathMeters;
+    float walkMetersPerMinute = 1.7f;
+    float driveMetersPerMinute = 12.0f;
 };
 
 // Ce qui s'est passé (messages pour le joueur ; arrivées sur le terrain où l'on joue).
