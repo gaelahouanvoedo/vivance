@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quiz de culture générale (appli Jeux du téléphone) : round = questions par partie. Textes : quiz.<id>.q, quiz.<id>.a1
+     (bonne réponse) .. a4 dans data/lang ; les réponses sont mélangées à l'affichage. De vraies connaissances, du
+     monde entier. -->
+<Quiz round="6">
+  <Question id="everest" category="geo"/>
+  <Question id="ottawa" category="geo"/>
+  <Question id="canberra" category="geo"/>
+  <Question id="tokyo" category="geo"/>
+  <Question id="pacific" category="geo"/>
+  <Question id="russia" category="geo"/>
+  <Question id="moon" category="history"/>
+  <Question id="eiffel" category="history"/>
+  <Question id="joconde" category="history"/>
+  <Question id="hugo" category="society"/>
+  <Question id="yen" category="society"/>
+  <Question id="piano" category="music"/>
+  <Question id="mozart" category="music"/>
+  <Question id="chess" category="games"/>
+  <Question id="gold" category="science"/>
+  <Question id="co2" category="science"/>
+  <Question id="sahara" category="geo"/>
+  <Question id="mercury" category="science"/>
+  <Question id="boil" category="science"/>
+  <Question id="maths" category="science"/>
+  <Question id="heart" category="science"/>
+</Quiz>

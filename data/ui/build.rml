@@ -1,0 +1,1708 @@
+<rml>
+<head>
+    <title>[[build.window_title]]</title>
+    <link type="text/rcss" href="design.rcss"/>
+    <link type="text/rcss" href="build.rcss"/>
+    <link type="text/rcss" href="hud.rcss"/>
+</head>
+<!-- Mode construction : le terrain en plein écran ; outils à gauche, informations en haut, aide en bas.
+     Clic gauche : construire · clic droit glissé : tourner · molette : rapprocher · R : tourner un meuble. -->
+<body data-model="build">
+    <!-- Terrain : reçoit les clics, la molette et la rotation (doit rester le premier élément). -->
+    <div id="map"></div>
+
+    <img id="brand" src="../../assets/ui/branding/logo-dark.png"/>
+    <!-- Haut, au centre : en mode Mobilier seulement, l'argent du foyer (les achats). Plus de nom du lieu (retiré à la
+         demande du joueur, 1er décembre 2026) ; en mode vie, l'argent est dans l'appli Banque du téléphone. -->
+    <div id="banner" class="pill build" data-if="mode == 'build'">
+        <span class="ic pill-coins">&#xe78e;</span>
+        <div class="funds">{{funds}}</div>
+    </div>
+    <!-- Haut, à droite : Vie / Construction, outils de construction, caméra, options, retour à la carte. -->
+    <div id="tools-top" class="pill">
+        <div class="mode-switch" data-if="can_live &amp;&amp; can_build">
+            <div class="mode" data-class-active="mode == 'live'" data-event-click="set_mode('live')"><span class="ic">&#xe4d6;</span> [[live.mode.live]]</div>
+            <div class="mode" data-class-active="mode == 'build'" data-event-click="set_mode('build')"><span class="ic">&#xe80e;</span> [[live.mode.build]]</div>
+        </div>
+        <div class="pill-sep" data-if="can_live &amp;&amp; can_build"></div>
+        <div class="tool" data-if="mode == 'build'" data-class-disabled="!can_undo" data-event-click="undo"><span class="ic">&#xe038;</span><div class="tool-tip">[[build.undo]]</div></div>
+        <div class="tool" data-if="mode == 'build'" data-class-disabled="!can_redo" data-event-click="redo"><span class="ic">&#xe036;</span><div class="tool-tip">[[build.redo]]</div></div>
+        <!-- Murs : un clic passe au mode suivant (hauts, découpés, bas) ; le pictogramme montre le mode en cours. -->
+        <div class="tool walls" data-event-click="cycle_walls">
+            <!-- Le mur en briques, coupé à la hauteur du mode : entier (hauts), à moitié (découpés), sa base (bas). -->
+            <div class="wall-icon"><div class="wall-clip" data-class-cutaway="wall_mode == 'cutaway'" data-class-down="wall_mode == 'down'"><span class="ic">&#xe688;</span></div></div>
+            <div class="tool-tip" data-if="wall_mode == 'up'">[[build.walls_up]]</div>
+            <div class="tool-tip" data-if="wall_mode == 'cutaway'">[[build.walls_cutaway]]</div>
+            <div class="tool-tip" data-if="wall_mode == 'down'">[[build.walls_down]]</div>
+        </div>
+        <!-- Étages : toujours là ; un seul bouton, comme les murs ; un clic passe à l'étage suivant (du dernier, retour au
+             rez-de-chaussée) ; le chiffre montre l'étage affiché (Page précédente / suivante au clavier). Dans un lieu à
+             étage modélisé (terrasse du bar, tribune...) : rez-de-chaussée à ciel ouvert ou étage visible. -->
+        <div class="tool levels" data-if="multi_level" data-event-click="cycle_level"><span class="ic">&#xe466;</span><div class="level-badge">{{view_level}}</div><div class="tool-tip">{{level_label}}</div></div>
+        <!-- Caméra : libre, isométrique, à l'épaule (Tab), un clic passe à la suivante. -->
+        <div class="tool" data-event-click="cycle_camera"><span class="ic">&#xe10e;</span><div class="tool-tip">{{camera_label}}</div></div>
+        <div class="tool" data-event-click="back"><span class="ic">&#xe316;</span><div class="tool-tip">[[build.back]]</div></div>
+        <div class="tool" data-event-click="options"><span class="ic">&#xe270;</span><div class="tool-tip">[[common.options]]</div></div>
+    </div>
+    <div class="notice" data-if="toast != ''">{{toast}}</div>
+
+    <!-- Bas, à gauche : l'heure, le jour, le temps qu'il fait, la vitesse du temps (0, 1, 2, 3, Espace). -->
+    <div id="clock" class="pill" data-if="mode == 'live'">
+        <span class="ic clock-icon">&#xe108;</span>
+        <div class="clock-time">{{clock_time}}</div>
+        <div class="pill-sep"></div>
+        <div class="clock-face">
+            <div class="clock-date">{{clock_date}}</div>
+            <div class="clock-weather" data-if="weather_label != '' &amp;&amp; !clock_boost"><span class="ic">&#xe472;</span> {{weather_label}}</div>
+            <div class="clock-boost" data-if="clock_boost"><span class="ic">&#xe330;</span> {{clock_boost_label}}</div>
+        </div>
+        <div class="pill-sep"></div>
+        <div class="speeds">
+            <div class="speed" data-class-active="clock_speed == 0" data-event-click="set_speed(0)"><span class="ic">&#xe39e;</span><div class="speed-tip">[[clock.speed.pause]]</div></div>
+            <div class="speed" data-class-active="clock_speed == 1" data-event-click="set_speed(1)"><span class="ic">&#xe3d0;</span><div class="speed-tip">[[clock.speed.normal]]</div></div>
+            <div class="speed" data-class-active="clock_speed == 2" data-event-click="set_speed(2)"><span class="ic">&#xe6a6;</span><div class="speed-tip">[[clock.speed.fast]]</div></div>
+            <div class="speed" data-class-active="clock_speed == 3" data-event-click="set_speed(3)"><span class="ic">&#xe12a;</span><div class="speed-tip">[[clock.speed.ultra]]</div></div>
+        </div>
+    </div>
+
+    <!-- File d'actions du personnage choisi (au-dessus de sa carte) : en cours, puis en attente ; un clic annule. -->
+    <div id="queue" data-if="mode == 'live' &amp;&amp; action_queue.size > 0">
+        <div class="queue-item" data-for="q : action_queue" data-class-current="q.current" data-event-click="cancel_action(q.position)">
+            <span class="ic">{{q.icon}}</span>
+            <div class="queue-bar" data-if="q.progress != ''"><div class="queue-fill" data-style-width="q.progress"></div></div>
+            <div class="queue-cancel"><span class="ic">&#xe4f8;</span></div>
+            <div class="tool-tip">{{q.label}}</div>
+        </div>
+    </div>
+    <!-- Travail sur place (careers.xml OnSite) : les demandes du service, chacune avec son temps ; « Y aller » l'y envoie. -->
+    <div id="shift" class="pill" data-if="mode == 'live' &amp;&amp; shift_open">
+        <div class="shift-head"><span class="ic">&#xe0ee;</span> {{shift_title}}</div>
+        <div class="shift-stats">{{shift_stats}}</div>
+        <div class="shift-empty" data-if="shift_rows.size == 0">[[shift.calm]]</div>
+        <div class="shift-row" data-for="r : shift_rows" data-class-urgent="r.urgent">
+            <span class="ic shift-icon">{{r.icon}}</span>
+            <div class="shift-text">{{r.text}}<div class="shift-left">{{r.left}}</div></div>
+            <div class="shift-go" data-if="!r.ordered" data-event-click="shift_go(r.id)">[[shift.go]]</div>
+            <div class="shift-going" data-if="r.ordered">[[shift.going]]</div>
+        </div>
+    </div>
+    <!-- Bas, au centre : le personnage choisi, son humeur, ses raccourcis (manger, relations, travail, achats, plus). -->
+    <div id="simcard" class="pill" data-if="mode == 'live'">
+        <div class="sim" data-for="m : live_members" data-if="m.selected">
+            <img class="sim-photo" data-if="m.photo != ''" data-attr-src="m.photo"/>
+            <div class="sim-photo blank" data-if="m.photo == ''"><span class="ic">&#xe4c2;</span></div>
+            <div class="sim-text">
+                <div class="sim-name">{{m.name}}</div>
+                <div class="sim-mood"><span class="ic" data-style-color="m.mood_color">&#xe436;</span> {{m.mood}}</div>
+            </div>
+        </div>
+        <div class="pill-sep tall"></div>
+        <div class="hud-button" data-class-active="phone_open" data-event-click="hud('phone')"><span class="ic">&#xe1e0;</span><div class="tool-tip">[[hud.phone]]</div></div>
+        <div class="hud-button" data-class-active="jobs_open" data-event-click="hud('work')"><span class="ic">&#xe0ee;</span><div class="tool-tip">[[hud.work]]</div></div>
+        <div class="hud-button" data-class-active="relations_open" data-event-click="hud('relations')"><span class="ic">&#xe4d6;</span><div class="tool-tip">[[hud.relations]]</div></div>
+    </div>
+    <!-- Bas, à droite : les besoins du personnage choisi (trois colonnes) ; la flèche déplie son humeur en détail. -->
+    <div id="needs" class="pill" data-if="mode == 'live' &amp;&amp; need_bars.size > 0">
+        <div class="needs-toggle" data-event-click="toggle_needs"><span data-if="!needs_open">+</span><span data-if="needs_open">−</span></div>
+        <div class="needs-detail" data-if="needs_open">
+            <div class="mood-head">
+                <div class="mood-dot" data-style-background-color="mood_color"></div>
+                <div class="mood-name">{{mood_title}}</div>
+            </div>
+            <div class="moodlets" data-if="moodlets.size > 0">
+                <div class="moodlet" data-for="c : moodlets">{{c.label}}</div>
+            </div>
+        </div>
+        <div class="need-grid">
+            <div class="need" data-for="n : need_bars">
+                <div class="need-label">{{n.label}}<span class="need-trend" data-if="n.trend == 1"> +</span><span class="need-trend down" data-if="n.trend == -1"> −</span></div>
+                <div class="need-track"><div class="need-fill" data-class-good="n.level == 'good'" data-class-ok="n.level == 'ok'"
+                     data-class-low="n.level == 'low'" data-class-critical="n.level == 'critical'" data-style-width="n.width"></div></div>
+            </div>
+        </div>
+    </div>
+    <!-- Tout à droite : la famille, un portrait par personne (cliquer : la diriger ; double-clic : la caméra va vers elle). -->
+    <div id="family" data-if="mode == 'live'">
+        <div class="family-member" data-for="m : live_members" data-class-selected="m.selected" data-event-click="select_member(m.index)" data-event-dblclick="center_member(m.index)">
+            <img data-if="m.photo != ''" data-attr-src="m.photo"/>
+            <div class="family-blank" data-if="m.photo == ''"><span class="ic">&#xe4c2;</span></div>
+            <div class="tool-tip">{{m.name}} · {{m.activity}}</div>
+        </div>
+    </div>
+    <!-- Téléphone (T) : services (électricité prépayée, facture d'eau), météo, messages, famille. -->
+    <div id="phone" data-if="mode == 'live' &amp;&amp; phone_open" data-class-home="phone_app == ''">
+        <!-- Haut du téléphone, identique sur l'accueil et dans toutes les applis : heure, encoche, réseau, wi-fi, batterie. -->
+        <div class="status-bar"><div class="sb-time">{{clock_time}}</div><div class="sb-icons"><span class="ic">&#xe142;</span><span class="ic">&#xe4ea;</span><span class="ic">&#xe0c2;</span></div></div>
+        <div class="phone-notch"></div>
+        <div class="home-bar"></div>
+        <!-- Écran d'accueil : grande horloge, date et ville, cloche des messages, pastilles météo et argent, prochaine
+             étape, applis, silhouette de la ville. -->
+        <div class="phone-home" data-if="phone_app == ''">
+            <!-- Barre d'état : heure, réseau, wi-fi, batterie (comme un vrai téléphone). -->
+            <!-- Page 1 : widget (heure, date, météo, argent, notifications), prochaine étape, 8 applis. -->
+            <div class="home-page" data-if="home_page == 0">
+                <div class="home-widget">
+                    <div class="home-top">
+                        <div class="home-clock">{{clock_time}}</div>
+                        <div class="home-round" data-event-click="toggle_phone"><span class="ic">&#xe4f6;</span></div>
+                    </div>
+                    <div class="home-date">{{clock_date}} · [[phone.city]]</div>
+                    <div class="home-chips">
+                        <div class="home-chip" data-event-click="open_app('weather')"><span class="ic">&#xe472;</span> {{phone_weather}}</div>
+                        <div class="home-chip light" data-event-click="open_app('bank')"><span class="ic">&#xe78e;</span> {{phone_money}}</div>
+                    </div>
+                </div>
+                <div class="home-tip">
+                    <div class="home-tip-icon"><span class="ic">&#xe8f6;</span></div>
+                    <div class="home-tip-body">
+                        <div class="home-tip-label">{{phone_tip_title}}</div>
+                        <div class="home-tip-text">{{phone_tip_text}}</div>
+                    </div>
+                    <div class="home-tip-button" data-event-click="open_app(phone_tip_app)">{{phone_tip_button}}</div>
+                </div>
+                <div class="home-grid">
+                    <div class="home-app jobs" data-event-click="open_app('jobs')"><div class="home-icon"><img src="../../assets/ui/apps/kazi.png"/></div><div class="home-label">[[phone.app.jobs]]</div></div>
+                    <div class="home-app taxi" data-event-click="open_app('taxi')"><div class="home-icon"><img src="../../assets/ui/apps/tukki.png"/></div><div class="home-label">[[phone.app.taxi]]</div></div>
+                    <div class="home-app weather" data-event-click="open_app('weather')"><div class="home-icon"><span class="ic">&#xe540;</span></div><div class="home-label">[[phone.app.weather]]</div></div>
+                    <div class="home-app games" data-event-click="open_app('games')"><div class="home-icon"><span class="ic">&#xe26e;</span></div><div class="home-label">[[phone.app.games]]</div></div>
+                    <div class="home-app food" data-event-click="open_app('food')"><div class="home-icon"><img src="../../assets/ui/apps/sahani.png"/></div><div class="home-label">[[phone.app.food]]</div></div>
+                    <div class="home-app health" data-event-click="open_app('health')"><div class="home-icon"><img src="../../assets/ui/apps/vitalis.png"/></div><div class="home-label">[[phone.app.health]]</div></div>
+                    <div class="home-app bank" data-event-click="open_app('bank')"><div class="home-icon"><img src="../../assets/ui/apps/hazina.png"/></div><div class="home-label">[[phone.app.bank]]</div></div>
+                    <div class="home-app palabre" data-event-click="open_app('palabre')"><div class="home-icon"><img src="../../assets/ui/apps/palabre.png"/></div><div class="home-label">[[phone.app.palabre]]</div></div>
+                </div>
+            </div>
+            <!-- Page 2 : les autres applis, en grille de 4. -->
+            <div class="home-page" data-if="home_page == 1">
+                <div class="home-grid">
+                    <div class="home-app stocks" data-event-click="open_app('stocks')"><div class="home-icon"><img src="../../assets/ui/apps/bourse.png"/></div><div class="home-label">[[phone.app.stocks]]</div></div>
+                    <div class="home-app egov" data-event-click="open_app('egov')"><div class="home-icon"><img src="../../assets/ui/apps/egov.png"/></div><div class="home-label">[[phone.app.egov]]</div></div>
+                    <div class="home-app agora" data-event-click="open_app('agora')"><div class="home-icon"><img src="../../assets/ui/apps/agora.png"/></div><div class="home-label">[[phone.app.agora]]</div></div>
+                    <div class="home-app courses" data-event-click="open_app('courses')"><div class="home-icon"><img src="../../assets/ui/apps/aprentoo.png"/></div><div class="home-label">[[phone.app.courses]]</div></div>
+                    <div class="home-app cars" data-event-click="open_app('cars')"><div class="home-icon"><img src="../../assets/ui/apps/autorent.png"/></div><div class="home-label">[[phone.app.cars]]</div></div>
+                    <div class="home-app dating" data-event-click="open_app('dating')"><div class="home-icon"><img src="../../assets/ui/apps/crushy.png"/></div><div class="home-label">[[phone.app.dating]]</div></div>
+                    <div class="home-app realty" data-event-click="open_app('realty')"><div class="home-icon"><img src="../../assets/ui/apps/nomad.png"/></div><div class="home-label">[[phone.app.realty]]</div></div>
+                    <div class="home-app fortunes" data-event-click="open_app('fortunes')"><div class="home-icon"><img src="../../assets/ui/apps/utajiri.png"/></div><div class="home-label">[[phone.app.fortunes]]</div></div>
+                    <div class="home-app school" data-event-click="open_app('school')"><div class="home-icon"><img src="../../assets/ui/apps/ecole.png"/></div><div class="home-label">[[phone.app.school]]</div></div>
+                    <div class="home-app college" data-event-click="open_app('college')"><div class="home-icon"><img src="../../assets/ui/apps/college.png"/></div><div class="home-label">[[phone.app.college]]</div></div>
+                    <div class="home-app university" data-event-click="open_app('university')"><div class="home-icon"><img src="../../assets/ui/apps/universite.png"/></div><div class="home-label">[[phone.app.university]]</div></div>
+                    <div class="home-app store" data-event-click="open_app('store')"><div class="home-icon"><img src="../../assets/ui/apps/store.png"/></div><div class="home-label">[[phone.app.store]]</div></div>
+                    <div class="home-app blink" data-if="blink_installed" data-event-click="open_app('blink')"><div class="home-icon"><img src="../../assets/ui/apps/blink.png"/></div><div class="home-label">[[phone.app.blink]]</div></div>
+                </div>
+            </div>
+            <!-- Points de page (touchez pour changer de page), flèches sur les bords, dock fixe. -->
+            <div class="home-dots">
+                <div class="home-dot" data-class-on="home_page == 0" data-event-click="home_page_set(0)"></div>
+                <div class="home-dot" data-class-on="home_page == 1" data-event-click="home_page_set(1)"></div>
+            </div>
+            <div class="home-swipe left" data-if="home_page == 1" data-event-click="home_page_set(0)"><span class="ic">&#xe138;</span></div>
+            <div class="home-swipe right" data-if="home_page == 0" data-event-click="home_page_set(1)"><span class="ic">&#xe13a;</span></div>
+            <div class="home-dock">
+                <div class="home-app contacts" data-event-click="open_app('contacts')"><div class="home-icon"><span class="ic">&#xe4d0;</span></div><div class="home-label">[[phone.app.phone]]</div></div>
+                <div class="home-app messages" data-event-click="open_app('messages')"><div class="home-icon"><span class="ic">&#xe17c;</span></div><div class="home-label">[[phone.app.messages]]</div></div>
+                <div class="home-app services" data-event-click="open_app('services')"><div class="home-icon"><span class="ic">&#xe3ec;</span></div><div class="home-label">[[phone.app.services]]</div></div>
+                <div class="home-app guide" data-event-click="open_app('guide')"><div class="home-icon"><span class="ic">&#xe3e8;</span></div><div class="home-label">[[phone.app.guide]]</div></div>
+            </div>
+        </div>
+        <!-- Écran d'une appli : la classe t-<appli> donne à chaque appli sa couleur de marque (build.rcss). -->
+        <div class="app-screen" data-attr-class="'app-screen t-' + phone_app">
+        <div class="phone-head" data-if="phone_app != ''">
+            <div class="phone-back" data-if="phone_app != ''" data-event-click="phone_back"><span class="ic">&#xe138;</span></div>
+            <div class="phone-title" data-if="phone_app == 'services'">[[phone.app.services]]</div>
+            <div class="phone-title" data-if="phone_app == 'weather'">[[phone.app.weather]]</div>
+            <div class="phone-title" data-if="phone_app == 'messages'">[[chat.title]]</div>
+            <div class="chat-who" data-if="phone_app == 'chat'">
+                <div class="chat-avatar small"><img data-if="chat_photo != ''" data-attr-src="chat_photo"/><span data-if="chat_photo == ''">{{chat_initial}}</span></div>
+                <div><div class="phone-title">{{chat_name}}</div><div class="chat-status">{{chat_status}}</div></div>
+            </div>
+            <div class="pal-brand tukki-brand" data-if="phone_app == 'taxi'"><img src="../../assets/ui/apps/tukki.png"/><div class="pal-wordmark">cab</div></div>
+            <div class="pal-brand kazi-brand" data-if="phone_app == 'jobs'"><img src="../../assets/ui/apps/kazi.png"/><div class="pal-wordmark">jobly</div></div>
+            <div class="pal-brand hz-brand" data-if="phone_app == 'bank'"><img src="../../assets/ui/apps/hazina.png"/><div><div class="pal-wordmark">monéo</div><div class="hz-brand-sub">[[bankapp.brand_sub]]</div></div></div>
+            <div class="phone-title" data-if="phone_app == 'games'">[[games.title]]</div>
+            <div class="pal-brand" data-if="phone_app == 'palabre'"><img src="../../assets/ui/apps/palabre.png"/><div class="pal-wordmark">palabre</div></div>
+            <div class="pal-brand vt-brand" data-if="phone_app == 'health'"><img src="../../assets/ui/apps/vitalis.png"/><div class="pal-wordmark">vitalis</div></div>
+            <div class="pal-brand cr-brand" data-if="phone_app == 'dating'"><img src="../../assets/ui/apps/crushy.png"/><div class="pal-wordmark">crushy</div></div>
+            <div class="pal-brand eg-brand" data-if="phone_app == 'egov'"><img src="../../assets/ui/apps/egov.png"/><div><div class="pal-wordmark">eGov</div><div class="eg-brand-sub">[[egov.brand_sub]]</div></div></div>
+            <div class="pal-brand ag-brand" data-if="phone_app == 'agora'"><img src="../../assets/ui/apps/agora.png"/><div><div class="pal-wordmark">Agora</div><div class="ag-brand-sub">[[news.brand_sub]]</div></div></div>
+            <div class="pal-brand lg-brand" data-if="phone_app == 'realty'"><img src="../../assets/ui/apps/nomad.png"/><div class="pal-wordmark">nomad</div></div>
+            <div class="phone-title" data-if="phone_app == 'contacts'">[[phone.app.contacts]]</div>
+            <div class="phone-title" data-if="phone_app == 'stocks'">[[phone.app.stocks]]</div>
+            <div class="pal-brand sh-brand" data-if="phone_app == 'food'"><img src="../../assets/ui/apps/sahani.png"/><div class="pal-wordmark">dlivr</div></div>
+            <div class="pal-brand uni-brand" data-if="phone_app == 'courses'"><img src="../../assets/ui/apps/aprentoo-mark.png"/><div><div class="pal-wordmark">[[courses.brand]]</div><div class="uni-brand-sub">[[courses.brand_sub]]</div></div></div>
+            <div class="pal-brand sc-brand" data-if="phone_app == 'school'"><img src="../../assets/ui/apps/ecole-mark.png"/><div><div class="pal-wordmark">[[phone.app.school]]</div><div class="sc-brand-sub">[[schoolapp.brand_sub.ecole]]</div></div></div>
+            <div class="pal-brand sc-brand" data-if="phone_app == 'college'"><img src="../../assets/ui/apps/college-mark.png"/><div><div class="pal-wordmark">[[phone.app.college]]</div><div class="sc-brand-sub">[[schoolapp.brand_sub.college]]</div></div></div>
+            <div class="pal-brand sc-brand" data-if="phone_app == 'university'"><img src="../../assets/ui/apps/universite-crest.png"/><div><div class="pal-wordmark">[[phone.app.university]]</div><div class="sc-brand-sub">[[schoolapp.brand_sub.universite]]</div></div></div>
+            <div class="pal-brand bl-brand" data-if="phone_app == 'blink'"><img src="../../assets/ui/apps/blink-mark.png"/><div class="pal-wordmark">blink</div></div>
+            <div class="pal-brand st-brand" data-if="phone_app == 'store'"><img src="../../assets/ui/apps/store.png"/><div class="pal-wordmark">[[phone.app.store]]</div></div>
+            <div class="pal-brand ar-brand" data-if="phone_app == 'cars'"><img src="../../assets/ui/apps/autorent.png"/><div class="pal-wordmark">AutoRent</div></div>
+            <div class="pal-brand ut-brand" data-if="phone_app == 'fortunes'"><img src="../../assets/ui/apps/utajiri.png"/><div class="pal-wordmark">FORTUNES</div></div>
+            <div class="phone-title" data-if="phone_app == 'cars'">[[phone.app.cars]]</div>
+            <div class="phone-title" data-if="phone_app == 'guide'">[[phone.app.guide]]</div>
+            <div class="phone-title" data-if="phone_app == 'four'">[[games.four.name]]</div>
+            <div class="phone-title" data-if="phone_app == 'quiz'">[[games.quiz.name]]</div>
+            <div class="phone-title" data-if="phone_app == 'ludo'">[[games.ludo.name]]</div>
+            <div class="phone-title" data-if="phone_app == 'pool'">[[games.pool.name]]</div>
+            <div class="phone-title" data-if="phone_app == 'run'">[[games.run.name]]</div>
+            <div class="phone-title" data-if="phone_app == 'words'">[[games.words.name]]</div>
+            <div class="phone-title" data-if="phone_app == 'leaders'">[[games.leaders]]</div>
+        </div>
+        <!-- Messages : onglets Discussions / Avis, filtres, une ligne par contact (photo, rôle, dernier message). -->
+        <div class="chat-list" data-if="phone_app == 'messages'">
+            <div class="chat-tabs">
+                <div class="chat-tab" data-class-active="chat_tab == 'chats'" data-event-click="chat_tab_set('chats')">[[chat.tab.chats]]</div>
+                <div class="chat-tab" data-class-active="chat_tab == 'notices'" data-event-click="chat_tab_set('notices')">[[chat.tab.notices]]</div>
+            </div>
+            <div class="chat-filters" data-if="chat_tab == 'chats'">
+                <div class="chat-filter" data-class-active="chat_filter == 'all'" data-event-click="chat_filter_set('all')">[[chat.filter.all]]</div>
+                <div class="chat-filter" data-class-active="chat_filter == 'unread'" data-event-click="chat_filter_set('unread')">[[chat.filter.unread]]</div>
+                <div class="chat-filter" data-class-active="chat_filter == 'online'" data-event-click="chat_filter_set('online')"><span class="dot"></span> [[chat.filter.online]]</div>
+            </div>
+            <div class="chat-rows" data-if="chat_tab == 'chats'">
+                <div class="chat-row" data-for="r : chat_rows" data-event-click="chat_open(r.contact)">
+                    <div class="chat-avatar"><img data-if="r.photo != ''" data-attr-src="r.photo"/><span data-if="r.photo == ''">{{r.initial}}</span>
+                        <div class="chat-online" data-if="r.online"></div></div>
+                    <div class="chat-row-body">
+                        <div class="chat-row-top"><div class="chat-row-name">{{r.name}}</div><div class="chat-row-time">{{r.time}}</div></div>
+                        <div class="chat-row-role">{{r.role}}</div>
+                        <div class="chat-row-last" data-if="r.last != ''">{{r.last}}</div>
+                    </div>
+                    <div class="chat-unread" data-if="r.unread > 0">{{r.unread}}</div>
+                </div>
+                <div class="chat-empty" data-if="chat_rows.size == 0">
+                    <div class="chat-empty-icon"><span class="ic">&#xe17c;</span></div>
+                    <div class="chat-empty-title">[[chat.empty.title]]</div>
+                    <div class="chat-empty-text">[[chat.empty.text]]</div>
+                </div>
+            </div>
+        </div>
+        <!-- Discussion : bulles (les miennes à droite), « en train d'écrire », réponses à choix. -->
+        <div class="chat-thread" data-if="phone_app == 'chat'">
+            <div class="chat-bubbles">
+                <div class="chat-bubble" data-for="m : chat_bubbles" data-class-mine="m.mine">{{m.text}}<div class="chat-bubble-time">{{m.time}}</div></div>
+                <div class="chat-typing" data-if="chat_typing != ''">{{chat_typing}}</div>
+            </div>
+            <div class="chat-choices">
+                <div class="chat-choice" data-for="c : chat_choices" data-event-click="chat_choose(c.id)">{{c.text}}</div>
+            </div>
+        </div>
+        <!-- Jeux : cartes des jeux (illustration, nom, règle en une ligne, record, bouton Jouer). -->
+        <div class="games-home" data-if="phone_app == 'games'">
+            <!-- Boutique de jeux : jeu à la une, catégories, défis du jour, grille des jeux (note, record), classements. -->
+            <div class="gs-feature" data-class-art-four="gs_feature_art == 'four'" data-class-art-quiz="gs_feature_art == 'quiz'" data-class-art-ludo="gs_feature_art == 'ludo'" data-class-art-pool="gs_feature_art == 'pool'" data-class-art-run="gs_feature_art == 'run'" data-class-art-words="gs_feature_art == 'words'" data-event-click="games_open(gs_feature)">
+                <div class="gs-feature-tag">[[gamestore.featured]]</div>
+                <div class="gs-feature-ic"><span class="ic">{{gs_feature_icon}}</span></div>
+                <div class="gs-feature-name">{{gs_feature_name}}</div>
+                <div class="gs-feature-text">{{gs_feature_text}}</div>
+                <div class="gs-feature-play">[[games.play]]</div>
+            </div>
+            <div class="gs-cats"><div class="gs-cat" data-for="c : gs_cats" data-class-active="c.active" data-event-click="game('cat', c.id)">{{c.label}}</div></div>
+            <div class="gs-head"><div class="games-section">[[games.daily]]</div><div class="gs-link" data-event-click="games_open('leaders')"><span class="ic">&#xe614;</span> [[games.leaders]]</div></div>
+            <div class="challenge" data-for="c : challenge_rows" data-class-done="c.flag">
+                <div class="bank-row-ic"><span class="ic">{{c.icon}}</span></div>
+                <div class="bank-row-body"><div class="bank-row-title">{{c.title}}</div>
+                    <div class="bank-gauge"><div class="bank-fill goal" data-style-width="c.width"></div></div></div>
+                <div class="bank-row-amount">{{c.amount}}</div>
+            </div>
+            <div class="games-section">[[gamestore.all]]</div>
+            <div class="gs-grid">
+                <div class="gs-tile" data-for="g : gs_tiles" data-event-click="games_open(g.id)">
+                    <div class="gs-art" data-class-art-four="g.width == 'four'" data-class-art-quiz="g.width == 'quiz'" data-class-art-ludo="g.width == 'ludo'" data-class-art-pool="g.width == 'pool'" data-class-art-run="g.width == 'run'" data-class-art-words="g.width == 'words'"><span class="ic">{{g.icon}}</span></div>
+                    <div class="gs-name">{{g.title}}</div>
+                    <div class="gs-meta">{{g.detail}} · <span class="ic gs-star">&#xe46a;</span> {{g.amount}}</div>
+                    <div class="gs-record">{{g.action}}</div>
+                    <div class="gs-play">[[games.play]]</div>
+                </div>
+            </div>
+        </div>
+        <!-- Ludo : plateau 15 x 15 (maisons, circuit, couloirs), pions, dé. -->
+        <div class="ludo" data-if="phone_app == 'ludo'">
+            <div class="ludo-players"><div class="ludo-player" data-for="p : ludo_players" data-class-turn="p.flag" data-class-c0="p.id == '0'"
+                data-class-c1="p.id == '1'" data-class-c2="p.id == '2'" data-class-c3="p.id == '3'">{{p.title}} · {{p.amount}}</div></div>
+            <div class="ludo-board"><div class="lc" data-for="c : ludo_cells" data-attr-class="'lc ' + c.action" data-event-click="game('ludo_cell', c.id)">{{c.title}}</div></div>
+            <div class="ludo-foot">
+                <div class="ludo-dice">{{ludo_dice}}</div>
+                <div class="game-status small">{{ludo_status}}</div>
+            </div>
+            <div class="game-play wide" data-if="ludo_can_roll" data-event-click="game('ludo_roll', '')">[[ludo.roll]]</div>
+            <div class="game-play wide" data-if="ludo_over" data-event-click="games_open('ludo')">[[games.again]]</div>
+        </div>
+        <!-- Billard : table vue de dessus, billes, ligne de visée ; angle, puissance, tirer. -->
+        <div class="pool" data-if="phone_app == 'pool'">
+            <div class="game-status small">{{pool_status}}</div>
+            <div class="pool-groups">{{pool_groups}}</div>
+            <div class="pool-table">
+                <div class="pool-pocket" style="left: -5dp; top: -5dp;"></div><div class="pool-pocket" style="left: 95dp; top: -6dp;"></div>
+                <div class="pool-pocket" style="left: 195dp; top: -5dp;"></div><div class="pool-pocket" style="left: -5dp; top: 95dp;"></div>
+                <div class="pool-pocket" style="left: 95dp; top: 96dp;"></div><div class="pool-pocket" style="left: 195dp; top: 95dp;"></div>
+                <div class="pool-dot" data-for="d : pool_dots" data-style-left="d.width" data-style-top="d.amount"></div>
+                <div class="pool-ball" data-for="b : pool_balls" data-attr-class="'pool-ball ' + b.action" data-style-left="b.width" data-style-top="b.amount">{{b.title}}</div>
+            </div>
+            <div data-if="pool_my_turn">
+                <div class="pool-aim">
+                    <div class="pool-btn" data-event-click="game('pool_aim', '-15')">«</div><div class="pool-btn" data-event-click="game('pool_aim', '-2')">‹</div>
+                    <div class="pool-btn" data-event-click="game('pool_aim', '2')">›</div><div class="pool-btn" data-event-click="game('pool_aim', '15')">»</div>
+                </div>
+                <div class="bank-chips"><div class="bank-chip small" data-for="p : pool_powers" data-class-active="p.active" data-event-click="game('pool_power', p.id)">{{p.label}}</div></div>
+                <div class="game-play wide" data-event-click="game('pool_shoot', '')">[[pool.shoot]]</div>
+            </div>
+            <div class="game-play wide" data-if="pool_over" data-event-click="games_open('pool')">[[games.again]]</div>
+        </div>
+        <!-- Course de taxi : trois voies, voitures et clients qui descendent, le taxi en bas. -->
+        <div class="run" data-if="phone_app == 'run'">
+            <div class="run-top"><div>{{run_score}}</div><div>{{run_best}}</div></div>
+            <div class="run-road">
+                <div class="run-line" style="left: 66dp;"></div><div class="run-line" style="left: 133dp;"></div>
+                <div class="run-thing" data-for="t : run_things" data-attr-class="'run-thing ' + t.action" data-style-left="t.width" data-style-top="t.amount"><span class="ic">{{t.icon}}</span></div>
+                <div class="run-taxi" data-style-left="run_taxi_left"><span class="ic">&#xe112;</span></div>
+            </div>
+            <div class="run-controls" data-if="run_running">
+                <div class="run-btn" data-event-click="game('run_steer', '-1')">◀</div>
+                <div class="run-btn" data-event-click="game('run_steer', '1')">▶</div>
+            </div>
+            <div class="game-status small" data-if="run_over">[[run.over]]</div>
+            <div class="game-play wide" data-if="!run_running" data-event-click="game('run_start', '')">[[run.start]]</div>
+        </div>
+        <!-- Mots mêlés : grille, mots à trouver ; toucher la première puis la dernière lettre. -->
+        <div class="words" data-if="phone_app == 'words'">
+            <div class="game-status small">{{words_theme}} · {{words_status}}</div>
+            <div class="words-grid"><div class="wc" data-for="c : word_cells" data-attr-class="'wc ' + c.action" data-event-click="game('word_cell', c.id)">{{c.title}}</div></div>
+            <div class="words-list"><div class="word" data-for="w : word_list" data-class-found="w.flag">{{w.title}}</div></div>
+            <div class="game-play wide" data-if="words_done" data-event-click="games_open('words')">[[games.again]]</div>
+        </div>
+        <!-- Classements : records de la famille et des habitants. -->
+        <div class="leaders" data-if="phone_app == 'leaders'">
+            <div class="bank-chips"><div class="bank-chip small" data-for="g : leader_chips" data-class-active="g.active" data-event-click="game('leader_game', g.id)">{{g.label}}</div></div>
+            <div class="leader-row" data-for="l : leader_rows" data-class-family="l.flag">
+                <div class="leader-rank">{{l.id}}</div><div class="bank-row-body"><div class="bank-row-title">{{l.title}}</div><div class="bank-row-detail">{{l.detail}}</div></div>
+                <div class="bank-row-amount">{{l.amount}}</div>
+            </div>
+        </div>
+        <!-- Awalé : plateau de bois, ses cases en haut, les miennes en bas (touchables), greniers à gauche et à droite. -->
+        <div class="four" data-if="phone_app == 'four'">
+            <div class="four-players"><span class="four-chip me"></span>[[games.you]]<span class="four-vs">[[games.versus]]</span><span class="four-chip cpu"></span>[[games.cpu]]</div>
+            <div class="four-board">
+                <div class="four-cell" data-for="v : four_cells" data-class-legal="v.legal" data-class-win="v.win" data-event-click="four_play(it_index)">
+                    <div class="four-token" data-class-me="v.who == 0" data-class-cpu="v.who == 1"></div>
+                </div>
+            </div>
+            <div class="game-status">{{four_status}}</div>
+            <div class="game-rules" data-if="!four_over">[[four.rules]]</div>
+            <div class="game-play wide" data-if="four_over" data-event-click="games_open('four')">[[games.again]]</div>
+        </div>
+        <!-- Quiz : question, quatre réponses (bonne en vert, mauvaise en rose une fois choisie), suite. -->
+        <div class="quiz" data-if="phone_app == 'quiz'">
+            <div class="quiz-top"><div class="quiz-progress">{{quiz_progress}}</div><div class="quiz-score">{{quiz_score}}</div></div>
+            <div class="quiz-question">{{quiz_question}}</div>
+            <div class="quiz-answer" data-for="a : quiz_answers" data-class-right="a.state == 'right'" data-class-wrong="a.state == 'wrong'"
+                data-event-click="quiz_answer(it_index)">{{a.text}}</div>
+            <div class="quiz-feedback" data-if="quiz_feedback != ''">{{quiz_feedback}}</div>
+            <div class="game-play wide" data-if="quiz_answered &amp;&amp; !quiz_done" data-event-click="quiz_next">[[quiz.next]]</div>
+            <div class="game-play wide" data-if="quiz_done" data-event-click="games_open('quiz')">[[quiz.again]]</div>
+        </div>
+        <!-- Bourse de Lilas : portefeuille, cote (graphique 8 jours), fiche d'une entreprise, achat par montant. -->
+        <div class="app-view" data-if="phone_app == 'stocks'">
+            <div class="app-scroll">
+            <div data-if="app_sel == ''">
+                <div class="stk-hero">
+                    <div class="stk-brand"><span class="ic">&#xe156;</span> [[stocks.brand]]</div>
+                    <div class="stk-sub">[[stocks.tagline]]</div>
+                    <div class="stk-label">[[stocks.your_stocks]]</div>
+                    <div class="stk-value">{{app_value}}</div>
+                    <div class="stk-gain" data-class-up="app_flag">{{app_value2}}</div>
+                    <div class="stk-pills"><div class="stk-pill">[[stocks.pill1]]</div><div class="stk-pill light">[[stocks.pill2]]</div><div class="stk-pill light">{{app_note}}</div></div>
+                </div>
+                <div class="chat-tabs">
+                    <div class="chat-tab" data-class-active="app_tab == 'market'" data-event-click="more('tab', 'market')">[[stocks.tab.market]]</div>
+                    <div class="chat-tab" data-class-active="app_tab == 'portfolio'" data-event-click="more('tab', 'portfolio')">[[stocks.tab.portfolio]]</div>
+                    <div class="chat-tab" data-class-active="app_tab == 'bonds'" data-event-click="more('tab', 'bonds')">[[stocks.tab.bonds]]</div>
+                </div>
+                <div data-if="app_tab == 'bonds'">
+                    <div class="bank-hint">[[bonds.hint]]</div>
+                    <div class="stk-row" data-for="b : app_rows">
+                        <div class="stk-logo" data-style-background-color="b.width">{{b.icon}}</div>
+                        <div class="bank-row-body"><div class="bank-row-title">{{b.title}}</div><div class="bank-row-detail">{{b.detail}} · {{b.action}}</div></div>
+                        <div class="stk-price"><div class="bank-row-title">{{b.amount}}</div></div>
+                        <div class="bank-button small" data-event-click="more('bond_buy', b.id)">[[bonds.buy]]</div>
+                    </div>
+                    <div class="bank-section">[[bonds.mine]]</div>
+                    <div class="bank-empty" data-if="app_rows2.size == 0">[[bonds.empty]]</div>
+                    <div class="stk-row" data-for="h : app_rows2">
+                        <div class="stk-logo" data-style-background-color="h.width">{{h.icon}}</div>
+                        <div class="bank-row-body"><div class="bank-row-title">{{h.title}}</div><div class="bank-row-detail">{{h.detail}}</div></div>
+                        <div class="stk-price"><div class="bank-row-title">{{h.amount}}</div><div class="stk-change" data-class-up="h.flag">{{h.action}}</div></div>
+                        <div class="bank-button small light" data-event-click="more('bond_sell', h.id)">[[bonds.sell]]</div>
+                    </div>
+                </div>
+                <div data-if="app_tab == 'market'">
+                    <div class="stk-row" data-for="s : stock_rows" data-event-click="more('sel', s.id)">
+                        <div class="stk-logo img"><img data-attr-src="'../../assets/ui/companies/' + s.id + '.png'"/></div>
+                        <div class="bank-row-body"><div class="bank-row-title">{{s.name}}</div><div class="bank-row-detail">{{s.ticker}} · {{s.sector}}</div></div>
+                        <div class="stk-spark" data-class-up="s.up"><div class="sp" data-style-height="s.h1"></div><div class="sp" data-style-height="s.h2"></div>
+                            <div class="sp" data-style-height="s.h3"></div><div class="sp" data-style-height="s.h4"></div><div class="sp" data-style-height="s.h5"></div>
+                            <div class="sp" data-style-height="s.h6"></div><div class="sp" data-style-height="s.h7"></div><div class="sp" data-style-height="s.h8"></div></div>
+                        <div class="stk-price"><div class="bank-row-title">{{s.price}}</div><div class="stk-change" data-class-up="s.up">{{s.change}}</div></div>
+                    </div>
+                </div>
+                <div data-if="app_tab == 'portfolio'">
+                    <div class="bank-empty" data-if="app_rows2.size == 0">[[stocks.empty]]</div>
+                    <div class="stk-row" data-for="h : app_rows2" data-event-click="more('sel', h.id)">
+                        <div class="stk-logo img"><img data-attr-src="'../../assets/ui/companies/' + h.id + '.png'"/></div>
+                        <div class="bank-row-body"><div class="bank-row-title">{{h.title}}</div><div class="bank-row-detail">{{h.detail}}</div></div>
+                        <div class="stk-price"><div class="bank-row-title">{{h.amount}}</div><div class="stk-change" data-class-up="h.flag">{{h.action}}</div></div>
+                    </div>
+                </div>
+            </div>
+            <div data-if="app_sel != ''">
+                <div class="stk-detail-head"><div class="stk-logo big img"><img data-attr-src="'../../assets/ui/companies/' + app_sel + '.png'"/></div>
+                    <div><div class="pal-me-name">{{app_title}}</div><div class="bank-row-detail">{{app_sub}}</div></div></div>
+                <div class="bank-chips"><div class="bank-chip small" data-for="c : app_chips2" data-class-active="c.active" data-event-click="more('period', c.id)">{{c.label}}</div></div>
+                <div class="bank-chart tall"><div class="bank-bar" data-for="c : app_chart" data-class-in="c.flag" data-style-height="c.width"></div></div>
+                <div class="info-row" data-for="i : app_rows3"><div class="info-name">{{i.title}}</div><div class="info-value">{{i.amount}}</div></div>
+                <div class="bank-section">[[stocks.buy_amount]]</div>
+                <div class="bank-chips"><div class="bank-chip" data-for="c : app_chips" data-class-active="c.active" data-event-click="more('amount', c.id)">{{c.label}}</div></div>
+                <div class="bank-buttons">
+                    <div class="bank-button" data-event-click="more('buy', '')"><span class="ic">&#xe3d4;</span> [[stocks.buy]]</div>
+                    <div class="bank-button light" data-if="app_flag2" data-event-click="more('sell', 'half')">[[stocks.sell_half]]</div>
+                    <div class="bank-button light" data-if="app_flag2" data-event-click="more('sell', 'all')">[[stocks.sell_all]]</div>
+                </div>
+                <div class="bank-hint">[[stocks.fee_hint]]</div>
+            </div>
+            </div>
+        </div>
+        <!-- Contacts : favoris avec appel, recherche, onglets Famille / Amis, sections Ici / Ailleurs. -->
+        <div class="app-view" data-if="phone_app == 'contacts'">
+            <div class="app-scroll">
+                <div class="ct-fav" data-for="f : app_rows">
+                    <div class="chat-avatar"><img data-if="f.photo != ''" data-attr-src="f.photo"/><span data-if="f.photo == ''">{{f.icon}}</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{f.title}}</div><div class="ct-rel">{{f.detail}}</div></div>
+                    <div class="ct-call" data-event-click="more('call', f.id)"><span class="ic">&#xe3b8;</span></div>
+                </div>
+                <div class="pal-label">[[contacts.find]]</div>
+                <input class="ct-search" type="text" data-value="app_search" data-event-change="more('search', '')"/>
+                <div class="chat-tabs"><div class="chat-tab" data-for="t : app_chips" data-class-active="t.active" data-event-click="more('tab', t.id)">{{t.label}}</div></div>
+                <div class="ct-section">{{app_value}}</div>
+                <div class="ct-row" data-for="c : app_rows2">
+                    <div class="chat-avatar small"><img data-if="c.photo != ''" data-attr-src="c.photo"/><span data-if="c.photo == ''">{{c.icon}}</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{c.title}}</div><div class="bank-row-detail">{{c.detail}}</div></div>
+                    <div class="ct-btn" data-class-on="c.flag" data-event-click="more('star', c.id)"><span class="ic">&#xe46a;</span></div>
+                    <div class="ct-btn" data-event-click="more('call', c.id)"><span class="ic">&#xe3b8;</span></div>
+                    <div class="ct-btn" data-event-click="more('write', c.id)"><span class="ic">&#xe168;</span></div>
+                </div>
+                <div class="ct-section">{{app_value2}}</div>
+                <div class="ct-row" data-for="c : app_rows3">
+                    <div class="chat-avatar small"><img data-if="c.photo != ''" data-attr-src="c.photo"/><span data-if="c.photo == ''">{{c.icon}}</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{c.title}}</div><div class="bank-row-detail">{{c.detail}}</div></div>
+                    <div class="ct-btn" data-class-on="c.flag" data-event-click="more('star', c.id)"><span class="ic">&#xe46a;</span></div>
+                    <div class="ct-btn" data-event-click="more('call', c.id)"><span class="ic">&#xe3b8;</span></div>
+                    <div class="ct-btn" data-event-click="more('write', c.id)"><span class="ic">&#xe168;</span></div>
+                    <div class="ct-btn" data-if="app_tab == 'friends'" data-event-click="more('invite', c.id)"><span class="ic">&#xe2c4;</span></div>
+                </div>
+            </div>
+        </div>
+        <!-- Livraison : Commander (plats des restaurants), Courses (paniers), Suivi des commandes. -->
+        <!-- Sahani (livraison) : adresse, recherche, onglets, bannière, plats en cartes avec photo, suivi en trois étapes. -->
+        <div class="app-view sh-app" data-if="phone_app == 'food'">
+            <div class="sh-address"><div class="sh-pin"><span class="ic">&#xe316;</span></div>
+                <div><div class="sh-address-label">[[food.deliver_to]]</div><div class="sh-address-place" data-if="app_flag">{{app_title}}</div>
+                    <div class="sh-address-place none" data-if="!app_flag">[[food.no_home_short]]</div></div></div>
+            <div class="sh-search"><span class="ic">&#xe30c;</span><input class="sh-input" type="text" data-value="app_search" data-event-change="more('search', '')"/>
+                <div class="sh-ph" data-if="app_search == ''">[[food.search]]</div></div>
+            <div class="sh-tabs">
+                <div class="sh-tab" data-class-active="app_tab == 'order'" data-event-click="more('tab', 'order')"><span class="ic">&#xe262;</span> [[food.tab.order]]</div>
+                <div class="sh-tab" data-class-active="app_tab == 'groceries'" data-event-click="more('tab', 'groceries')"><span class="ic">&#xe41e;</span> [[food.tab.groceries]]</div>
+                <div class="sh-tab" data-class-active="app_tab == 'orders'" data-event-click="more('tab', 'orders')"><span class="ic">&#xe19a;</span> [[food.tab.orders]]</div>
+            </div>
+            <div class="app-scroll sh-scroll">
+                <div class="sh-promo" data-if="app_tab != 'orders'">
+                    <div class="sh-promo-text"><div class="sh-promo-title">[[food.promo_title]]</div><div class="sh-promo-sub">[[food.promo_sub]] {{app_value}}</div></div>
+                    <div class="sh-promo-ic"><span class="ic">&#xe262;</span></div>
+                </div>
+                <div class="sh-hint" data-if="app_tab == 'groceries'">{{app_note}}</div>
+                <div data-if="app_tab != 'orders'">
+                    <div class="sh-section" data-if="app_tab == 'order'">[[food.popular]]</div>
+                    <div class="sh-card" data-for="f : app_rows">
+                        <div class="sh-photo"><img data-if="f.photo != ''" data-attr-src="f.photo"/><span class="ic" data-if="f.photo == ''">{{f.icon}}</span></div>
+                        <div class="sh-info">
+                            <div class="sh-name">{{f.title}}</div>
+                            <div class="sh-place">{{f.detail}}</div>
+                            <div class="sh-meta"><span class="ic">&#xe19a;</span> {{f.action}}</div>
+                            <div class="sh-buy"><div class="sh-price">{{f.amount}}</div>
+                                <div class="sh-add" data-class-off="!app_flag" data-event-click="more('order', f.id)"><span class="ic">&#xe3d4;</span> [[food.order]]</div></div>
+                        </div>
+                    </div>
+                    <div class="sh-empty" data-if="app_rows.size == 0">[[food.nothing]]</div>
+                </div>
+                <div data-if="app_tab == 'orders'">
+                    <div class="sh-empty" data-if="app_rows2.size == 0"><span class="ic">&#xe262;</span><br/>[[food.no_orders]]</div>
+                    <div class="sh-order" data-for="o : app_rows2" data-class-done="o.flag">
+                        <div class="sh-order-top">
+                            <div class="sh-order-img"><img data-if="o.photo != ''" data-attr-src="o.photo"/><span class="ic" data-if="o.photo == ''">{{o.icon}}</span></div>
+                            <div class="sh-order-body"><div class="sh-name">{{o.title}}</div><div class="sh-order-status">{{o.detail}}</div></div>
+                            <div class="sh-order-eta">{{o.amount}}</div>
+                        </div>
+                        <div class="sh-steps">
+                            <div class="sh-step on"><div class="sh-dot"><span class="ic">&#xe182;</span></div>[[food.step.ordered]]</div>
+                            <div class="sh-step" data-class-on="o.action != '' &amp;&amp; o.action != 'waiting_open'"><div class="sh-dot"><span class="ic">&#xe262;</span></div>[[food.step.preparing]]</div>
+                            <div class="sh-step" data-class-on="o.action == 'on_the_way' || o.action == 'delivered'"><div class="sh-dot"><span class="ic">&#xe112;</span></div>[[food.step.on_the_way]]</div>
+                            <div class="sh-step" data-class-on="o.action == 'delivered'"><div class="sh-dot"><span class="ic">&#xe2c2;</span></div>[[food.step.delivered]]</div>
+                        </div>
+                        <div class="sh-gauge"><div class="sh-fill" data-style-width="o.width"></div></div>
+                        <div class="sh-courier" data-if="!o.flag"><div class="sh-courier-ic"><span class="ic">&#xe112;</span></div> [[food.courier]] <b>{{o.id}}</b></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Guide : l'assistant propose des sujets, chapitres, lecture, recherche dans le guide. -->
+        <div class="app-view" data-if="phone_app == 'guide'">
+            <div class="guide-head"><div class="guide-logo"><span class="ic">&#xe3e8;</span></div>
+                <div><div class="bank-row-title">[[guide.name]]</div><div class="guide-online"><span class="dot"></span> [[guide.helper]]</div></div></div>
+            <div class="app-scroll short">
+                <div data-if="app_tab == 'topics' || app_tab == 'topic'">
+                    <div class="bank-hint" data-if="app_tab == 'topics'">[[guide.pick]]</div>
+                    <div class="guide-list">
+                        <div class="guide-item" data-for="t : app_rows" data-event-click="more('pick', t.id)">
+                            <span class="ic">{{t.icon}}</span><div class="guide-item-text">{{t.title}}</div><span class="ic chev">&#xe13a;</span></div>
+                    </div>
+                </div>
+                <div data-if="app_tab == 'chapter'">
+                    <div class="guide-block" data-for="b : app_rows2" data-attr-class="'guide-block ' + b.action">{{b.title}}</div>
+                </div>
+                <div data-if="app_tab == 'search'">
+                    <div class="bank-hint">{{app_note}}</div>
+                    <div class="guide-result" data-for="r : app_rows3" data-event-click="more('chapter', r.id)">
+                        <div class="bank-row-title">{{r.title}}</div><div class="bank-row-detail">{{r.detail}}</div></div>
+                </div>
+            </div>
+            <div class="guide-ask"><span class="ic">&#xe30c;</span><input class="ct-search" type="text" data-value="app_search" data-event-change="more('search', '')"/></div>
+        </div>
+        <!-- Personnel de maison : postes à pourvoir, salaire par semaine, avantage, embaucher / renvoyer. -->
+        <!-- eGov : le portail des démarches de la ville (catalogue par thème, pour soi ou un membre de la famille), suivi des
+             demandes (numéro de dossier, état), documents délivrés. -->
+        <!-- Agora : le journal de la ville. À la une, puis les rubriques ; chaque article vient d'un événement réel. -->
+        <div class="app-view ag-app" data-if="phone_app == 'agora'">
+            <div class="ag-tabs">
+                <div class="ag-tab" data-class-active="app_tab == 'front'" data-event-click="more('tab', 'front')">[[news.section.front]]</div>
+                <div class="ag-tab" data-class-active="app_tab == 'city'" data-event-click="more('tab', 'city')">[[news.section.city]]</div>
+                <div class="ag-tab" data-class-active="app_tab == 'economy'" data-event-click="more('tab', 'economy')">[[news.section.economy]]</div>
+                <div class="ag-tab" data-class-active="app_tab == 'society'" data-event-click="more('tab', 'society')">[[news.section.society]]</div>
+                <div class="ag-tab" data-class-active="app_tab == 'agenda'" data-event-click="more('tab', 'agenda')">[[news.section.agenda]]</div>
+            </div>
+            <div class="app-scroll short">
+                <div class="ag-edition">{{app_value}}</div>
+                <div class="ag-empty" data-if="app_rows.size == 0">[[news.empty]]</div>
+                <div class="ag-story" data-for="r : app_rows" data-class-big="r.flag" data-attr-class="'ag-story s-' + r.action">
+                    <div class="ag-ic"><span class="ic">{{r.icon}}</span></div>
+                    <div class="bank-row-body">
+                        <div class="ag-meta">{{r.width}} · {{r.amount}}</div>
+                        <div class="ag-title">{{r.title}}</div>
+                        <div class="ag-body">{{r.detail}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="app-view eg-app" data-if="phone_app == 'egov'">
+            <div class="eg-tabs">
+                <div class="eg-tab" data-class-active="app_tab == 'procs'" data-event-click="more('tab', 'procs')">[[egov.tab.procs]]</div>
+                <div class="eg-tab" data-class-active="app_tab == 'requests'" data-event-click="more('tab', 'requests')">[[egov.tab.requests]]</div>
+                <div class="eg-tab" data-class-active="app_tab == 'docs'" data-event-click="more('tab', 'docs')">[[egov.tab.docs]]</div>
+            </div>
+            <div class="app-scroll short">
+            <div data-if="app_tab == 'procs'">
+                <div class="eg-hero"><div class="eg-hero-title">[[egov.hero]]</div><div class="eg-hero-sub">[[egov.hero_sub]]</div><div class="eg-hero-sub">{{app_value}}</div></div>
+                <div class="eg-label">[[egov.who]]</div>
+                <div class="eg-who"><div class="eg-who-chip" data-for="c : app_chips3" data-class-active="c.active" data-event-click="more('egov_who', c.id)">{{c.label}}</div></div>
+                <div class="eg-proc" data-for="r : app_rows">
+                    <div class="eg-proc-ic"><span class="ic">{{r.icon}}</span></div>
+                    <div class="bank-row-body">
+                        <div class="eg-theme">{{r.width}}</div>
+                        <div class="eg-title">{{r.title}}</div>
+                        <div class="eg-detail">{{r.detail}}</div>
+                    </div>
+                    <div class="eg-side">
+                        <div class="eg-fee">{{r.amount}}</div>
+                        <div class="eg-btn" data-class-done="r.flag" data-event-click="more('egov_request', r.id)">{{r.action}}</div>
+                    </div>
+                </div>
+            </div>
+            <div data-if="app_tab == 'requests'">
+                <div class="eg-empty" data-if="app_rows2.size == 0">[[egov.no_request]]</div>
+                <div class="eg-req" data-for="r : app_rows2">
+                    <div class="bank-row-body">
+                        <div class="eg-no">{{r.amount}}</div>
+                        <div class="eg-title">{{r.title}}</div>
+                        <div class="eg-detail">{{r.detail}}</div>
+                    </div>
+                    <div class="eg-state" data-attr-class="'eg-state ' + r.width">{{r.action}}</div>
+                </div>
+            </div>
+            <div data-if="app_tab == 'docs'">
+                <div class="eg-empty" data-if="app_rows3.size == 0">[[egov.no_doc]]</div>
+                <div class="eg-doc" data-for="r : app_rows3" data-class-valid="r.flag">
+                    <div class="eg-proc-ic"><span class="ic">{{r.icon}}</span></div>
+                    <div class="bank-row-body"><div class="eg-title">{{r.title}}</div><div class="eg-detail">{{r.detail}}</div></div>
+                    <div class="eg-state" data-class-ready="r.flag">{{r.action}}</div>
+                </div>
+            </div>
+            </div>
+        </div>
+        <!-- Formations : bannière, cours (Devenir… / Savoir-faire), notes, quiz de 7 questions, résultat. -->
+        <div class="app-view" data-if="phone_app == 'courses'">
+            <div class="app-scroll">
+            <div data-if="course_phase == ''">
+                <div class="crs-banner">
+                    <div class="crs-tag"><img src="../../assets/ui/apps/aprentoo-mark.png"/> [[courses.school]]</div>
+                    <div class="crs-title">[[courses.headline]]</div>
+                    <div class="crs-text">[[courses.text]]</div>
+                    <div class="crs-today"><span class="ic">&#xe712;</span> {{app_value}}</div>
+                </div>
+                <div class="bank-chips" data-if="app_chips2.size > 0"><div class="bank-chip small" data-for="s : app_chips2">{{s.label}}</div></div>
+                <div class="bank-section">[[courses.pick]]</div>
+                <div class="crs-grid">
+                    <div class="crs-card" data-for="c : app_rows" data-class-done="c.flag" data-event-click="more('open', c.id)">
+                        <div class="crs-top"><div class="crs-ic"><span class="ic">{{c.icon}}</span></div><div class="crs-prog">{{c.amount}}</div></div>
+                        <div class="crs-kind">{{c.detail}}</div><div class="crs-name">{{c.title}}</div><div class="crs-price">{{c.action}}</div>
+                    </div>
+                </div>
+            </div>
+            <div data-if="course_phase == 'notes'">
+                <div class="pal-me-name">{{app_title}}</div>
+                <div class="bank-hint">[[courses.notes_hint]]</div>
+                <div class="crs-note" data-for="n : app_rows2"><span class="ic">{{n.icon}}</span> {{n.title}}</div>
+                <div class="game-play wide" data-event-click="more('quiz', '')">[[courses.start_quiz]]</div>
+            </div>
+            <div data-if="course_phase == 'quiz'">
+                <div class="quiz-top"><div class="quiz-progress">{{app_value2}}</div></div>
+                <div class="quiz-question">{{app_sub}}</div>
+                <div class="quiz-answer" data-for="a : app_rows3" data-class-right="a.action == 'right'" data-class-wrong="a.action == 'wrong'"
+                    data-event-click="more('answer', a.id)">{{a.title}}</div>
+                <div class="game-play wide" data-if="app_flag" data-event-click="more('next', '')">[[quiz.next]]</div>
+            </div>
+            <div data-if="course_phase == 'result'">
+                <div class="quiz-question">{{app_note}}</div>
+                <div class="game-play wide" data-event-click="more('done', '')">[[courses.back]]</div>
+            </div>
+            </div>
+        </div>
+        <!-- École : les élèves du foyer, la moyenne en grand, le carnet (devoirs, semaine, convocation, frais), l'effort,
+             les absences ; les options (formule, cantine, car scolaire, activités) ; les diplômes et l'université. -->
+        <div class="app-view" data-if="(phone_app == 'school' || phone_app == 'college' || phone_app == 'university')">
+            <div class="app-scroll">
+                <div class="sc-kids" data-if="app_chips.size &gt; 1">
+                    <div class="sc-kid" data-for="c : app_chips" data-class-active="c.active" data-event-click="more('student', c.id)">{{c.label}}</div>
+                </div>
+                <div class="wx-card advice sc-tint" data-if="app_chips.size == 0 || (!app_flag &amp;&amp; !app_flag2)"><div class="wx-text">{{app_note}}</div></div>
+                <div data-if="app_flag">
+                    <div class="sc-hero">
+                        <div class="sc-place"><span class="ic">&#xe922;</span> {{app_title}}</div>
+                        <div class="sc-main">
+                            <div class="sc-avg">{{app_value}}<span class="sc-over">/20</span></div>
+                            <div class="sc-rank">{{app_value2}}</div>
+                        </div>
+                        <div class="sc-bar"><div class="sc-bar-fill" data-style-width="app_width" data-style-background-color="app_color"></div></div>
+                        <div class="sc-status">{{app_sub}}</div>
+                    </div>
+                    <div class="sc-tabs">
+                        <div class="sc-tab" data-class-active="app_tab == 'carnet'" data-event-click="more('tab', 'carnet')"><span class="ic">&#xe0e6;</span> [[schoolapp.tab.carnet]]</div>
+                        <div class="sc-tab" data-class-active="app_tab == 'options'" data-event-click="more('tab', 'options')"><span class="ic">&#xe270;</span> [[schoolapp.tab.options]]</div>
+                        <div class="sc-tab" data-class-active="app_tab == 'diplomas'" data-event-click="more('tab', 'diplomas')"><span class="ic">&#xe182;</span> [[schoolapp.tab.diplomas]]</div>
+                    </div>
+                    <div data-if="app_tab == 'carnet'">
+                        <div class="wx-card advice sc-tint"><div class="wx-label"><span class="ic">&#xe3e8;</span> [[schoolapp.comment]]</div><div class="wx-text">{{app_note}}</div></div>
+                        <div class="sc-grid">
+                            <div class="sc-tile" data-for="r : app_rows" data-class-ok="r.flag" data-class-alert="r.action != ''">
+                                <div class="wx-label"><span class="ic">{{r.icon}}</span> {{r.title}}</div>
+                                <div class="sc-tile-v">{{r.detail}}</div>
+                                <div class="sc-tile-bar" data-if="r.width != ''"><div class="sc-tile-fill" data-style-width="r.width"></div></div>
+                                <div class="sc-btn" data-if="r.action != ''" data-event-click="more('row', r.id)">{{r.action}}</div>
+                            </div>
+                        </div>
+                        <div class="wx-card">
+                            <div class="wx-label"><span class="ic">&#xe0b6;</span> [[schoolapp.effort]]</div>
+                            <div class="sc-seg"><div class="sc-seg-item" data-for="c : app_chips2" data-class-active="c.active" data-event-click="more('effort', c.id)">{{c.label}}</div></div>
+                        </div>
+                        <div class="wx-card">
+                            <div class="wx-label"><span class="ic">&#xe2ac;</span> [[schoolapp.absence]]</div>
+                            <div class="sc-seg"><div class="sc-seg-item light" data-for="c : app_chips3" data-event-click="more('absence', c.id)">{{c.label}}</div></div>
+                        </div>
+                    </div>
+                    <div data-if="app_tab == 'options'">
+                        <div class="wx-card">
+                            <div class="wx-label"><span class="ic">&#xe922;</span> [[schoolapp.services]]</div>
+                            <div class="sc-opt" data-for="r : app_rows2" data-class-on="r.flag" data-event-click="more('option', r.id)">
+                                <div class="sc-opt-ic"><span class="ic">{{r.icon}}</span></div>
+                                <div class="bank-row-body"><div class="bank-row-title">{{r.title}}</div><div class="bank-row-detail">{{r.detail}}</div></div>
+                                <div class="sc-opt-price">{{r.amount}}</div>
+                                <div class="sc-switch"><div class="sc-knob"></div></div>
+                            </div>
+                        </div>
+                        <div class="wx-card">
+                            <div class="wx-label"><span class="ic">&#xe716;</span> [[schoolapp.activities]]</div>
+                            <div class="sc-opt" data-for="r : app_rows3" data-class-on="r.flag" data-event-click="more('option', r.id)">
+                                <div class="sc-opt-ic"><span class="ic">{{r.icon}}</span></div>
+                                <div class="bank-row-body"><div class="bank-row-title">{{r.title}}</div><div class="bank-row-detail">{{r.detail}}</div></div>
+                                <div class="sc-opt-price">{{r.amount}}</div>
+                                <div class="sc-switch"><div class="sc-knob"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div data-if="app_tab == 'diplomas'">
+                        <div class="wx-card advice sc-tint" data-if="app_chart.size == 0"><div class="wx-text">[[schoolapp.no_diploma]]</div></div>
+                        <div class="sc-diploma" data-for="d : app_chart">
+                            <div class="sc-seal"><span class="ic">&#xe182;</span></div>
+                            <div class="bank-row-body"><div class="bank-row-title">{{d.title}}</div><div class="bank-row-detail">{{d.detail}}</div></div>
+                            <div class="sc-opt-price">{{d.amount}}</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bac en poche, pas encore étudiant : l'université et ses filières. -->
+                <div data-if="app_flag2">
+                    <div class="sc-hero uni">
+                        <div class="sc-place"><img class="sc-crest" src="../../assets/ui/apps/universite-crest.png"/> {{app_value}}</div>
+                        <div class="sc-uni-title">{{app_title}}</div>
+                        <div class="sc-status">{{app_sub}}</div>
+                    </div>
+                    <div class="sc-diploma" data-for="d : app_chart" data-class-major="d.action != ''">
+                        <div class="sc-seal"><span class="ic">{{d.icon}}</span></div>
+                        <div class="bank-row-body"><div class="bank-row-title">{{d.title}}</div><div class="bank-row-detail">{{d.detail}}</div></div>
+                        <div class="sc-opt-price">{{d.amount}}</div>
+                        <div class="sc-btn" data-if="d.action != ''" data-event-click="more('enroll', d.id)">{{d.action}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Store : les applis à installer (Blink...). -->
+        <div class="app-view" data-if="phone_app == 'store'">
+            <div class="app-scroll">
+                <div class="st-hero"><div class="st-title">[[store.title]]</div><div class="st-sub">[[store.sub]]</div></div>
+                <div class="st-app" data-for="r : app_rows">
+                    <img class="st-logo" data-attr-src="r.icon"/>
+                    <div class="bank-row-body"><div class="st-name">{{r.title}}</div><div class="st-tag">{{r.amount}}</div><div class="st-desc">{{r.detail}}</div></div>
+                    <div class="st-btn" data-class-open="r.flag" data-event-click="more('row', r.id)">{{r.action}}</div>
+                </div>
+            </div>
+        </div>
+        <!-- Blink : la néobanque (compte séparé de Monéo, intérêts chaque jour, cryptos). Thème sombre et vert citron. -->
+        <div class="app-view bl-app" data-if="phone_app == 'blink'">
+            <div class="app-scroll bl-scroll">
+                <div data-if="!app_flag">
+                    <div class="bl-card"><div class="bl-card-brand">blink</div><div class="bl-card-big">[[blink.welcome]]</div><div class="bl-card-sub">[[blink.welcome_sub]]</div></div>
+                    <div class="bl-pros"><div class="bl-pro">[[blink.pro1]]</div><div class="bl-pro">[[blink.pro2]]</div><div class="bl-pro">[[blink.pro3]]</div>
+                        <div class="bl-con">[[blink.con1]]</div><div class="bl-con">[[blink.con2]]</div><div class="bl-con">[[blink.con3]]</div></div>
+                    <div class="bl-primary" data-if="app_flag2" data-event-click="more('open', '')">[[blink.open]]</div>
+                    <div class="bl-note" data-if="!app_flag2">[[blink.adults_only]]</div>
+                </div>
+                <div data-if="app_flag">
+                    <div class="bl-card">
+                        <div class="bl-card-row"><div class="bl-card-brand">blink</div><div class="bl-card-holder">{{app_title}}</div></div>
+                        <div class="bl-card-label">[[blink.balance]]</div>
+                        <div class="bl-card-big">{{app_value}}</div>
+                        <div class="bl-card-row"><div class="bl-card-sub">[[blink.crypto_total]] {{app_value2}}</div><div class="bl-card-sub">[[blink.interest_earned]] {{app_note}}</div></div>
+                    </div>
+                    <div class="bl-tabs">
+                        <div class="bl-tab" data-class-active="app_tab == 'account'" data-event-click="more('tab', 'account')">[[blink.tab.account]]</div>
+                        <div class="bl-tab" data-class-active="app_tab == 'crypto'" data-event-click="more('tab', 'crypto')">[[blink.tab.crypto]]</div>
+                    </div>
+                    <div class="bl-section">[[blink.amount]]</div>
+                    <div class="bl-chips"><div class="bl-chip" data-for="c : app_chips" data-class-active="c.active" data-event-click="more('amount', c.id)">{{c.label}}</div></div>
+                    <div data-if="app_tab == 'account'">
+                        <div class="bl-line">[[blink.moneo_balance]] {{app_sub}}</div>
+                        <div class="bl-primary" data-event-click="more('deposit', '')">[[blink.deposit]]</div>
+                        <div class="bl-secondary" data-event-click="more('withdraw', '')">[[blink.withdraw]]</div>
+                        <div class="bl-pros"><div class="bl-pro">[[blink.pro1]]</div><div class="bl-pro">[[blink.pro2]]</div><div class="bl-pro">[[blink.pro3]]</div>
+                            <div class="bl-con">[[blink.con1]]</div><div class="bl-con">[[blink.con2]]</div><div class="bl-con">[[blink.con3]]</div></div>
+                    </div>
+                    <div data-if="app_tab == 'crypto'">
+                        <div class="bl-coin" data-for="r : app_rows">
+                            <div class="bl-coin-ic" data-style-background-color="r.width">{{r.icon}}</div>
+                            <div class="bank-row-body"><div class="bl-coin-name">{{r.title}}</div><div class="bl-coin-held">{{r.detail}}</div></div>
+                            <div class="bl-coin-price"><div class="bl-coin-name">{{r.amount}}</div><div class="bl-change" data-class-up="r.flag">{{r.action}}</div></div>
+                            <div class="bl-coin-btns"><div class="bl-mini" data-event-click="more('buy', r.id)">[[blink.buy]]</div><div class="bl-mini light" data-event-click="more('sell', r.id)">[[blink.sell]]</div></div>
+                        </div>
+                        <div class="bl-note">[[blink.crypto_hint]]</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Utajiri (appli Fortunes) : magazine des fortunes de Lilas-sur-Mer, liste en direct façon presse économique. -->
+        <div class="app-view fortunes" data-if="phone_app == 'fortunes'">
+            <div class="ut-scroll">
+                <div class="ut-kicker"><span class="ut-live"></span>[[fortunes.live]]</div>
+                <div class="ut-title" data-if="app_tab == 'people'">[[fortunes.headline]]</div>
+                <div class="ut-title" data-if="app_tab == 'companies'">[[fortunes.headline_companies]]</div>
+                <div class="ut-dek">{{app_note}} · {{app_title}}</div>
+                <div class="ut-tabs">
+                    <div class="ut-tab" data-class-active="app_tab == 'people'" data-event-click="more('tab', 'people')">[[fortunes.tab.people]]</div>
+                    <div class="ut-tab" data-class-active="app_tab == 'companies'" data-event-click="more('tab', 'companies')">[[fortunes.tab.companies]]</div>
+                </div>
+                <div class="ut-search"><span class="ic">&#xe30c;</span><input class="ut-input" type="text" data-value="app_search" data-event-change="more('search', '')"/>
+                    <div class="ut-ph" data-if="app_search == ''">[[fortunes.search]]</div></div>
+                <div class="ut-me" data-if="app_value != '' &amp;&amp; app_tab == 'people'">
+                    <div class="chat-avatar small"><img data-if="app_sub != ''" data-attr-src="app_sub"/></div>
+                    <div class="bank-row-body"><div class="ut-me-label">[[fortunes.your_rank]]</div><div class="ut-me-rank">{{app_value}}</div></div>
+                    <div class="ut-me-worth">{{app_value2}}</div>
+                </div>
+                <div class="ut-cover" data-for="p : app_rows" data-class-first="p.id == '1'" data-class-family="p.flag">
+                    <div class="ut-cover-rank">{{p.id}}</div>
+                    <div class="ut-cover-photo"><img data-if="p.photo != ''" data-attr-src="p.photo"/><span data-if="p.photo == ''">{{p.icon}}</span></div>
+                    <div class="bank-row-body">
+                        <div class="ut-cover-name">{{p.title}}</div>
+                        <div class="ut-cover-role">{{p.detail}}</div>
+                        <div class="ut-cover-worth">{{p.amount}}</div>
+                        <div class="ut-change" data-class-up="p.width == 'up'" data-class-down="p.width == 'down'">{{p.action}}</div>
+                    </div>
+                </div>
+                <div class="ut-head-row"><div class="ut-col-rank">[[fortunes.col_rank]]</div><div class="bank-row-body">[[fortunes.col_name]]</div><div class="ut-col-worth">[[fortunes.col_worth]]</div></div>
+                <div class="ut-row" data-for="r : app_rows2" data-class-family="r.flag">
+                    <div class="ut-rank">{{r.id}}</div>
+                    <div class="chat-avatar small"><img data-if="r.photo != ''" data-attr-src="r.photo"/><span data-if="r.photo == ''">{{r.icon}}</span></div>
+                    <div class="bank-row-body"><div class="ut-name">{{r.title}}</div><div class="ut-role">{{r.detail}}</div></div>
+                    <div class="ut-money"><div class="ut-amount">{{r.amount}}</div><div class="ut-change" data-class-up="r.width == 'up'" data-class-down="r.width == 'down'">{{r.action}}</div></div>
+                </div>
+                <div class="ut-empty" data-if="app_rows.size == 0">[[fortunes.none]]</div>
+                <div class="ut-foot">[[fortunes.method]]</div>
+            </div>
+        </div>
+        <!-- Voitures : mes voitures, catalogue (modèles inventés), fiche avec couleurs et achat. -->
+        <!-- AutoRent (ex-Voitures) : showroom de la ville riche (photos de studio des voitures, catégories), fiche (photo
+             en grand, caractéristiques, achat), garage (mes voitures, utiliser, revendre). Noir et ambre. -->
+        <div class="app-view ar-app" data-if="phone_app == 'cars'">
+            <div class="ar-tabs" data-if="app_sel == ''">
+                <div class="ar-tab" data-class-active="app_tab == 'catalog'" data-event-click="more('tab', 'catalog')">[[cars.tab.catalog]]</div>
+                <div class="ar-tab" data-class-active="app_tab == 'mine'" data-event-click="more('tab', 'mine')">[[cars.tab.mine]]</div>
+            </div>
+            <div class="app-scroll short ar-scroll">
+            <div data-if="app_sel == '' &amp;&amp; app_tab == 'mine'">
+                <div class="ar-empty" data-if="app_rows.size == 0">
+                    <div class="ar-empty-title">[[cars.none]]</div><div class="ar-empty-text">[[cars.none_text]]</div>
+                    <div class="ar-cta" data-event-click="more('tab', 'catalog')">[[cars.see_catalog]]</div>
+                </div>
+                <div class="ar-garage" data-for="c : app_rows" data-class-active="c.flag">
+                    <img class="ar-garage-pic" data-attr-src="c.photo"/>
+                    <div class="ar-garage-body">
+                        <div class="ar-name">{{c.title}}</div>
+                        <div class="ar-cat">{{c.amount}}</div>
+                        <div class="ar-meta">{{c.detail}}</div>
+                        <div class="ar-garage-btns">
+                            <div class="ar-chip-btn" data-if="!c.flag" data-event-click="more('active', c.id)">[[cars.use]]</div>
+                            <div class="ar-chip-btn on" data-if="c.flag">[[cars.in_use]]</div>
+                            <div class="ar-chip-btn ghost" data-event-click="more('sell', c.id)">[[cars.sell]]</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ar-hint" data-if="app_rows.size > 0">[[cars.hint]]</div>
+            </div>
+            <div data-if="app_sel == '' &amp;&amp; app_tab == 'catalog'">
+                <div class="ar-hero"><div class="ar-hero-kicker">[[cars.kicker]]</div><div class="ar-hero-title">[[cars.headline]]</div></div>
+                <div class="ar-chips"><div class="ar-filter" data-for="f : app_chips" data-class-active="f.active" data-event-click="more('filter', f.id)">{{f.label}}</div></div>
+                <div class="ar-card" data-for="c : app_rows2" data-event-click="more('sel', c.id)">
+                    <div class="ar-card-stage"><img class="ar-card-pic" data-attr-src="c.photo"/></div>
+                    <div class="ar-card-foot">
+                        <div class="bank-row-body"><div class="ar-name">{{c.title}}</div><div class="ar-meta">{{c.detail}}</div></div>
+                        <div class="ar-price">{{c.amount}}</div>
+                    </div>
+                </div>
+            </div>
+            <div data-if="app_sel != ''">
+                <div class="ar-detail-stage"><img class="ar-detail-pic" data-attr-src="app_note"/></div>
+                <div class="ar-cat">{{app_value2}}</div>
+                <div class="ar-detail-name">{{app_title}}</div>
+                <div class="ar-meta">{{app_sub}}</div>
+                <div class="ar-specs"><div class="ar-spec" data-for="i : app_rows3"><div class="ar-spec-v">{{i.amount}}</div><div class="ar-spec-k">{{i.title}}</div></div></div>
+                <div class="ar-cta" data-event-click="more('buy', '')">[[cars.buy]] · {{app_value}}</div>
+            </div>
+            </div>
+        </div>
+        <!-- Factures au réel, chaque mois : une carte par service (facture en attente, échéance ou coupure, consommation
+             du mois en cours et estimation), tarifs, payeur. -->
+        <div class="app-view" data-if="phone_app == 'services'">
+            <div class="app-scroll">
+                <div class="bank-empty" data-if="!app_flag2">[[phone.no_home]]</div>
+                <div data-if="app_flag2">
+                    <div class="bl-card" data-for="b : app_rows" data-class-power="b.id == 'power'" data-class-water="b.id == 'water'"
+                         data-class-low="b.width == 'low'" data-class-cut="b.width == 'cut'">
+                        <div class="bl-head"><div class="bl-ic"><span class="ic" data-if="b.id == 'power'">&#xe2de;</span><span class="ic" data-if="b.id == 'water'">&#xe210;</span></div>
+                            <div class="bank-row-body"><div class="bl-name">{{b.title}}</div><div class="bl-kind">[[billsapp.monthly]]</div></div></div>
+                        <div class="bl-label">[[billsapp.to_pay]]</div>
+                        <div class="bl-amount">{{b.amount}}</div>
+                        <div class="bl-status">{{b.action}}</div>
+                        <div class="bl-pay" data-if="b.flag" data-event-click="more('pay', b.id)">[[billsapp.pay]] {{b.amount}}</div>
+                        <div class="bl-hint">{{b.detail}}</div>
+                    </div>
+                    <div class="bl-hint center">{{life_b}}</div>
+                    <div class="bl-hint center">[[billsapp.payer]] {{app_title}}</div>
+                </div>
+            </div>
+        </div>
+        <!-- Météo : carte du moment aux couleurs du ciel, heure par heure, 5 jours, détails, saison, conseil. -->
+        <div class="app-view" data-if="phone_app == 'weather'">
+            <div class="app-scroll">
+                <div class="wx-hero" data-class-wx-sunny="app_color == 'sunny'" data-class-wx-cloudy="app_color == 'cloudy'" data-class-wx-harmattan="app_color == 'harmattan'" data-class-wx-rain="app_color == 'rain'" data-class-wx-storm="app_color == 'storm'" data-class-wx-heat="app_color == 'heat'" data-class-night="app_flag2">
+                    <div class="wx-city">{{app_title}}</div>
+                    <div class="wx-main"><div class="wx-temp">{{app_value}}</div><div class="wx-icon"><span class="ic">{{app_value2}}</span></div></div>
+                    <div class="wx-sky">{{app_sub}}</div>
+                    <div class="wx-minmax">{{life_a}}</div>
+                </div>
+                <div class="wx-card">
+                    <div class="wx-label"><span class="ic">&#xe19a;</span> [[weatherapp.hourly]]</div>
+                    <div class="wx-hours"><div class="wx-hour" data-for="h : app_rows" data-class-wet="h.flag">
+                        <div class="wx-h">{{h.title}}</div><div class="wx-hi"><span class="ic">{{h.icon}}</span></div><div class="wx-ht">{{h.amount}}</div></div></div>
+                </div>
+                <div class="wx-card">
+                    <div class="wx-label"><span class="ic">&#xe712;</span> [[weatherapp.days]]</div>
+                    <div class="wx-day" data-for="d : app_rows2">
+                        <div class="wx-dname">{{d.title}}</div><div class="wx-di"><span class="ic">{{d.icon}}</span></div>
+                        <div class="wx-dlo">{{d.amount}}</div>
+                        <div class="wx-range"><div class="wx-range-fill" data-style-width="d.width" data-style-margin-left="d.photo"></div></div>
+                        <div class="wx-dhi">{{d.action}}</div>
+                    </div>
+                </div>
+                <div class="wx-grid">
+                    <div class="wx-tile" data-for="t : app_rows3"><div class="wx-label"><span class="ic">{{t.icon}}</span> {{t.title}}</div><div class="wx-tile-v">{{t.amount}}</div></div>
+                </div>
+                <div class="wx-card"><div class="wx-label"><span class="ic">&#xe28a;</span> [[weatherapp.season]]</div><div class="wx-text">{{life_b}}</div></div>
+                <div class="wx-card advice"><div class="wx-label"><span class="ic">&#xe684;</span> [[weatherapp.advice]]</div><div class="wx-text">{{life_c}}</div></div>
+            </div>
+        </div>
+        <!-- Tukki (VTC), façon vraie appli de courses : carte de la ville (mer, parc, îlots, avenues, voitures Tukki qui
+             circulent, point bleu « vous êtes ici », trajet et repère d'arrivée), feuille blanche par-dessus : Où allons-nous ?,
+             raccourcis ronds, lieux avec distance et durée ; puis le trajet, les gammes avec la photo de la voiture,
+             l'attente et le prix, le payeur et le gros bouton noir Commander. -->
+        <div class="app-view tk-app" data-if="phone_app == 'taxi'">
+            <div class="tk-map" data-class-short="app_sel != ''">
+                <div class="tk-sea"></div><div class="tk-beach"></div>
+                <div class="tk-park p1"></div><div class="tk-park p2"></div>
+                <div class="tk-block b1"></div><div class="tk-block b2"></div><div class="tk-block b3"></div><div class="tk-block b4"></div>
+                <div class="tk-block b5"></div><div class="tk-block b6"></div>
+                <div class="tk-road h1"></div><div class="tk-road h2"></div><div class="tk-road v1"></div><div class="tk-road v2"></div>
+                <div class="tk-road diag"></div>
+                <div class="tk-route r1" data-if="app_sel != ''"></div><div class="tk-route r2" data-if="app_sel != ''"></div>
+                <div class="tk-cab c1"></div><div class="tk-cab c2"></div><div class="tk-cab c3"></div>
+                <div class="tk-me-halo"></div><div class="tk-me"></div>
+                <div class="tk-dest-pin" data-if="app_sel != ''"><div class="tk-eta">{{life_a}}</div><div class="tk-dest-dot"></div></div>
+                <div class="tk-here"><span class="tk-here-dot"></span>{{app_title}}</div>
+            </div>
+            <div class="tk-sheet">
+                <div class="tk-grab"></div>
+                <div data-if="app_sel == ''">
+                    <div class="tk-hello">[[taxiapp.hello]] {{app_value}}</div>
+                    <div class="tk-search"><span class="ic">&#xe30c;</span><input class="tk-input" type="text" data-value="app_search" data-event-change="more('search', '')"/>
+                        <div class="tk-ph" data-if="app_search == ''">[[taxiapp.where]]</div><div class="tk-now"><span class="ic">&#xe19a;</span> [[taxiapp.now]]</div></div>
+                    <div class="tk-shortcuts" data-if="app_chips.size > 0">
+                        <div class="tk-short" data-for="c : app_chips" data-event-click="more('pick', c.id)">
+                            <div class="tk-short-ic"><span class="ic">{{c.icon}}</span> {{c.label}}</div>
+                        </div>
+                    </div>
+                    <div class="tk-section">[[taxiapp.places]]</div>
+                    <div class="tk-list">
+                        <div class="tk-dest" data-for="d : app_rows" data-event-click="more('pick', d.id)">
+                            <div class="tk-dest-ic" data-attr-class="'tk-dest-ic k-' + d.width"><span class="ic">{{d.icon}}</span></div>
+                            <div class="tk-dest-body"><div class="tk-dest-title">{{d.title}}</div><div class="tk-dest-detail" data-if="d.detail != ''">{{d.detail}}</div></div>
+                            <div class="tk-dist"><div class="tk-dist-min">{{d.action}}</div><div class="tk-dist-km">{{d.amount}}</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div data-if="app_sel != ''">
+                    <div class="tk-trip">
+                        <div class="tk-stops">
+                            <div class="tk-stop"><span class="tk-dot from"></span><div class="tk-stop-label">{{app_title}}</div></div>
+                            <div class="tk-line"></div>
+                            <div class="tk-stop"><span class="tk-dot to"></span><div class="tk-stop-label strong">{{app_sub}}</div></div>
+                        </div>
+                        <div class="tk-change" data-event-click="more('pick', '')"><span class="ic">&#xe4f8;</span></div>
+                    </div>
+                    <div class="tk-trip-info"><span class="ic">&#xe316;</span> {{life_b}}</div>
+                    <div class="tk-class" data-for="c : app_rows3" data-class-on="c.flag" data-event-click="more('class', c.id)">
+                        <img class="tk-class-car" data-if="c.photo != ''" data-attr-src="c.photo"/>
+                        <div class="tk-class-car tk-class-icon" data-if="c.photo == ''"><span class="ic">{{c.icon}}</span></div>
+                        <div class="tk-class-body"><div class="tk-class-name">{{c.title}}</div><div class="tk-class-detail">{{c.detail}}</div></div>
+                        <div class="tk-price">{{c.amount}}</div>
+                    </div>
+                    <div class="tk-pay"><div class="tk-pay-ic"><span class="ic">&#xe68a;</span></div><div class="tk-pay-text">{{app_note}}</div></div>
+                    <div class="tk-order" data-event-click="more('order', '')">{{life_c}}</div>
+                </div>
+            </div>
+        </div>
+        <!-- Santé : état du jour, besoins, conseils, malaises et téléconsultation, assurance, sport de la semaine. -->
+        <div class="app-view" data-if="phone_app == 'health'">
+            <div class="app-scroll">
+                <div class="hl-card">
+                    <div class="hl-score"><div class="hl-score-n">{{app_value}}</div><div class="hl-score-l">[[health.score]]</div></div>
+                    <div class="bank-row-body"><div class="pal-me-name">{{app_title}}</div>
+                        <div class="hl-mood"><span class="hl-dot" data-style-background-color="app_color"></span> {{app_sub}}</div>
+                        <div class="bank-gauge"><div class="bank-fill goal" data-style-width="app_width"></div></div></div>
+                </div>
+                <div class="hl-need" data-for="n : app_rows" data-class-low="n.flag">
+                    <span class="ic">{{n.icon}}</span><div class="hl-need-name">{{n.title}}</div>
+                    <div class="hl-bar"><div class="hl-fill" data-style-width="n.width"></div></div><div class="hl-val">{{n.amount}}</div>
+                </div>
+                <div class="bank-section">[[health.advice]]</div>
+                <div class="crs-note" data-for="a : app_rows2"><span class="ic">{{a.icon}}</span> {{a.title}}</div>
+                <div class="bank-section">[[health.doctor_title]]</div>
+                <div class="bank-empty" data-if="app_rows3.size == 0">[[health.no_incident]]</div>
+                <div class="bank-row alert" data-for="i : app_rows3"><div class="bank-row-ic"><span class="ic">{{i.icon}}</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{i.title}}</div><div class="bank-row-detail">{{i.detail}}</div></div></div>
+                <div class="offer-apply" data-event-click="more('consult', '')"><span class="ic">&#xe7ea;</span> [[health.consult]] · {{app_value2}}</div>
+                <div class="bank-section">[[health.insurance]]</div>
+                <div class="bank-hint">{{app_note}}</div>
+                <div class="offer-apply done" data-if="app_flag" data-event-click="more('insurance', '')">[[health.insurance_stop]]</div>
+                <div class="offer-apply" data-if="!app_flag" data-event-click="more('insurance', '')">[[health.insurance_start]]</div>
+                <div class="bank-section">[[health.sport]]</div>
+                <div class="bank-trust">{{life_a}}</div>
+                <div class="bank-gauge"><div class="bank-fill trust" data-style-width="life_width"></div></div>
+                <div class="bank-hint" data-if="app_chips.size == 0">[[health.sport_hint]]</div>
+                <div class="bank-chips"><div class="bank-chip small" data-for="c : app_chips">{{c.label}}</div></div>
+            </div>
+        </div>
+        <!-- Rencontres (Cœur de Lilas) : célibataires, profil, rendez-vous dans un lieu, mon couple (mariage, emménager). -->
+        <div class="app-view" data-if="phone_app == 'dating'">
+            <div class="chat-tabs" data-if="app_sel == ''">
+                <div class="chat-tab" data-class-active="app_tab == 'discover'" data-event-click="more('tab', 'discover')"><span class="ic">&#xe2a8;</span> [[dating.tab.discover]]</div>
+                <div class="chat-tab" data-class-active="app_tab == 'us'" data-event-click="more('tab', 'us')">[[dating.tab.us]]</div>
+            </div>
+            <div class="app-scroll short">
+            <div class="bank-empty" data-if="!app_flag2">[[dating.adults]]</div>
+            <div data-if="app_flag2 &amp;&amp; app_sel == '' &amp;&amp; app_tab == 'discover'">
+                <div class="bank-hint">[[dating.hint]]</div>
+                <div class="bank-empty" data-if="app_rows.size == 0">[[dating.nobody]]</div>
+                <div class="dt-card" data-for="p : app_rows" data-event-click="more('sel', p.id)">
+                    <div class="chat-avatar"><img data-if="p.photo != ''" data-attr-src="p.photo"/><span data-if="p.photo == ''">{{p.icon}}</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{p.title}}</div><div class="bank-row-detail">{{p.detail}}</div>
+                        <div class="dt-traits">{{p.action}}</div></div>
+                    <div class="dt-match"><span class="ic">&#xe2a8;</span><div>{{p.amount}}</div></div>
+                </div>
+            </div>
+            <div data-if="app_sel != ''">
+                <div class="dt-profile">
+                    <div class="dt-photo"><img data-if="app_value != ''" data-attr-src="app_value"/><span class="ic" data-if="app_value == ''">&#xe2a8;</span></div>
+                    <div class="pal-me-name">{{app_title}}</div><div class="bank-row-detail">{{app_sub}}</div>
+                    <div class="bank-trust">{{life_a}}</div>
+                    <div class="bank-gauge"><div class="bank-fill dt" data-style-width="life_width"></div></div>
+                    <div class="dt-traits" data-if="life_b != ''"><span class="ic">&#xe6a2;</span> {{life_b}}</div>
+                    <div class="dt-traits" data-if="life_c != ''"><span class="ic">&#xe2a8;</span> {{life_c}}</div>
+                </div>
+                <div class="bank-button light" data-event-click="more('write', '')"><span class="ic">&#xe168;</span> [[dating.write]]</div>
+                <div class="bank-section">[[dating.where]]</div>
+                <div class="bank-row" data-for="pl : app_rows3"><div class="bank-row-ic"><span class="ic">{{pl.icon}}</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{pl.title}}</div><div class="bank-row-detail">{{pl.detail}} · {{pl.amount}}</div></div>
+                    <div class="bank-row-btn" data-event-click="more('date', pl.id)">[[dating.invite]]</div></div>
+            </div>
+            <div data-if="app_flag2 &amp;&amp; app_sel == '' &amp;&amp; app_tab == 'us'">
+                <div class="bank-empty" data-if="!app_flag">[[dating.single]]</div>
+                <div data-if="app_flag">
+                    <div class="dt-couple">
+                        <div class="dt-photo"><img data-if="app_color != '' &amp;&amp; app_color != '#A77BC4'" data-attr-src="app_color"/><span class="ic" data-if="app_color == '' || app_color == '#A77BC4'">&#xe2a8;</span></div>
+                        <div class="pal-me-name">{{app_value2}}</div><div class="dt-stage">{{app_note}}</div>
+                        <div class="bank-row-detail">{{life_b}}</div>
+                        <div class="bank-trust">{{life_a}}</div>
+                        <div class="bank-gauge"><div class="bank-fill dt" data-style-width="life_width"></div></div>
+                    </div>
+                    <div class="dt-next" data-if="life_c != ''"><span class="ic">&#xe712;</span> {{life_c}}
+                        <div class="bank-row-btn" data-event-click="more('go', '')">[[pal.go]]</div></div>
+                    <div class="offer-apply" data-for="c : app_chips2" data-class-done="!c.active" data-event-click="more(c.id, '')">{{c.label}}</div>
+                    <div class="mine-quit" data-event-click="more('break', '')">[[dating.break]]</div>
+                </div>
+            </div>
+            </div>
+        </div>
+        <!-- Immobilier : biens à vendre (valeur, évolution), fiche (offre, crédit immobilier), mes biens (louer). -->
+        <div class="app-view" data-if="phone_app == 'realty'">
+            <div class="chat-tabs" data-if="app_sel == ''">
+                <div class="chat-tab" data-class-active="app_tab == 'market'" data-event-click="more('tab', 'market')">[[realty.tab.market]]</div>
+                <div class="chat-tab" data-class-active="app_tab == 'mine'" data-event-click="more('tab', 'mine')">[[realty.tab.mine]]</div>
+            </div>
+            <div class="app-scroll short">
+            <div data-if="app_sel == '' &amp;&amp; app_tab == 'market'">
+                <div class="bank-hint">[[realty.hint]]</div>
+                <div class="rt-row" data-for="h : app_rows" data-event-click="more('sel', h.id)">
+                    <div class="rt-pic"><span class="ic">&#xe2c4;</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{h.title}}</div><div class="bank-row-detail">{{h.detail}}</div></div>
+                    <div class="stk-price"><div class="bank-row-title">{{h.amount}}</div><div class="stk-change up">{{h.action}}</div></div>
+                </div>
+            </div>
+            <div data-if="app_sel == '' &amp;&amp; app_tab == 'mine'">
+                <div class="bank-hint">{{app_note}}</div>
+                <div class="bank-empty" data-if="app_rows2.size == 0">[[realty.none]]</div>
+                <div class="rt-row" data-for="h : app_rows2">
+                    <div class="rt-pic own"><span class="ic">&#xe2d6;</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{h.title}}</div><div class="bank-row-detail">{{h.detail}} · {{h.amount}}</div></div>
+                    <div class="bank-row-btn" data-if="h.action == 'rent'" data-event-click="more('rent', h.id)">[[realty.rent]]</div>
+                    <div class="bank-row-btn light" data-if="h.action == 'unrent'" data-event-click="more('unrent', h.id)">[[realty.unrent]]</div>
+                </div>
+                <div class="bank-row" data-event-click="more('keep', '')"><div class="bank-row-ic"><span class="ic">&#xe2c4;</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">[[realty.keep]]</div><div class="bank-row-detail">[[realty.keep_hint]]</div></div>
+                    <div class="bank-row-btn" data-if="app_flag2">[[realty.on]]</div><div class="bank-row-btn light" data-if="!app_flag2">[[realty.off]]</div></div>
+            </div>
+            <div data-if="app_sel != ''">
+                <div class="rt-hero"><span class="ic">&#xe2c4;</span></div>
+                <div class="pal-me-name">{{app_title}}</div>
+                <div class="bank-row-detail">{{app_sub}}</div>
+                <div class="info-row"><div class="info-name">[[realty.value]]</div><div class="info-value">{{app_value}}</div></div>
+                <div class="pal-label">[[realty.trend]]</div>
+                <div class="bank-chart"><div class="bank-bar in" data-for="c : app_chart" data-style-height="c.width"></div></div>
+                <div class="bank-empty" data-if="app_flag2">[[realty.owned]]</div>
+                <div data-if="!app_flag2">
+                    <div class="bank-button light" data-event-click="more('visit', '')"><span class="ic">&#xe316;</span> [[realty.visit]]</div>
+                    <div class="pal-label">[[realty.offer]]</div>
+                    <div class="bank-chips"><div class="bank-chip small" data-for="o : app_chips" data-class-active="o.active" data-event-click="more('offer_pct', o.id)">{{o.label}}</div></div>
+                    <div class="bank-button" data-if="!app_flag" data-event-click="more('offer', '')">[[realty.make]]</div>
+                    <div class="bank-trust">{{life_a}}</div>
+                    <div class="effort-row">
+                        <div class="effort" data-class-active="life_c == '0'" data-event-click="more('cash', '0')">[[realty.mortgage]]</div>
+                        <div class="effort" data-class-active="life_c == '1'" data-event-click="more('cash', '1')">[[realty.cash]]</div>
+                    </div>
+                    <div class="bank-chips" data-if="life_c == '0'"><div class="bank-chip small" data-for="y : app_chips2" data-class-active="y.active" data-event-click="more('years', y.id)">{{y.label}}</div></div>
+                    <div class="bank-hint">{{life_b}}</div>
+                    <div class="offer-apply" data-if="app_flag" data-event-click="more('buy', '')">[[realty.buy]]</div>
+                </div>
+            </div>
+            </div>
+        </div>
+        <!-- Palabre (réseau social de Lilas) : fil (tout le monde / amis), groupes, agenda des événements, marché d'occasion,
+             profil. Identité propre (logo assets/ui/apps/palabre.png : tools/ui/build_palabre_logo.py ; corail #E8734A) :
+             fond gris chaud, cartes blanches, barre d'actions façon vraie appli. Mêmes fonctions et mêmes événements qu'avant. -->
+        <div class="pal-app" data-if="phone_app == 'palabre'">
+            <div class="bank-scroll pal">
+            <div data-if="pal_tab == 'feed'">
+                <div class="pal-seg">
+                    <div class="pal-seg-btn" data-class-active="pal_sub == 'all'" data-event-click="pal('sub', 'all')"><span class="ic">&#xe288;</span> [[pal.sub.all]]</div>
+                    <div class="pal-seg-btn" data-class-active="pal_sub == 'friends'" data-event-click="pal('sub', 'friends')"><span class="ic">&#xe68e;</span> [[pal.sub.friends]]</div>
+                </div>
+                <div class="pal-compose-btn" data-if="!pal_compose" data-event-click="pal('compose', '')">
+                    <div class="chat-avatar small pal-av"><img data-if="pal_me_photo != ''" data-attr-src="pal_me_photo"/><span data-if="pal_me_photo == ''">{{pal_me_initial}}</span></div>
+                    <div class="pal-compose-hint">[[pal.compose_hint]]</div><span class="pal-compose-ic ic">&#xe3d4;</span>
+                </div>
+                <div class="pal-composer" data-if="pal_compose">
+                    <div class="pal-composer-head">
+                        <div class="chat-avatar small pal-av"><img data-if="pal_me_photo != ''" data-attr-src="pal_me_photo"/><span data-if="pal_me_photo == ''">{{pal_me_initial}}</span></div>
+                        <div class="pal-post-who"><div class="pal-post-name">{{pal_me_name}}</div>
+                            <div class="pal-audience" data-event-click="pal('audience', '')"><span class="ic" data-if="pal_audience == 'all'">&#xe288;</span><span class="ic" data-if="pal_audience == 'friends'">&#xe68e;</span> <span data-if="pal_audience == 'all'">[[pal.audience.all]]</span><span data-if="pal_audience == 'friends'">[[pal.audience.friends]]</span></div></div>
+                    </div>
+                    <div class="pal-label">[[pal.topic]]</div>
+                    <div class="pal-chips"><div class="pal-chip" data-for="t : pal_topics" data-class-active="t.active" data-event-click="pal('topic', t.id)">{{t.label}}</div></div>
+                    <div class="pal-label">[[pal.photo]]</div>
+                    <div class="pal-chips"><div class="pal-chip" data-for="ph : pal_photos" data-class-active="ph.active" data-event-click="pal('photo', ph.id)">{{ph.label}}</div></div>
+                    <div class="pal-publish" data-event-click="pal('publish', '')">[[pal.publish]]</div>
+                </div>
+                <div class="pal-empty" data-if="pal_posts.size == 0"><span class="ic">&#xe16c;</span><div>[[pal.empty]]</div></div>
+                <div class="pal-post" data-for="p : pal_posts">
+                    <div class="pal-post-head">
+                        <div class="chat-avatar pal-av"><img data-if="p.photo != ''" data-attr-src="p.photo"/><span data-if="p.photo == ''">{{p.initial}}</span></div>
+                        <div class="pal-post-who"><div class="pal-post-name">{{p.name}}</div><div class="pal-post-meta">{{p.meta}}</div></div>
+                        <div class="pal-post-topic"><span class="ic">{{p.topic_icon}}</span></div>
+                    </div>
+                    <div class="pal-post-text">{{p.text}}</div>
+                    <img class="pal-post-image" data-if="p.image != ''" data-attr-src="p.image"/>
+                    <div class="pal-stats">
+                        <div class="pal-stat-like"><span class="pal-heart"><span class="ic">&#xe2a8;</span></span> {{p.likes}}</div>
+                        <div class="pal-stat-com"><span class="ic">&#xe168;</span> {{p.comments}}</div>
+                    </div>
+                    <div class="pal-actions">
+                        <div class="pal-act pal-like" data-class-on="p.liked" data-if="!p.mine" data-event-click="pal('like', p.id)"><span class="ic">&#xe2a8;</span> [[pal.like]]</div>
+                        <div class="pal-act pal-like mine" data-if="p.mine"><span class="ic">&#xe2a8;</span> [[pal.like]]</div>
+                        <div class="pal-act" data-event-click="pal('comment_kind', p.id)"><span class="ic">&#xe436;</span> [[pal.tone.kind]]</div>
+                        <div class="pal-act" data-event-click="pal('comment_funny', p.id)"><span class="ic">&#xe440;</span> [[pal.tone.funny]]</div>
+                        <div class="pal-act" data-event-click="pal('comment_tease', p.id)"><span class="ic">&#xe16c;</span> [[pal.tone.tease]]</div>
+                    </div>
+                    <div class="pal-comment" data-if="p.c1 != ''"><span class="ic">&#xe168;</span> {{p.c1}}</div>
+                    <div class="pal-comment" data-if="p.c2 != ''"><span class="ic">&#xe168;</span> {{p.c2}}</div>
+                </div>
+            </div>
+            <div data-if="pal_tab == 'groups'">
+                <div data-if="pal_group == ''">
+                    <div class="pal-intro"><span class="ic">&#xe68e;</span><div>[[pal.groups_hint]]</div></div>
+                    <div class="pal-card-row" data-for="g : pal_groups" data-class-ok="g.flag">
+                        <div class="pal-group-ic"><span class="ic">{{g.icon}}</span></div>
+                        <div class="bank-row-body" data-event-click="pal('group', g.id)"><div class="pal-row-title">{{g.title}}</div><div class="pal-row-detail">{{g.detail}}</div></div>
+                        <div class="pal-btn" data-class-light="g.flag" data-event-click="pal('join', g.id)">{{g.action}}</div>
+                    </div>
+                </div>
+                <div data-if="pal_group != ''">
+                    <div class="pal-group-head"><span class="pal-back" data-event-click="pal('group', '')"><span class="ic">&#xe058;</span></span><div class="pal-group-title">{{pal_group_title}}</div></div>
+                <div class="pal-compose-btn" data-if="!pal_compose" data-event-click="pal('compose', '')">
+                    <div class="chat-avatar small pal-av"><img data-if="pal_me_photo != ''" data-attr-src="pal_me_photo"/><span data-if="pal_me_photo == ''">{{pal_me_initial}}</span></div>
+                    <div class="pal-compose-hint">[[pal.compose_hint]]</div><span class="pal-compose-ic ic">&#xe3d4;</span>
+                </div>
+                <div class="pal-composer" data-if="pal_compose">
+                    <div class="pal-composer-head">
+                        <div class="chat-avatar small pal-av"><img data-if="pal_me_photo != ''" data-attr-src="pal_me_photo"/><span data-if="pal_me_photo == ''">{{pal_me_initial}}</span></div>
+                        <div class="pal-post-who"><div class="pal-post-name">{{pal_me_name}}</div>
+                            <div class="pal-audience" data-event-click="pal('audience', '')"><span class="ic" data-if="pal_audience == 'all'">&#xe288;</span><span class="ic" data-if="pal_audience == 'friends'">&#xe68e;</span> <span data-if="pal_audience == 'all'">[[pal.audience.all]]</span><span data-if="pal_audience == 'friends'">[[pal.audience.friends]]</span></div></div>
+                    </div>
+                    <div class="pal-label">[[pal.topic]]</div>
+                    <div class="pal-chips"><div class="pal-chip" data-for="t : pal_topics" data-class-active="t.active" data-event-click="pal('topic', t.id)">{{t.label}}</div></div>
+                    <div class="pal-label">[[pal.photo]]</div>
+                    <div class="pal-chips"><div class="pal-chip" data-for="ph : pal_photos" data-class-active="ph.active" data-event-click="pal('photo', ph.id)">{{ph.label}}</div></div>
+                    <div class="pal-publish" data-event-click="pal('publish', '')">[[pal.publish]]</div>
+                </div>
+                <div class="pal-empty" data-if="pal_posts.size == 0"><span class="ic">&#xe16c;</span><div>[[pal.empty]]</div></div>
+                <div class="pal-post" data-for="p : pal_posts">
+                    <div class="pal-post-head">
+                        <div class="chat-avatar pal-av"><img data-if="p.photo != ''" data-attr-src="p.photo"/><span data-if="p.photo == ''">{{p.initial}}</span></div>
+                        <div class="pal-post-who"><div class="pal-post-name">{{p.name}}</div><div class="pal-post-meta">{{p.meta}}</div></div>
+                        <div class="pal-post-topic"><span class="ic">{{p.topic_icon}}</span></div>
+                    </div>
+                    <div class="pal-post-text">{{p.text}}</div>
+                    <img class="pal-post-image" data-if="p.image != ''" data-attr-src="p.image"/>
+                    <div class="pal-stats">
+                        <div class="pal-stat-like"><span class="pal-heart"><span class="ic">&#xe2a8;</span></span> {{p.likes}}</div>
+                        <div class="pal-stat-com"><span class="ic">&#xe168;</span> {{p.comments}}</div>
+                    </div>
+                    <div class="pal-actions">
+                        <div class="pal-act pal-like" data-class-on="p.liked" data-if="!p.mine" data-event-click="pal('like', p.id)"><span class="ic">&#xe2a8;</span> [[pal.like]]</div>
+                        <div class="pal-act pal-like mine" data-if="p.mine"><span class="ic">&#xe2a8;</span> [[pal.like]]</div>
+                        <div class="pal-act" data-event-click="pal('comment_kind', p.id)"><span class="ic">&#xe436;</span> [[pal.tone.kind]]</div>
+                        <div class="pal-act" data-event-click="pal('comment_funny', p.id)"><span class="ic">&#xe440;</span> [[pal.tone.funny]]</div>
+                        <div class="pal-act" data-event-click="pal('comment_tease', p.id)"><span class="ic">&#xe16c;</span> [[pal.tone.tease]]</div>
+                    </div>
+                    <div class="pal-comment" data-if="p.c1 != ''"><span class="ic">&#xe168;</span> {{p.c1}}</div>
+                    <div class="pal-comment" data-if="p.c2 != ''"><span class="ic">&#xe168;</span> {{p.c2}}</div>
+                </div>
+                </div>
+            </div>
+            <div data-if="pal_tab == 'events'">
+                <div class="pal-intro"><span class="ic">&#xe8b2;</span><div>[[pal.events_hint]]</div></div>
+                <div class="pal-event" data-for="e : pal_events" data-class-going="e.flag">
+                    <div class="pal-event-band"><span class="ic">{{e.icon}}</span></div>
+                    <div class="pal-event-body">
+                        <div class="pal-row-title">{{e.title}}</div><div class="pal-row-detail">{{e.detail}}</div>
+                        <div class="pal-event-desc">{{e.amount}}</div>
+                        <div class="pal-event-btns">
+                            <div class="pal-btn" data-class-light="e.flag" data-event-click="pal('attend', e.id)">{{e.action}}</div>
+                            <div class="pal-btn light" data-if="e.width != ''" data-event-click="pal('go', e.width)">[[pal.go]]</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div data-if="pal_tab == 'market'">
+                <div class="pal-intro"><span class="ic">&#xe470;</span><div>[[pal.market_hint]]</div></div>
+                <div class="pal-empty" data-if="pal_market.size == 0"><span class="ic">&#xe470;</span><div>[[pal.market_empty]]</div></div>
+                <div class="pal-market">
+                    <div class="pal-item" data-for="m : pal_market">
+                        <div class="pal-item-pic"><img data-if="m.photo != ''" data-attr-src="m.photo"/><span class="ic" data-if="m.photo == ''">{{m.icon}}</span></div>
+                        <div class="pal-item-price">{{m.amount}} <span class="pal-old">{{m.action}}</span></div>
+                        <div class="pal-item-title">{{m.title}}</div>
+                        <div class="pal-row-detail">{{m.detail}}</div>
+                        <div class="pal-btn wide" data-event-click="pal('buy', m.id)">[[pal.buy]]</div>
+                    </div>
+                </div>
+            </div>
+            <div data-if="pal_tab == 'me'">
+                <div class="pal-profile">
+                    <div class="pal-cover"></div>
+                    <div class="chat-avatar pal-av big"><img data-if="pal_me_photo != ''" data-attr-src="pal_me_photo"/><span data-if="pal_me_photo == ''">{{pal_me_initial}}</span></div>
+                    <div class="pal-me-name">{{pal_me_name}}</div>
+                    <div class="pal-me-stats">{{pal_me_stats}}</div>
+                    <div class="pal-friends">
+                        <div class="pal-friends-label"><span class="ic">&#xe68e;</span> {{pal_friends}}</div>
+                        <div class="bank-gauge"><div class="bank-fill goal" data-style-width="pal_friends_width"></div></div>
+                    </div>
+                </div>
+                <div class="pal-section">[[pal.badges]]</div>
+                <div class="pal-badges"><div class="pal-badge" data-for="b : pal_badges" data-class-got="b.flag"><span class="ic">{{b.icon}}</span>
+                    <div class="pal-badge-name">{{b.title}}</div><div class="pal-badge-desc">{{b.detail}}</div></div></div>
+                <div class="pal-section">[[pal.suggestions]]</div>
+                <div class="pal-empty" data-if="pal_suggest.size == 0"><span class="ic">&#xe68e;</span><div>[[pal.no_suggestions]]</div></div>
+                <div class="pal-card-row" data-for="s : pal_suggest">
+                    <div class="chat-avatar pal-av"><img data-if="s.photo != ''" data-attr-src="s.photo"/><span data-if="s.photo == ''">{{s.icon}}</span></div>
+                    <div class="bank-row-body"><div class="pal-row-title">{{s.title}}</div><div class="pal-row-detail">{{s.detail}}</div></div>
+                    <div class="pal-btn" data-class-light="s.flag" data-event-click="pal('follow', s.id)">{{s.action}}</div>
+                </div>
+            </div>
+            </div>
+            <div class="pal-nav">
+                <div class="pal-nav-btn" data-class-active="pal_tab == 'feed'" data-event-click="pal('tab', 'feed')"><span class="ic">&#xe2c4;</span><div>[[pal.tab.feed]]</div></div>
+                <div class="pal-nav-btn" data-class-active="pal_tab == 'groups'" data-event-click="pal('tab', 'groups')"><span class="ic">&#xe68e;</span><div>[[pal.tab.groups]]</div></div>
+                <div class="pal-nav-btn" data-class-active="pal_tab == 'events'" data-event-click="pal('tab', 'events')"><span class="ic">&#xe8b2;</span><div>[[pal.tab.events]]</div></div>
+                <div class="pal-nav-btn" data-class-active="pal_tab == 'market'" data-event-click="pal('tab', 'market')"><span class="ic">&#xe470;</span><div>[[pal.tab.market]]</div></div>
+                <div class="pal-nav-btn" data-class-active="pal_tab == 'me'" data-event-click="pal('tab', 'me')"><span class="ic">&#xe320;</span><div>[[pal.tab.me]]</div></div>
+            </div>
+        </div>
+        <!-- Banque : accueil (solde, factures, budget), envoyer / demander, épargne et objectifs, historique, crédit et papiers. -->
+        <div class="bank-app" data-if="phone_app == 'bank'">
+            <div class="bank-status" data-if="!bk_has_account">[[bankapp.no_account]]</div>
+            <div data-if="bk_has_account">
+            <div class="bank-holders"><div class="bank-holder" data-for="h : bank_holders" data-class-active="h.active" data-event-click="bank('holder', h.id)">{{h.label}}</div></div>
+            <div class="bank-scroll hz">
+            <div data-if="bank_tab == 'home'">
+                <!-- Carte Hazina : émeraude, joyau doré, puce, numéro masqué, titulaire. -->
+                <div class="bank-card hz-card">
+                    <div class="hz-card-glow"></div>
+                    <div class="bank-card-top"><img class="hz-card-mark" src="../../assets/ui/apps/hazina-mark.png"/><div class="bank-card-kind">{{bk_kind}}</div>
+                        <div class="bank-eye" data-event-click="bank('hide', '')"><span class="ic" data-if="!bank_hidden">&#xe220;</span><span class="ic" data-if="bank_hidden">&#xe224;</span></div></div>
+                    <div class="hz-card-label">[[bankapp.available]]</div>
+                    <div class="bank-balance">{{bk_balance}}</div>
+                    <div class="bank-today">{{bk_today}}</div>
+                    <div class="hz-card-row"><div class="hz-chip"><div class="hz-chip-line"></div><div class="hz-chip-line"></div></div><div class="hz-number">{{bk_number}}</div></div>
+                    <div class="hz-card-row"><div class="hz-holder">{{bk_holder}}</div><div class="hz-wordmark">hazina</div></div>
+                </div>
+                <div class="hz-worth"><span class="ic">&#xe0b4;</span> [[bankapp.worth]] <span class="hz-worth-v">{{bk_worth}}</span></div>
+                <div class="bank-quick">
+                    <div class="bank-q" data-event-click="bank('tab', 'send')"><div class="bank-q-ic"><span class="ic">&#xe398;</span></div>[[bankapp.send]]</div>
+                    <div class="bank-q" data-event-click="bank('tab', 'send')"><div class="bank-q-ic"><span class="ic">&#xe040;</span></div>[[bankapp.request]]</div>
+                    <div class="bank-q" data-event-click="open_app('services')"><div class="bank-q-ic"><span class="ic">&#xe2de;</span></div>[[bankapp.bills]]</div>
+                    <div class="bank-q" data-event-click="bank('tab', 'save')"><div class="bank-q-ic"><span class="ic">&#xea04;</span></div>[[bankapp.savings]]</div>
+                </div>
+                <div class="bank-section">[[bankapp.upcoming]]</div>
+                <div class="bank-empty" data-if="bank_bills.size == 0">[[bankapp.no_bills]]</div>
+                <div class="bank-row" data-for="b : bank_bills" data-class-alert="b.flag">
+                    <div class="bank-row-ic"><span class="ic">{{b.icon}}</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{b.title}}</div><div class="bank-row-detail">{{b.detail}}</div></div>
+                    <div class="bank-row-amount">{{b.amount}}</div>
+                    <div class="bank-row-btn" data-if="b.action != ''" data-event-click="bank('bill', b.id)">{{b.action}}</div>
+                </div>
+                <div class="bank-section">[[bankapp.budget]]</div>
+                <div class="bank-budget" data-for="b : bank_budget" data-class-over="b.flag">
+                    <div class="bank-budget-top"><span class="ic">{{b.icon}}</span> <span class="bank-budget-name">{{b.title}}</span>
+                        <span class="bank-budget-of">{{b.detail}}</span>
+                        <span class="bank-step" data-event-click="bank('budget', b.id + ':-')">−</span><span class="bank-step" data-event-click="bank('budget', b.id + ':+')">+</span></div>
+                    <div class="bank-gauge"><div class="bank-fill" data-style-width="b.width"></div></div>
+                </div>
+                <div class="bank-payer" data-event-click="bank('payer', '')"><span class="ic">&#xe3ec;</span> {{bk_payer}}</div>
+            </div>
+            <div data-if="bank_tab == 'send'">
+                <div class="bank-section">[[bankapp.amount]]</div>
+                <div class="bank-chips"><div class="bank-chip" data-for="a : bank_amounts" data-class-active="a.active" data-event-click="bank('amount', a.id)">{{a.label}}</div></div>
+                <div class="bank-section">[[bankapp.people]]</div>
+                <div class="bank-empty" data-if="bank_people.size == 0">[[bankapp.no_people]]</div>
+                <div class="bank-person" data-for="p : bank_people">
+                    <div class="chat-avatar small"><img data-if="p.photo != ''" data-attr-src="p.photo"/><span data-if="p.photo == ''">{{p.icon}}</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{p.title}}</div><div class="bank-row-detail">{{p.detail}}</div></div>
+                    <div class="bank-row-btn" data-event-click="bank('send', p.id)">[[bankapp.send]]</div>
+                    <div class="bank-row-btn light" data-event-click="bank('request', p.id)">[[bankapp.request]]</div>
+                    <div class="bank-row-btn light" data-if="!p.flag" data-event-click="bank('lend', p.id)">[[bankapp.lend]]</div>
+                </div>
+            </div>
+            <div data-if="bank_tab == 'save'">
+                <div class="bank-card save hz-card">
+                    <div class="hz-card-glow"></div>
+                    <div class="bank-card-top"><img class="hz-card-mark" src="../../assets/ui/apps/hazina-mark.png"/><div class="bank-card-kind">[[bankapp.savings_account]]</div></div>
+                    <div class="bank-balance">{{bk_savings}}</div>
+                    <div class="bank-today">{{bk_rate}}</div>
+                </div>
+                <div class="bank-chips"><div class="bank-chip" data-for="a : bank_amounts" data-class-active="a.active" data-event-click="bank('amount', a.id)">{{a.label}}</div></div>
+                <div class="bank-buttons">
+                    <div class="bank-button" data-event-click="bank('save', '')"><span class="ic">&#xe3d4;</span> [[bankapp.deposit]] {{bk_amount}}</div>
+                    <div class="bank-button light" data-event-click="bank('unsave', '')">[[bankapp.withdraw]]</div>
+                </div>
+                <div class="bank-section">[[bankapp.goals]]</div>
+                <div class="bank-goal" data-for="g : bank_goals" data-class-done="g.flag">
+                    <div class="bank-budget-top"><span class="ic">{{g.icon}}</span> <span class="bank-budget-name">{{g.title}}</span><span class="bank-budget-of">{{g.detail}}</span></div>
+                    <div class="bank-gauge"><div class="bank-fill goal" data-style-width="g.width"></div></div>
+                    <div class="bank-goal-btns">
+                        <div class="bank-row-btn" data-if="!g.flag" data-event-click="bank('goal_put', g.id)">[[bankapp.goal_put_btn]] {{bk_amount}}</div>
+                        <div class="bank-row-btn light" data-event-click="bank('goal_close', g.id)">[[bankapp.goal_close]]</div>
+                    </div>
+                </div>
+                <div class="bank-hint">[[bankapp.new_goal]]</div>
+                <div class="bank-presets"><div class="bank-preset" data-for="p : bank_presets" data-event-click="bank('goal_add', p.id)">
+                    <span class="ic">{{p.icon}}</span><div>{{p.title}}</div><div class="bank-preset-amount">{{p.amount}}</div></div></div>
+            </div>
+            <div data-if="bank_tab == 'history'">
+                <div class="bank-month"><div><span class="up">▲</span> {{bk_month_in}}</div><div><span class="down">▼</span> {{bk_month_out}}</div></div>
+                <div class="bank-chart"><div class="bank-bar" data-for="c : bank_chart" data-class-in="c.flag" data-style-height="c.width"></div></div>
+                <div class="bank-chips"><div class="bank-chip small" data-for="f : bank_filters" data-class-active="f.active" data-event-click="bank('filter', f.id)">{{f.label}}</div></div>
+                <div class="bank-empty" data-if="bank_history.size == 0">[[phone.bank_empty]]</div>
+                <div class="bank-row" data-for="h : bank_history">
+                    <div class="bank-row-ic"><span class="ic">{{h.icon}}</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{h.title}}</div><div class="bank-row-detail">{{h.detail}}</div></div>
+                    <div class="bank-row-amount" data-class-plus="h.flag">{{h.amount}}</div>
+                </div>
+            </div>
+            <div data-if="bank_tab == 'credit'">
+                <div class="bank-section">[[bankapp.docs]]</div>
+                <div class="bank-row" data-for="d : bank_docs" data-class-ok="d.flag">
+                    <div class="bank-row-ic"><span class="ic">{{d.icon}}</span></div>
+                    <div class="bank-row-body"><div class="bank-row-title">{{d.title}}</div><div class="bank-row-detail">{{d.detail}}</div></div>
+                    <div class="bank-row-btn" data-if="d.action != ''" data-event-click="bank('doc', d.id)">{{d.action}}</div>
+                </div>
+                <div data-if="bk_can_loan">
+                    <div class="bank-section">[[bankapp.credit]]</div>
+                    <div class="bank-trust">[[bankapp.trust]] <span>{{bk_trust}}</span></div>
+                    <div class="bank-gauge"><div class="bank-fill trust" data-style-width="bk_trust_width"></div></div>
+                    <div class="bank-hint">{{bk_limit}}</div>
+                    <div class="bank-row" data-for="l : bank_loans" data-class-alert="l.flag">
+                        <div class="bank-row-ic"><span class="ic">{{l.icon}}</span></div>
+                        <div class="bank-row-body"><div class="bank-row-title">{{l.title}}</div><div class="bank-row-detail">{{l.detail}}</div></div>
+                        <div class="bank-row-btn" data-event-click="bank('loan_repay', l.id)">{{l.action}}</div>
+                    </div>
+                    <div data-if="bank_loans.size == 0">
+                        <div class="bank-chips"><div class="bank-chip" data-for="a : loan_amount_chips" data-class-active="a.active" data-event-click="bank('loan_amount', a.id)">{{a.label}}</div></div>
+                        <div class="bank-chips"><div class="bank-chip" data-for="m : loan_month_chips" data-class-active="m.active" data-event-click="bank('loan_months', m.id)">{{m.label}}</div></div>
+                        <div class="bank-hint">{{bk_loan_preview}}</div>
+                        <div class="bank-button" data-event-click="bank('loan_take', '')"><span class="ic">&#xea8c;</span> [[bankapp.borrow]]</div>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <div class="bank-tabs">
+                <div class="bank-tab" data-class-active="bank_tab == 'home'" data-event-click="bank('tab', 'home')"><span class="ic">&#xe0b4;</span><div>[[bankapp.tab.home]]</div></div>
+                <div class="bank-tab" data-class-active="bank_tab == 'send'" data-event-click="bank('tab', 'send')"><span class="ic">&#xe398;</span><div>[[bankapp.tab.send]]</div></div>
+                <div class="bank-tab" data-class-active="bank_tab == 'save'" data-event-click="bank('tab', 'save')"><span class="ic">&#xea04;</span><div>[[bankapp.tab.save]]</div></div>
+                <div class="bank-tab" data-class-active="bank_tab == 'history'" data-event-click="bank('tab', 'history')"><span class="ic">&#xe150;</span><div>[[bankapp.tab.history]]</div></div>
+                <div class="bank-tab" data-class-active="bank_tab == 'credit'" data-event-click="bank('tab', 'credit')"><span class="ic">&#xea8c;</span><div>[[bankapp.tab.credit]]</div></div>
+            </div>
+            </div>
+        </div>
+        <!-- Emploi (façon réseau professionnel) : offres avec compétences exigées, candidatures et réponses des recruteurs,
+             mon emploi (échelon, performance, effort, congés, échelle de carrière). -->
+        <div class="jobs-app" data-if="phone_app == 'jobs'">
+            <div class="chat-tabs">
+                <div class="chat-tab" data-class-active="job_tab == 'offers'" data-event-click="job_tab_set('offers')">[[jobsapp.tab.offers]]</div>
+                <div class="chat-tab" data-class-active="job_tab == 'apps'" data-event-click="job_tab_set('apps')">[[jobsapp.tab.apps]]</div>
+                <div class="chat-tab" data-class-active="job_tab == 'mine'" data-event-click="job_tab_set('mine')">[[jobsapp.tab.mine]]</div>
+            </div>
+            <div class="jobs-scroll" data-if="job_tab == 'offers'">
+                <div class="jobs-intro" data-if="job_intro != ''">{{job_intro}}</div>
+                <div class="offer" data-for="o : job_offers" data-class-current="o.current">
+                    <div class="offer-top">
+                        <div class="offer-icon"><span class="ic">{{o.icon}}</span></div>
+                        <div class="offer-head"><div class="offer-name">{{o.name}}</div><div class="offer-first">{{o.first}}</div></div>
+                        <div class="offer-pay"><div class="offer-amount">{{o.pay}}</div><div class="offer-per">[[jobsapp.per_month]]</div></div>
+                    </div>
+                    <div class="offer-desc">{{o.desc}}</div>
+                    <div class="offer-fact"><span class="ic">&#xe19a;</span> {{o.hours}}</div>
+                    <div class="offer-fact">{{o.days}}</div>
+                    <div class="offer-req" data-class-ok="o.state == 'ok'" data-class-missing="o.state == 'missing'" data-class-open="o.state == 'open'"><span class="ic" data-if="o.state == 'ok' || o.state == 'open'">&#xe184;</span><span class="ic" data-if="o.state == 'missing'">&#xe4e2;</span><span class="ic" data-if="o.state == 'pending'">&#xe19a;</span> {{o.req}}</div>
+                    <div class="offer-hint" data-if="o.hint != ''"><span class="ic">&#xe62c;</span> {{o.hint}}</div>
+                    <div class="offer-apply" data-if="!o.current &amp;&amp; o.state != 'pending'" data-event-click="job_apply(o.id)">[[jobsapp.apply]]</div>
+                    <div class="offer-apply done" data-if="o.state == 'pending'" data-event-click="job_tab_set('apps')">[[jobsapp.app.pending]]</div>
+                    <div class="offer-apply done" data-if="o.current" data-event-click="job_tab_set('mine')">[[jobsapp.yours]]</div>
+                </div>
+            </div>
+            <div class="jobs-scroll" data-if="job_tab == 'apps'">
+                <div class="jobs-intro">[[jobsapp.apps_intro]]</div>
+                <div class="bank-empty" data-if="job_apps.size == 0">[[jobsapp.apps_empty]]</div>
+                <div class="japp" data-for="a : job_apps" data-class-accepted="a.state == 'accepted'" data-class-rejected="a.state == 'rejected'" data-class-pending="a.state == 'pending'">
+                    <div class="offer-icon"><span class="ic">{{a.icon}}</span></div>
+                    <div class="bank-row-body"><div class="offer-name">{{a.name}}</div><div class="japp-detail">{{a.detail}}</div></div>
+                    <div class="japp-status">{{a.status}}</div>
+                </div>
+            </div>
+            <div class="jobs-scroll" data-if="job_tab == 'mine'">
+                <div class="jobs-intro" data-if="!jm_has">{{job_intro}}</div>
+                <div data-if="jm_has">
+                    <div class="mine-card">
+                        <div class="offer-top">
+                            <div class="offer-icon"><span class="ic">{{jm_icon}}</span></div>
+                            <div class="offer-head"><div class="offer-name">{{jm_title}}</div><div class="offer-first">{{jm_name}} · {{jm_level}}</div></div>
+                            <div class="offer-pay"><div class="offer-amount">{{jm_pay}}</div><div class="offer-per">[[jobsapp.per_month]]</div></div>
+                        </div>
+                        <div class="mine-label">[[jobsapp.performance]] <span class="mine-value">{{jm_perf}}</span></div>
+                        <div class="mine-gauge"><div class="mine-fill" data-style-width="jm_perf_width"></div></div>
+                        <div class="mine-warn" data-if="jm_warnings != ''"><span class="ic">&#xe4e0;</span> {{jm_warnings}}</div>
+                        <div class="offer-fact"><span class="ic">&#xe19a;</span> {{jm_schedule}}</div>
+                        <div class="offer-fact">{{jm_today}}</div>
+                    </div>
+                    <div class="mine-section">[[jobsapp.effort]]</div>
+                    <div class="effort-row">
+                        <div class="effort" data-class-active="jm_effort == 'relax'" data-event-click="job_effort('relax')">[[jobsapp.effort.relax]]</div>
+                        <div class="effort" data-class-active="jm_effort == 'normal'" data-event-click="job_effort('normal')">[[jobsapp.effort.normal]]</div>
+                        <div class="effort" data-class-active="jm_effort == 'hard'" data-event-click="job_effort('hard')">[[jobsapp.effort.hard]]</div>
+                    </div>
+                    <div class="effort-hint">[[jobsapp.effort.hint]]</div>
+                    <div data-if="jm_onsite">
+                        <div class="mine-section">[[shift.section]]</div>
+                        <div class="effort-row">
+                            <div class="effort" data-class-active="jm_follow" data-event-click="job_follow"><span class="ic">&#xe112;</span> [[shift.follow]]</div>
+                        </div>
+                        <div class="effort-hint">[[shift.follow_hint]]</div>
+                    </div>
+                    <div class="mine-section">[[jobsapp.days_off]]</div>
+                    <div class="mine-hint">{{jm_leave}}</div>
+                    <div class="mine-buttons">
+                        <div class="mine-button" data-event-click="job_off('leave')"><span class="ic">&#xe712;</span> [[jobsapp.leave]]</div>
+                        <div class="mine-button" data-event-click="job_off('sick')"><span class="ic">&#xe56e;</span> [[jobsapp.sick]]</div>
+                    </div>
+                    <div class="mine-section">[[jobsapp.ladder]]</div>
+                    <div class="ladder-row" data-for="l : job_ladder" data-class-done="l.state == 'done'" data-class-current="l.state == 'current'">
+                        <div class="ladder-dot"></div><div class="ladder-title">{{l.title}}</div><div class="ladder-pay">{{l.pay}}</div>
+                    </div>
+                    <div class="mine-quit" data-event-click="job_apply('quit')">[[jobsapp.quit]]</div>
+                </div>
+            </div>
+        </div>
+        <div class="phone-body" data-if="phone_app != '' &amp;&amp; !phone_custom">
+            <div class="phone-status" data-if="phone_status != ''">{{phone_status}}</div>
+            <div class="phone-line" data-for="l : phone_lines" data-class-action="l.id != ''" data-event-click="phone_do(l.id)">
+                <div class="phone-line-title">{{l.title}}</div>
+                <div class="phone-line-detail" data-if="l.detail != ''">{{l.detail}}</div>
+            </div>
+        </div>
+            </div>
+</div>
+    <!-- Sortie en taxi : qui vient avec le personnage choisi (comme dans les jeux de simulation de vie). -->
+    <div id="menu-veil" data-if="companions.size > 0" data-event-click="cancel_ride"></div>
+    <div id="companions" class="card" data-if="companions.size > 0">
+        <div class="menu-head">
+            <div class="menu-title">{{companions_title}}</div>
+            <div class="menu-close" data-event-click="cancel_ride"><span class="ic">&#xe4f8;</span></div>
+        </div>
+        <div class="companion-list">
+            <div class="companion" data-for="c : companions" data-class-going="c.going" data-event-click="toggle_companion(c.index)">
+                <img class="companion-photo" data-if="c.photo != ''" data-attr-src="c.photo"/>
+                <div class="companion-name">{{c.name}}</div>
+                <div class="companion-check"><span class="ic" data-if="c.going">&#xe182;</span></div>
+            </div>
+        </div>
+        <div class="companion-actions">
+            <div class="companion-go" data-event-click="depart_ride"><span class="ic">&#xe112;</span> [[ride.companions.go]]</div>
+        </div>
+    </div>
+    <!-- Fenêtre de choix : quel plat cuisiner, quel en-cas, quelle boisson. -->
+    <div id="menu-veil" data-if="menu_choices.size > 0" data-event-click="close_menu"></div>
+    <div id="menu" class="card" data-if="menu_choices.size > 0">
+        <div class="menu-head">
+            <div class="menu-title">{{menu_title}}</div>
+            <div class="menu-close" data-event-click="close_menu"><span class="ic">&#xe4f8;</span></div>
+        </div>
+        <div class="menu-grid">
+            <div class="menu-item" data-for="c : menu_choices" data-event-click="choose_menu(c.id)">
+                <div class="menu-picture">
+                    <img data-if="c.image != ''" data-attr-src="c.image"/>
+                    <div class="menu-swatch" data-if="c.image == ''" data-style-background-color="c.color"></div>
+                    <div class="menu-time">{{c.minutes}}</div>
+                </div>
+                <div class="menu-name">{{c.label}}</div>
+                <div class="menu-detail">{{c.detail}}</div>
+            </div>
+        </div>
+    </div>
+    <!-- F3 : panneau de débogage de l'autonomie (développement). -->
+    <div id="debug" data-if="debug_open">
+        <div class="debug-title">[[debug.autonomy]]</div>
+        <div class="debug-line" data-for="l : debug_lines">{{l}}</div>
+    </div>
+    <!-- Musique d'un lieu : notes animées au-dessus de la cabine du DJ. -->
+    <div class="music-note" data-for="n : notes" data-style-left="n.left" data-style-top="n.top" data-style-opacity="n.opacity"
+         data-style-font-size="n.size"><span class="ic">{{n.icon}}</span></div>
+    <!-- Bulles des discussions, au-dessus des têtes (pictogramme de la catégorie, à tour de rôle). -->
+    <div class="bubble" data-for="b : bubbles" data-class-speaking="b.speaking" data-style-left="b.left" data-style-top="b.top">
+        <span class="ic">{{b.icon}}</span>
+    </div>
+    <!-- Discussion avec la personne cliquée : catégories, puis interactions (ton : amical, gênant, hostile). -->
+    <div id="social" class="card" data-if="social_items.size > 0" data-style-left="action_left" data-style-top="action_top">
+        <div class="social-head">
+            <div class="social-name">{{social_title}}</div>
+            <div class="social-sub" data-if="social_sub != ''">{{social_sub}}</div>
+        </div>
+        <div class="social-tabs">
+            <div class="social-tab" data-for="t : social_tabs" data-class-active="t.id == social_category" data-event-click="social_tab(t.id)">
+                <span class="ic">{{t.icon}}</span><div class="tab-tip">{{t.label}}</div>
+            </div>
+        </div>
+        <div class="social-item" data-for="i : social_items" data-if="i.category == social_category" data-class-locked="!i.usable"
+             data-event-click="social_do(i.id)">
+            <div class="tone" data-class-friendly="i.tone == 'friendly'" data-class-awkward="i.tone == 'awkward'" data-class-hostile="i.tone == 'hostile'"></div>
+            <div class="social-label">{{i.label}}<div class="social-reason" data-if="!i.usable">{{i.reason}}</div></div>
+        </div>
+    </div>
+    <!-- Relations du personnage choisi (bouton de sa carte) : famille, amis, ce qu'il sait de chacun. -->
+    <div id="menu-veil" data-if="relations_open || jobs_open" data-event-click="close_relations"></div>
+    <div id="relations" class="card modal" data-if="relations_open">
+        <div class="menu-head">
+            <div class="menu-title">{{relations_title}}</div>
+            <div class="menu-close" data-event-click="close_relations"><span class="ic">&#xe4f8;</span></div>
+        </div>
+        <div class="relations-empty" data-if="relation_cards.size == 0">[[relations.empty]]</div>
+        <!-- Grille : photo, prénom et nom ; un clic ouvre la fiche. -->
+        <div class="relation-grid" data-if="!relation_shown">
+            <div class="relation-tile" data-for="r : relation_cards" data-event-click="relation_show(r.uid)">
+                <img class="relation-tile-photo" data-if="r.photo != ''" data-attr-src="r.photo"/>
+                <div class="relation-tile-photo blank" data-if="r.photo == ''"><span class="ic">&#xe4c2;</span></div>
+                <div class="relation-tile-name">{{r.name}}</div>
+            </div>
+        </div>
+        <!-- Fiche de la personne. -->
+        <div class="relation-sheet" data-if="relation_shown">
+            <div class="relation-back" data-event-click="relation_back"><span class="ic">&#xe058;</span> [[relations.back]]</div>
+            <div class="relation-head">
+                <img class="relation-big-photo" data-if="relation.photo != ''" data-attr-src="relation.photo"/>
+                <div class="relation-big-photo blank" data-if="relation.photo == ''"><span class="ic">&#xe4c2;</span></div>
+                <div class="relation-text">
+                    <div class="relation-name big">{{relation.name}}</div>
+                    <div class="relation-tags">
+                        <span class="relation-family" data-if="relation.family != ''">{{relation.family}}</span>
+                        <span class="relation-badge angry" data-if="relation.grudge != ''">{{relation.grudge}}</span>
+                    </div>
+                    <div class="relation-info" data-if="relation.age != '' || relation.job != ''"><span class="ic">&#xe4c2;</span> {{relation.age}}<span data-if="relation.age != '' &amp;&amp; relation.job != ''"> · </span>{{relation.job}}</div>
+                    <div class="relation-info" data-if="relation.home != ''"><span class="ic">&#xe2c2;</span> {{relation.home}}</div>
+                    <div class="relation-info" data-if="relation.couple != ''"><span class="ic">&#xe2a8;</span> {{relation.couple}}</div>
+                    <div class="relation-date" data-if="relation.date != ''"><span class="ic">&#xe10a;</span> {{relation.date}}</div>
+                </div>
+            </div>
+            <div class="relation-row">
+                <div class="relation-level">{{relation.level}}</div>
+                <div class="relation-track"><div class="relation-mid"></div><div class="relation-fill" data-class-negative="relation.negative" data-style-width="relation.friendship"></div></div>
+            </div>
+            <div class="relation-row" data-if="relation.romance != ''">
+                <div class="relation-level romance">{{relation.romance}}</div>
+                <div class="relation-track"><div class="relation-fill romance" data-style-width="relation.romance_width"></div></div>
+            </div>
+            <div class="relation-dims">
+                <div class="relation-dim"><div class="relation-dim-label">[[relations.trust]]</div>
+                    <div class="relation-track small"><div class="relation-mid"></div><div class="relation-fill trust" data-class-negative="relation.distrust" data-style-width="relation.trust_width"></div></div></div>
+                <div class="relation-dim"><div class="relation-dim-label">[[relations.respect]]</div>
+                    <div class="relation-track small"><div class="relation-mid"></div><div class="relation-fill respect" data-class-negative="relation.contempt" data-style-width="relation.respect_width"></div></div></div>
+                <div class="relation-dim"><div class="relation-dim-label">[[relations.familiarity]]</div>
+                    <div class="relation-track small"><div class="relation-fill familiarity" data-style-width="relation.familiarity_width"></div></div></div>
+                <div class="relation-dim" data-if="relation.jealous"><div class="relation-dim-label">[[relations.jealousy]]</div>
+                    <div class="relation-track small"><div class="relation-fill jealousy" data-style-width="relation.jealousy_width"></div></div></div>
+            </div>
+            <div class="relation-facts" data-if="relation.facts != ''">{{relation.facts}}</div>
+            <div class="relation-memories" data-if="relation.memories != ''"><span class="ic">&#xe19a;</span> {{relation.memories}}</div>
+            <div class="relation-unknown" data-if="relation.unknown != ''">{{relation.unknown}}</div>
+        </div>
+    </div>
+    <!-- Travail (bouton de sa carte) : les offres d'emploi, horaires et salaire. -->
+    <div id="jobs" class="card modal" data-if="jobs_open">
+        <div class="menu-head">
+            <div class="menu-title">[[jobs.title]]</div>
+            <div class="menu-close" data-event-click="close_jobs"><span class="ic">&#xe4f8;</span></div>
+        </div>
+        <div class="jobs-status">{{jobs_status}}</div>
+        <div class="job" data-for="j : job_cards" data-class-current="j.current">
+            <div class="job-icon"><span class="ic">&#xe0ee;</span></div>
+            <div class="job-text">
+                <div class="job-name">{{j.name}}</div>
+                <div class="job-detail">{{j.hours}} · {{j.days}}</div>
+            </div>
+            <div class="job-pay">{{j.pay}}</div>
+            <div class="btn small primary" data-if="!j.current" data-event-click="job_take(j.id)">[[jobs.apply]]</div>
+            <div class="btn small" data-if="j.current" data-event-click="job_take('quit')">[[jobs.quit]]</div>
+        </div>
+    </div>
+    <!-- Menu d'actions d'un meuble (mode vie). -->
+    <div id="actions" class="card" data-if="action_choices.size > 0" data-style-left="action_left" data-style-top="action_top">
+        <div class="actions-title">{{action_title}}</div>
+        <div class="action" data-for="a : action_choices" data-event-click="do_action(a.id)">{{a.label}}</div>
+    </div>
+
+    <div id="palette" data-if="mode == 'build'">
+        <!-- Mobilier seulement : la structure des maisons (murs, portes, fenêtres, sols, toit) est modélisée dans Blender
+             et ne change jamais ; on achète, déplace, tourne (R) et vend des meubles. -->
+        <div class="section-title">[[build.section.furniture]]</div>
+        <div class="furniture-tabs">
+            <div class="furniture-tab" data-for="c : furniture_tabs" data-class-active="c.id == furniture_category" data-event-click="set_category(c.id)">
+                <span class="ic">{{c.icon}}</span><div class="tab-tip">{{c.label}}</div>
+            </div>
+        </div>
+        <div class="build-tool" data-for="f : furniture" data-if="f.category == furniture_category" data-class-active="tool == 'furniture' &amp;&amp; f.selected" data-event-click="set_furniture(f.id)">
+            <img class="build-photo" data-if="f.photo != ''" data-attr-src="f.photo"/>
+            <span class="ic" data-if="f.photo == ''">{{f.icon}}</span><div class="build-label">{{f.name}}</div><div class="build-price">{{f.price}}</div>
+            <!-- Coloris du meuble choisi (bois, tissu, linge) : choisi avant de le poser. -->
+            <div class="swatches" data-if="f.selected &amp;&amp; furniture_variants.size > 0">
+                <div class="swatch" data-for="v : furniture_variants" data-class-active="v.selected" data-style-background-color="v.color"
+                     data-event-click="set_variant(v.id)"><div class="tab-tip">{{v.label}}</div></div>
+            </div>
+        </div>
+        <div class="section-title">[[build.section.tools]]</div>
+        <div class="build-tool" data-class-active="tool == 'move'" data-event-click="set_tool('move')"><span class="ic">&#xe0a4;</span><div class="build-label">[[build.tool.move]]</div></div>
+        <div class="build-tool danger" data-class-active="tool == 'delete'" data-event-click="set_tool('delete')"><span class="ic">&#xe78e;</span><div class="build-label">[[build.tool.sell]]</div></div>
+    </div>
+
+    <!-- Aide de l'outil et coût de l'action en cours (bas) -->
+    <div id="helpbar" data-if="mode == 'build'">
+        <div class="hint">{{hint}}</div>
+        <div class="cost" data-if="cost != ''">{{cost}}</div>
+    </div>
+</body>
+</rml>

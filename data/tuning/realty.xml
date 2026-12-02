@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Appli Immobilier (logique : sim/LifeApps). Biens : les maisons de neighborhoods.xml qui ont un prix de vente ; leur
+  valeur suit celle des terrains (economy.xml Land monthly_growth). On achète pour placer son argent (sans y habiter) :
+  comptant ou avec un crédit immobilier (apport minimum down_payment, intérêts par mois monthly_rate, durées years).
+  Offer : offre en % du prix demandé et sa chance d'être acceptée (une offre par bien et par jour).
+  Un bien possédé peut être loué : son loyer (celui de neighborhoods.xml) est encaissé le 1er du mois.
+-->
+<Realty down_payment="0.2" monthly_rate="0.008" years="10 15 20">
+  <Offer percent="85"  chance="0.2"/>
+  <Offer percent="90"  chance="0.45"/>
+  <Offer percent="95"  chance="0.75"/>
+  <Offer percent="100" chance="1.0"/>
+</Realty>

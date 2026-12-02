@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Déplacements en ville : application de VTC « Cab », prix en centièmes d'ance.
+  Prix d'une voiture = max(minimum, prise en charge + prix/km × km + prix/min × minutes), arrondi au-dessus
+  au pas « rounding ». Plus de passagers que de places : plusieurs voitures (prix multiplié).
+  Les distances viennent du réseau routier de la ville (plus court chemin), converties en distances réelles
+  par l'échelle de la ville (attribut real_scale de <Neighborhood> dans neighborhoods.xml).
+  Le paiement se fait à l'arrivée, par le registre des transactions (jamais de double débit).
+
+  Les voitures Cab sont autonomes : ni chauffeur ni volant (tools/blender/city/voitures.py CAB_MINI / CAB_SUV / CAB_VAN).
+  pickup_min / pickup_max : attente annoncée de la voiture (minutes).
+  vehicle   : modèle 3D (assets/city/vehicules/<vehicle>.glb) ; seats : places du modèle ; speed_kmh : vitesse moyenne,
+              bouchons compris.
+-->
+<Transport>
+  <RideApp name="Cab" rounding="50" pickup_min="2" pickup_max="8">
+    <Class id="eco" vehicle="cab_mini" base="500" per_km="200" per_minute="20" minimum="1000" seats="2" speed_kmh="24"/>
+    <Class id="confort" vehicle="cab_suv" base="800" per_km="300" per_minute="30" minimum="1500" seats="4" speed_kmh="26"/>
+    <Class id="van" vehicle="cab_van" base="1200" per_km="380" per_minute="35" minimum="2500" seats="6" speed_kmh="22"/>
+  </RideApp>
+</Transport>

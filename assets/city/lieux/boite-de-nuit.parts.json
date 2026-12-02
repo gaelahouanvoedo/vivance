@@ -1,0 +1,75 @@
+{
+ "parts": [
+  {
+   "file": "boite-de-nuit_porte_gauche.glb",
+   "side": "decor",
+   "level": 0,
+   "hinge": [
+    6.2,
+    0.88
+   ],
+   "swing": 1.5,
+   "near": [
+    12.7,
+    12.0
+   ],
+   "radius": 2.4
+  },
+  {
+   "file": "boite-de-nuit_porte_droite.glb",
+   "side": "decor",
+   "level": 0,
+   "hinge": [
+    6.2,
+    -0.88
+   ],
+   "swing": -1.5,
+   "near": [
+    12.7,
+    12.0
+   ],
+   "radius": 2.4
+  },
+  {
+   "file": "boite-de-nuit_mur_fond.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    -1.0,
+    -0.0
+   ]
+  },
+  {
+   "file": "boite-de-nuit_mur_gauche.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    -0.0,
+    1.0
+   ]
+  },
+  {
+   "file": "boite-de-nuit_mur_droite.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "file": "boite-de-nuit_mur_facade.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "file": "boite-de-nuit_toit.glb",
+   "side": "roof",
+   "level": 0
+  }
+ ]
+}

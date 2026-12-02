@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Aspirations d'AfriLife : les grands objectifs de vie des personnages.
+  - bonus     : trait obtenu dès le choix de l'aspiration (dans le créateur).
+  - reward    : trait obtenu en terminant les 4 étapes.
+  - min_age   : âge minimum (child, teen, young_adult...). Les bébés n'ont pas d'aspiration.
+  - Goal      : objectif vérifiable par la simulation (type + paramètres) ; points = satisfaction gagnée.
+                Types : skill (compétence, niveau), money (montant), career (niveau), relationship
+                (kind, count), action (action, count), household (size), friends (count), visit (lieux).
+  - Affinity  : bonus de priorité d'une action pour l'IA (S(a) = base + aspiration + traits + émotions).
+-->
+<Aspirations>
+  <Trait id="driven" name="Ambitieux" description="Gagne en motivation quand il progresse dans sa carrière."/>
+  <Trait id="golden_touch" name="Main d'or" description="Ses projets rapportent 20 % de plus."/>
+  <Trait id="charming" name="Charmeur" description="Les conversations romantiques réussissent plus souvent."/>
+  <Trait id="soulmate" name="Âme sœur" description="Ne se sent jamais seul aux côtés de son partenaire."/>
+  <Trait id="nurturing" name="Protecteur" description="Les enfants du foyer sont de meilleure humeur à ses côtés."/>
+  <Trait id="family_pillar" name="Pilier de famille" description="Les liens familiaux du foyer se renforcent plus vite."/>
+  <Trait id="musical_ear" name="Oreille musicale" description="Apprend la musique plus vite."/>
+  <Trait id="stage_presence" name="Présence scénique" description="Ses concerts rapportent davantage et attirent du public."/>
+  <Trait id="inspired_eye" name="Œil créatif" description="Entre plus facilement dans un état d'inspiration."/>
+  <Trait id="masterpiece" name="Chef-d'œuvre" description="Ses créations ont plus de chances d'être remarquables."/>
+  <Trait id="foodie" name="Gourmet" description="Les bons repas améliorent fortement son humeur."/>
+  <Trait id="star_chef" name="Toque d'or" description="Ses plats ne ratent jamais et ravissent les invités."/>
+  <Trait id="energetic" name="Énergique" description="Se fatigue moins vite pendant l'effort."/>
+  <Trait id="champion" name="Champion" description="Ses performances sportives sont toujours au sommet."/>
+  <Trait id="curious" name="Curieux" description="Apprend toutes les compétences un peu plus vite."/>
+  <Trait id="visionary" name="Visionnaire" description="Débloque des idées et inventions uniques."/>
+  <Trait id="sociable" name="Sociable" description="Les nouvelles rencontres deviennent vite des amitiés."/>
+  <Trait id="leader" name="Leader" description="Ses proches suivent volontiers ses idées et ses projets."/>
+  <Trait id="adventurous" name="Aventurier" description="Les nouveaux lieux améliorent nettement son humeur."/>
+  <Trait id="globetrotter" name="Globe-trotter" description="Chaque voyage rapporte souvenirs, idées et relations."/>
+
+  <Aspiration id="fortune" name="Bâtisseur de fortune" color="#F5B83D" icon="fortune" min_age="teen"
+              bonus="driven" reward="golden_touch"
+              description="Partir de rien et bâtir un empire. Chaque projet est une marche de plus vers la réussite.">
+    <Step name="Premiers revenus">
+      <Goal type="money" amount="5000" points="100" text="Avoir 5 000 dans le budget du foyer"/>
+      <Goal type="career" level="2" points="100" text="Atteindre le niveau 2 d'une carrière"/>
+      <Goal type="skill" skill="logic" level="2" points="100" text="Atteindre le niveau 2 en Logique"/>
+    </Step>
+    <Step name="Esprit d'entreprise">
+      <Goal type="money" amount="25000" points="200" text="Avoir 25 000 dans le budget du foyer"/>
+      <Goal type="skill" skill="charisma" level="4" points="200" text="Atteindre le niveau 4 en Charisme"/>
+      <Goal type="action" action="network" count="5" points="200" text="Développer son réseau 5 fois"/>
+    </Step>
+    <Step name="Investisseur">
+      <Goal type="money" amount="100000" points="300" text="Avoir 100 000 dans le budget du foyer"/>
+      <Goal type="career" level="6" points="300" text="Atteindre le niveau 6 d'une carrière"/>
+      <Goal type="action" action="invest" count="3" points="300" text="Réaliser 3 investissements"/>
+    </Step>
+    <Step name="Magnat">
+      <Goal type="money" amount="500000" points="500" text="Avoir 500 000 dans le budget du foyer"/>
+      <Goal type="career" level="10" points="500" text="Atteindre le sommet d'une carrière"/>
+      <Goal type="friends" count="10" points="500" text="Avoir 10 amis influents"/>
+    </Step>
+    <Affinity action="work" bonus="25"/>
+    <Affinity action="invest" bonus="30"/>
+    <Affinity action="network" bonus="20"/>
+  </Aspiration>
+
+  <Aspiration id="love" name="Grand amour" color="#F0524F" icon="love" min_age="teen"
+              bonus="charming" reward="soulmate"
+              description="Rencontrer la bonne personne et vivre une histoire inoubliable.">
+    <Step name="Le cœur ouvert">
+      <Goal type="relationship" kind="friend" count="3" points="100" text="Se faire 3 amis"/>
+      <Goal type="action" action="flirt" count="5" points="100" text="Flirter 5 fois"/>
+      <Goal type="skill" skill="charisma" level="2" points="100" text="Atteindre le niveau 2 en Charisme"/>
+    </Step>
+    <Step name="Premiers rendez-vous">
+      <Goal type="action" action="date" count="3" points="200" text="Réussir 3 rendez-vous"/>
+      <Goal type="relationship" kind="romance" count="1" points="200" text="Commencer une relation amoureuse"/>
+      <Goal type="action" action="gift" count="3" points="200" text="Offrir 3 cadeaux"/>
+    </Step>
+    <Step name="Ensemble">
+      <Goal type="relationship" kind="partner" count="1" points="300" text="S'installer avec son partenaire"/>
+      <Goal type="action" action="romantic_dinner" count="2" points="300" text="Organiser 2 dîners romantiques"/>
+      <Goal type="relationship" kind="romance_level" count="80" points="300" text="Atteindre 80 en relation amoureuse"/>
+    </Step>
+    <Step name="Pour la vie">
+      <Goal type="action" action="propose" count="1" points="500" text="Faire sa demande"/>
+      <Goal type="action" action="wedding" count="1" points="500" text="Célébrer son mariage"/>
+      <Goal type="relationship" kind="romance_level" count="100" points="500" text="Atteindre une relation amoureuse parfaite"/>
+    </Step>
+    <Affinity action="flirt" bonus="25"/>
+    <Affinity action="date" bonus="30"/>
+    <Affinity action="chat" bonus="10"/>
+  </Aspiration>
+
+  <Aspiration id="family" name="Famille soudée" color="#10B981" icon="family" min_age="young_adult"
+              bonus="nurturing" reward="family_pillar"
+              description="Fonder un foyer chaleureux et voir grandir des enfants heureux.">
+    <Step name="Un foyer">
+      <Goal type="relationship" kind="partner" count="1" points="100" text="Vivre avec un partenaire"/>
+      <Goal type="skill" skill="cooking" level="2" points="100" text="Atteindre le niveau 2 en Cuisine"/>
+      <Goal type="action" action="family_meal" count="3" points="100" text="Partager 3 repas en famille"/>
+    </Step>
+    <Step name="Bienvenue bébé">
+      <Goal type="household" size="3" points="200" text="Accueillir un enfant dans le foyer"/>
+      <Goal type="action" action="care_baby" count="10" points="200" text="Prendre soin d'un bébé 10 fois"/>
+      <Goal type="skill" skill="parenting" level="3" points="200" text="Atteindre le niveau 3 en Éducation"/>
+    </Step>
+    <Step name="Grandir ensemble">
+      <Goal type="action" action="help_homework" count="5" points="300" text="Aider aux devoirs 5 fois"/>
+      <Goal type="action" action="family_outing" count="3" points="300" text="Faire 3 sorties en famille"/>
+      <Goal type="skill" skill="parenting" level="6" points="300" text="Atteindre le niveau 6 en Éducation"/>
+    </Step>
+    <Step name="Une grande famille">
+      <Goal type="household" size="5" points="500" text="Vivre dans un foyer de 5 personnes"/>
+      <Goal type="relationship" kind="family_level" count="80" points="500" text="Avoir d'excellentes relations avec chaque membre"/>
+      <Goal type="action" action="family_celebration" count="1" points="500" text="Organiser une grande fête de famille"/>
+    </Step>
+    <Affinity action="care_baby" bonus="30"/>
+    <Affinity action="family_meal" bonus="20"/>
+    <Affinity action="play_with_child" bonus="25"/>
+  </Aspiration>
+
+  <Aspiration id="music" name="Star de la musique" color="#8E5CF7" icon="music" min_age="child"
+              bonus="musical_ear" reward="stage_presence"
+              description="Faire vibrer les foules, de la chambre à la plus grande scène.">
+    <Step name="Premières notes">
+      <Goal type="skill" skill="music" level="2" points="100" text="Atteindre le niveau 2 en Musique"/>
+      <Goal type="action" action="practice_music" count="5" points="100" text="S'entraîner 5 fois"/>
+      <Goal type="action" action="listen_music" count="3" points="100" text="Écouter de la musique 3 fois"/>
+    </Step>
+    <Step name="Compositeur">
+      <Goal type="skill" skill="music" level="4" points="200" text="Atteindre le niveau 4 en Musique"/>
+      <Goal type="action" action="write_song" count="2" points="200" text="Écrire 2 chansons"/>
+      <Goal type="action" action="perform" count="1" points="200" text="Jouer devant un public"/>
+    </Step>
+    <Step name="Sur scène">
+      <Goal type="skill" skill="music" level="7" points="300" text="Atteindre le niveau 7 en Musique"/>
+      <Goal type="action" action="perform" count="5" points="300" text="Donner 5 concerts"/>
+      <Goal type="money" amount="10000" points="300" text="Gagner 10 000 grâce à la musique"/>
+    </Step>
+    <Step name="Légende">
+      <Goal type="skill" skill="music" level="10" points="500" text="Maîtriser la Musique"/>
+      <Goal type="action" action="release_album" count="1" points="500" text="Sortir un album"/>
+      <Goal type="friends" count="15" points="500" text="Avoir 15 fans devenus amis"/>
+    </Step>
+    <Affinity action="playing_music" bonus="30"/>
+    <Affinity action="write_song" bonus="25"/>
+    <Affinity action="perform" bonus="25"/>
+  </Aspiration>
+
+  <Aspiration id="art" name="Artiste visionnaire" color="#22C1C3" icon="art" min_age="child"
+              bonus="inspired_eye" reward="masterpiece"
+              description="Créer des œuvres qui changent le regard des autres sur le monde.">
+    <Step name="Les premiers traits">
+      <Goal type="skill" skill="creativity" level="2" points="100" text="Atteindre le niveau 2 en Créativité"/>
+      <Goal type="action" action="paint" count="3" points="100" text="Réaliser 3 œuvres"/>
+      <Goal type="action" action="visit_gallery" count="1" points="100" text="Visiter une galerie"/>
+    </Step>
+    <Step name="Un style à soi">
+      <Goal type="skill" skill="creativity" level="5" points="200" text="Atteindre le niveau 5 en Créativité"/>
+      <Goal type="action" action="paint" count="10" points="200" text="Réaliser 10 œuvres"/>
+      <Goal type="action" action="sell_art" count="2" points="200" text="Vendre 2 œuvres"/>
+    </Step>
+    <Step name="Exposition">
+      <Goal type="skill" skill="creativity" level="7" points="300" text="Atteindre le niveau 7 en Créativité"/>
+      <Goal type="action" action="exhibit" count="1" points="300" text="Exposer ses œuvres"/>
+      <Goal type="money" amount="15000" points="300" text="Gagner 15 000 grâce à son art"/>
+    </Step>
+    <Step name="Chef-d'œuvre">
+      <Goal type="skill" skill="creativity" level="10" points="500" text="Maîtriser la Créativité"/>
+      <Goal type="action" action="masterpiece" count="1" points="500" text="Créer un chef-d'œuvre"/>
+      <Goal type="action" action="exhibit" count="3" points="500" text="Exposer dans 3 lieux"/>
+    </Step>
+    <Affinity action="painting" bonus="30"/>
+    <Affinity action="visit_gallery" bonus="15"/>
+    <Affinity action="sketch" bonus="20"/>
+  </Aspiration>
+
+  <Aspiration id="chef" name="Chef étoilé" color="#FF9575" icon="chef" min_age="teen"
+              bonus="foodie" reward="star_chef"
+              description="Transformer chaque repas en moment d'exception et ouvrir sa propre table.">
+    <Step name="Aux fourneaux">
+      <Goal type="skill" skill="cooking" level="2" points="100" text="Atteindre le niveau 2 en Cuisine"/>
+      <Goal type="action" action="cook" count="5" points="100" text="Préparer 5 repas"/>
+      <Goal type="action" action="family_meal" count="2" points="100" text="Faire goûter ses plats 2 fois"/>
+    </Step>
+    <Step name="Fine bouche">
+      <Goal type="skill" skill="cooking" level="5" points="200" text="Atteindre le niveau 5 en Cuisine"/>
+      <Goal type="action" action="cook_gourmet" count="3" points="200" text="Réussir 3 plats gastronomiques"/>
+      <Goal type="action" action="host_dinner" count="1" points="200" text="Recevoir des invités à dîner"/>
+    </Step>
+    <Step name="Signature">
+      <Goal type="skill" skill="cooking" level="8" points="300" text="Atteindre le niveau 8 en Cuisine"/>
+      <Goal type="action" action="invent_recipe" count="2" points="300" text="Inventer 2 recettes"/>
+      <Goal type="action" action="host_dinner" count="3" points="300" text="Organiser 3 dîners réussis"/>
+    </Step>
+    <Step name="Étoilé">
+      <Goal type="skill" skill="cooking" level="10" points="500" text="Maîtriser la Cuisine"/>
+      <Goal type="action" action="open_restaurant" count="1" points="500" text="Ouvrir son restaurant"/>
+      <Goal type="money" amount="50000" points="500" text="Gagner 50 000 grâce à la cuisine"/>
+    </Step>
+    <Affinity action="cooking" bonus="30"/>
+    <Affinity action="host_dinner" bonus="20"/>
+    <Affinity action="eat" bonus="5"/>
+  </Aspiration>
+
+  <Aspiration id="sport" name="Champion" color="#0E9F6E" icon="sport" min_age="child"
+              bonus="energetic" reward="champion"
+              description="Repousser ses limites jour après jour jusqu'au podium.">
+    <Step name="En mouvement">
+      <Goal type="skill" skill="fitness" level="2" points="100" text="Atteindre le niveau 2 en Forme"/>
+      <Goal type="action" action="workout" count="5" points="100" text="S'entraîner 5 fois"/>
+      <Goal type="action" action="jog" count="3" points="100" text="Courir 3 fois"/>
+    </Step>
+    <Step name="Discipline">
+      <Goal type="skill" skill="fitness" level="5" points="200" text="Atteindre le niveau 5 en Forme"/>
+      <Goal type="action" action="healthy_meal" count="5" points="200" text="Manger sainement 5 fois"/>
+      <Goal type="action" action="team_training" count="3" points="200" text="S'entraîner 3 fois en équipe"/>
+    </Step>
+    <Step name="Compétiteur">
+      <Goal type="skill" skill="fitness" level="8" points="300" text="Atteindre le niveau 8 en Forme"/>
+      <Goal type="action" action="compete" count="3" points="300" text="Participer à 3 compétitions"/>
+      <Goal type="action" action="coach" count="2" points="300" text="Entraîner quelqu'un 2 fois"/>
+    </Step>
+    <Step name="Sur le podium">
+      <Goal type="skill" skill="fitness" level="10" points="500" text="Atteindre la forme parfaite"/>
+      <Goal type="action" action="win_competition" count="1" points="500" text="Gagner une compétition"/>
+      <Goal type="friends" count="8" points="500" text="Avoir 8 partenaires d'entraînement amis"/>
+    </Step>
+    <Affinity action="sport" bonus="30"/>
+    <Affinity action="sport" bonus="20"/>
+    <Affinity action="healthy_meal" bonus="15"/>
+  </Aspiration>
+
+  <Aspiration id="mind" name="Esprit brillant" color="#3D5AFE" icon="mind" min_age="child"
+              bonus="curious" reward="visionary"
+              description="Tout comprendre, tout apprendre, et inventer ce qui n'existe pas encore.">
+    <Step name="Curiosité">
+      <Goal type="skill" skill="logic" level="2" points="100" text="Atteindre le niveau 2 en Logique"/>
+      <Goal type="action" action="read" count="5" points="100" text="Lire 5 livres"/>
+      <Goal type="action" action="play_chess" count="3" points="100" text="Jouer 3 parties d'échecs"/>
+    </Step>
+    <Step name="Apprentissage">
+      <Goal type="skill" skill="logic" level="5" points="200" text="Atteindre le niveau 5 en Logique"/>
+      <Goal type="skill" skill="programming" level="3" points="200" text="Atteindre le niveau 3 en Programmation"/>
+      <Goal type="action" action="research" count="5" points="200" text="Faire 5 recherches"/>
+    </Step>
+    <Step name="Innovation">
+      <Goal type="skill" skill="programming" level="6" points="300" text="Atteindre le niveau 6 en Programmation"/>
+      <Goal type="action" action="build_app" count="2" points="300" text="Créer 2 applications"/>
+      <Goal type="action" action="teach" count="3" points="300" text="Transmettre son savoir 3 fois"/>
+    </Step>
+    <Step name="Génie">
+      <Goal type="skill" skill="logic" level="10" points="500" text="Maîtriser la Logique"/>
+      <Goal type="skill" skill="programming" level="10" points="500" text="Maîtriser la Programmation"/>
+      <Goal type="action" action="invention" count="1" points="500" text="Réaliser une invention majeure"/>
+    </Step>
+    <Affinity action="reading" bonus="25"/>
+    <Affinity action="research" bonus="25"/>
+    <Affinity action="programming" bonus="25"/>
+  </Aspiration>
+
+  <Aspiration id="community" name="Cœur de la communauté" color="#FFD06B" icon="community" min_age="teen"
+              bonus="sociable" reward="leader"
+              description="Rassembler les gens, rendre service et faire de son quartier un endroit où il fait bon vivre.">
+    <Step name="Le bon voisin">
+      <Goal type="relationship" kind="friend" count="3" points="100" text="Se faire 3 amis"/>
+      <Goal type="action" action="help_neighbor" count="3" points="100" text="Rendre service 3 fois"/>
+      <Goal type="skill" skill="charisma" level="2" points="100" text="Atteindre le niveau 2 en Charisme"/>
+    </Step>
+    <Step name="Rassembleur">
+      <Goal type="action" action="host_party" count="2" points="200" text="Organiser 2 fêtes"/>
+      <Goal type="friends" count="6" points="200" text="Avoir 6 amis"/>
+      <Goal type="action" action="volunteer" count="3" points="200" text="Faire du bénévolat 3 fois"/>
+    </Step>
+    <Step name="Voix du quartier">
+      <Goal type="skill" skill="charisma" level="6" points="300" text="Atteindre le niveau 6 en Charisme"/>
+      <Goal type="action" action="organize_event" count="1" points="300" text="Organiser un événement de quartier"/>
+      <Goal type="friends" count="12" points="300" text="Avoir 12 amis"/>
+    </Step>
+    <Step name="Leader">
+      <Goal type="skill" skill="charisma" level="10" points="500" text="Maîtriser le Charisme"/>
+      <Goal type="action" action="found_association" count="1" points="500" text="Fonder une association"/>
+      <Goal type="friends" count="20" points="500" text="Avoir 20 amis"/>
+    </Step>
+    <Affinity action="chat" bonus="25"/>
+    <Affinity action="help_neighbor" bonus="25"/>
+    <Affinity action="host_party" bonus="20"/>
+  </Aspiration>
+
+  <Aspiration id="explorer" name="Explorateur" color="#22C1C3" icon="explorer" min_age="teen"
+              bonus="adventurous" reward="globetrotter"
+              description="Voir du pays, découvrir d'autres cultures et revenir avec mille histoires.">
+    <Step name="Le goût de l'ailleurs">
+      <Goal type="visit" count="3" points="100" text="Visiter 3 lieux différents"/>
+      <Goal type="action" action="hike" count="2" points="100" text="Faire 2 randonnées"/>
+      <Goal type="action" action="take_photo" count="5" points="100" text="Prendre 5 photos"/>
+    </Step>
+    <Step name="Voyageur">
+      <Goal type="visit" count="6" points="200" text="Visiter 6 lieux différents"/>
+      <Goal type="skill" skill="photography" level="4" points="200" text="Atteindre le niveau 4 en Photographie"/>
+      <Goal type="action" action="try_local_food" count="3" points="200" text="Goûter 3 spécialités locales"/>
+    </Step>
+    <Step name="Citoyen du monde">
+      <Goal type="action" action="travel" count="2" points="300" text="Partir 2 fois en voyage"/>
+      <Goal type="friends" count="8" points="300" text="Se faire 8 amis en voyage"/>
+      <Goal type="skill" skill="photography" level="7" points="300" text="Atteindre le niveau 7 en Photographie"/>
+    </Step>
+    <Step name="Globe-trotter">
+      <Goal type="visit" count="12" points="500" text="Visiter 12 lieux différents"/>
+      <Goal type="action" action="travel" count="5" points="500" text="Partir 5 fois en voyage"/>
+      <Goal type="action" action="publish_travel_book" count="1" points="500" text="Publier un carnet de voyage"/>
+    </Step>
+    <Affinity action="hiking" bonus="25"/>
+    <Affinity action="travel" bonus="30"/>
+    <Affinity action="photography" bonus="20"/>
+  </Aspiration>
+</Aspirations>

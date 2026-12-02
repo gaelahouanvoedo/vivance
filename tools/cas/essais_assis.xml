@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vêtements en pose assise (capsules des jambes, SkinnedModel::setBodyCapsules) :
+     AfriLife.exe --essayage tools/cas/essais_assis.xml -> build/essayage/assis_*.png -->
+<Essayage>
+  <Essai id="assis_costume" sex="M" age="adult" skin="middleage_african_male" eyes="brown" hair="short02"
+         hair_color="#17130F" outfit="male_elegantsuit01" shoes="mindfront_shoes_oxford_male" anim="Sit" vues="pied assis" />
+  <Essai id="assis_costume_cravate" sex="M" age="young_adult" skin="young_mixed_male" eyes="brown" hair="short02"
+         hair_color="#2E2119" outfit="toigo_male_suit_tie_and_jacket" shoes="mindfront_shoes_oxford_male" anim="Sit" vues="pied assis" />
+  <Essai id="assis_manteau" sex="F" age="adult" skin="middleage_mixed_female" eyes="hazel" hair="bob01"
+         hair_color="#2E2119" outfit="punkduck_winter_coat" shoes="toigo_ballet_flats" anim="Sit" vues="pied assis" />
+</Essayage>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Mon entreprise (logique : sim/Ventures). Montants en centièmes d'ance.
+  - register_fee : immatriculation à la mairie ; start (par secteur) : premier local et premier stock. Les deux sont
+    payés par le gérant ; l'entreprise démarre avec un cinquième de start en caisse et un stock plein.
+  - Chaque soir à 20 h : ventes = daily x niveau x réputation x prix x stock x employés x week-end x saison (rainy)
+    x chance x gérant présent x publicité ; charges = marchandises (goods x ventes) + salaires + loyer (rent par
+    semaine x niveau).
+  - employee_weekly : salaire d'un employé par semaine (max_employees au plus) ; ads_cost : une semaine de publicité ;
+    restock_cost : 50 unités de stock ; expand_base : agrandir (x niveau, niveau 3 au plus) ;
+    bankrupt_days : jours de suite avec une caisse négative avant la faillite.
+  Textes : business.sector.<id>, business.sector.<id>.desc.
+-->
+<Business register_fee="50000" employee_weekly="25000" max_employees="5" ads_cost="20000" restock_cost="50000"
+          expand_base="1000000" bankrupt_days="5">
+  <Sector id="boutique"  icon="e470" start="300000"  daily="25000" goods="0.55" rent="15000" rainy="1.0"/>
+  <Sector id="maquis"    icon="e262" start="400000"  daily="35000" goods="0.5"  rent="20000" rainy="1.1"/>
+  <Sector id="salon"     icon="eae0" start="250000"  daily="20000" goods="0.3"  rent="12000" rainy="0.9"/>
+  <Sector id="couture"   icon="e6c8" start="200000"  daily="18000" goods="0.35" rent="10000" rainy="1.0"/>
+  <Sector id="transport" icon="e112" start="1500000" daily="80000" goods="0.6"  rent="30000" rainy="0.8"/>
+  <Sector id="studio"    icon="e10e" start="500000"  daily="30000" goods="0.25" rent="25000" rainy="1.0"/>
+</Business>

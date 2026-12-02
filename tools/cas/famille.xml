@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Critère de la phase 3 (docs/plan-beau-jeu.md) : une famille de 4 en gros plan qui donne envie. Mêmes personnages
+     avant / après chaque amélioration des personnages :
+     AfriLife.exe --essayage tools/cas/famille.xml -> build/essayage/famille_*.png -->
+<Essayage>
+  <Essai id="famille_pere" sex="M" age="adult" skin="middleage_african_male" eyes="brown" hair="short02" hair_color="#17130F"
+         top="toigo_basic_tucked_t-shirt" bottom="toigo_wool_pants" shoes="shoes03" />
+  <Essai id="famille_mere" sex="F" age="adult" skin="middleage_mixed_female" eyes="hazel" hair="bob01" hair_color="#2E2119"
+         top="mindfront_knitted_sweater_01" bottom="toigo_wool_pants" shoes="toigo_ballet_flats" />
+  <Essai id="famille_ado" sex="F" age="teen" skin="young_mixed_female" eyes="brown" hair="elvs_braid_bun" hair_color="#4A3426"
+         top="toigo_basic_tucked_t-shirt" bottom="cortu_jeans_shorts" shoes="culturalibre_sneakers" />
+  <Essai id="famille_enfant" sex="M" age="child" skin="young_african_male" eyes="black" hair="court_naturel" hair_color="#17130F"
+         top="toigo_basic_tucked_t-shirt" bottom="cortu_jeans_shorts" shoes="shoes06" />
+</Essayage>

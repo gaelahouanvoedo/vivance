@@ -1,0 +1,124 @@
+{
+ "house": "villa_corail",
+ "level_height": 3.0,
+ "parts": [
+  {
+   "file": "facade_0.glb",
+   "side": "front",
+   "level": 0,
+   "edge": {
+    "x": 12,
+    "z": 17,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "arriere_0.glb",
+   "side": "back",
+   "level": 0,
+   "edge": {
+    "x": 12,
+    "z": 4,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "gauche_0.glb",
+   "side": "left",
+   "level": 0,
+   "edge": {
+    "x": 9,
+    "z": 10,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "droite_0.glb",
+   "side": "right",
+   "level": 0,
+   "edge": {
+    "x": 15,
+    "z": 10,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "toit.glb",
+   "side": "roof",
+   "level": 0
+  },
+  {
+   "file": "auvent.glb",
+   "side": "decor",
+   "level": 0
+  },
+  {
+   "file": "jardin.glb",
+   "side": "decor",
+   "level": 0
+  },
+  {
+   "file": "portail.glb",
+   "side": "decor",
+   "level": 0,
+   "slide": [
+    -4.3,
+    0.0,
+    0.0
+   ],
+   "near": [
+    7.0,
+    20.0
+   ],
+   "radius": 2.6
+  },
+  {
+   "file": "cloison_0_v10_4-10.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 10,
+    "z": 7,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_v13_4-7.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 13,
+    "z": 5,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_h7_10-15.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 12,
+    "z": 7,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_h10_9-15.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 12,
+    "z": 10,
+    "h": true,
+    "level": 0
+   }
+  }
+ ]
+}

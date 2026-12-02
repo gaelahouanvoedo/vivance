@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Carrières (appli Emploi du téléphone) : horaires, jours travaillés (lun mar mer jeu ven sam dim), lieu de travail
+  (place : parcelle de neighborhoods.xml ; vide : lieu de travail hors écran, on y part et on disparaît), âges admis, icône (Phosphor, code hexadécimal) et échelons.
+  Un personnage travaille si save["sims"][i]["job"] vaut l'identifiant du métier ; sa progression est dans
+  save["sims"][i]["career"] : échelon, performance, avertissements, effort, jour d'embauche, congés.
+  - Level    : un échelon (salaire mensuel en centièmes d'ance). Textes : career.<id>.name, career.<id>.desc, career.<id>.level<n>.
+               Le salaire du mois est versé le dernier jour à 18 h, au prorata des jours réellement travaillés, au
+               taux de l'échelon atteint ce jour-là.
+  - commute  : minutes de trajet ; il quitte la maison ce temps avant l'embauche (taxi s'il peut le payer, sinon à pied).
+  - needs    : pendant qu'il est au travail, effets sur ses besoins (points par heure, en plus de leur baisse naturelle).
+               hunger:6 = la pause déjeuner (cantine, gargote du coin) : la faim ne baisse pas au travail.
+  - ages     : âges admis (les ados n'ont que des emplois du week-end).
+  - requires : compétences exigées à l'embauche (compétence:niveau sur 10, comme dans save["sims"][i]["skills"]) ;
+               sans requires, le métier est ouvert à tous. Les compétences s'apprennent dans l'appli Cours (certificat
+               courses.xml) et à l'université (licence le jour ; cours du soir pour les adultes, school.xml).
+  Embauche (sim/Recruiting) : on postule dans l'appli Emploi ; le recruteur répond plus tard (Hiring) : il embauche si
+  l'on a les compétences exigées, ou un diplôme du domaine (licence : 3e échelon ; formation du soir : 2e) ou le
+  certificat du cours lié (2e échelon) ; sinon il refuse en disant ce qui manque. On commence le lendemain.
+  Hiring : answer_min / answer_max = heures avant la réponse ; open / close = heures de bureau des recruteurs (une
+  réponse qui tombe en dehors arrive à l'ouverture suivante) ; keep = candidatures gardées dans l'historique.
+
+  Work : progression au travail, réglée ici.
+  - start_performance : performance d'un nouvel embauché (0 à 100) ; promote_at : une promotion à ce niveau
+    (la performance repart alors de after_promotion) ;
+  - chaque journée ajoute le gain de l'effort choisi (Effort) + mood x l'humeur au départ (-1 à 1) ;
+  - une journée qui fait baisser la performance sous warn_below vaut un avertissement ; warnings avertissements :
+    licenciement ; une promotion efface les avertissements ;
+  - leave_days : jours de congé payés par mois ; un arrêt maladie n'est pas payé et coûte sick_penalty points.
+-->
+<Careers>
+  <Hiring answer_min="3" answer_max="9" open="08:00" close="18:00" keep="8"/>
+  <Work start_performance="30" promote_at="100" after_promotion="20" warn_below="15" warnings="3" mood="8"
+        leave_days="1" sick_penalty="8">
+    <Effort id="relax"  gain="4"  needs="fun:0.5 energy:0.5"/>
+    <Effort id="normal" gain="9"/>
+    <Effort id="hard"   gain="15" needs="energy:-1.5 fun:-1"/>
+  </Work>
+
+  <Career id="employe_bureau" requires="office:3" name="Employé de bureau" place="" icon="e0ee" start="09:00" end="17:00"
+          days="lun mar mer jeu ven" commute="30" needs="hunger:3 bladder:2.75 social:2.5 fun:-0.5 energy:-0.5">
+    <Level pay="120000"/><Level pay="190000"/><Level pay="275000"/><Level pay="420000"/><Level pay="680000"/>
+  </Career>
+  <Career id="enseignant" requires="teaching:4" name="Enseignant" place="" icon="e600" start="08:00" end="16:00"
+          days="lun mar mer jeu ven" commute="30" needs="hunger:3 bladder:2.75 social:2.5 fun:-0.5 energy:-0.5">
+    <Level pay="150000"/><Level pay="240000"/><Level pay="300000"/><Level pay="380000"/><Level pay="480000"/>
+  </Career>
+  <Career id="vendeur_marche" name="Vendeur au marché" place="" icon="e470" start="07:00" end="15:00"
+          days="lun mar mer jeu ven sam" commute="30" needs="hunger:3 bladder:2.75 social:2.5 fun:-0.5 energy:-0.5">
+    <Level pay="90000"/><Level pay="160000"/><Level pay="220000"/><Level pay="350000"/><Level pay="550000"/>
+  </Career>
+  <Career id="serveur" name="Serveur" place="resto-plage" icon="e262" start="12:00" end="22:00"
+          days="mar mer jeu ven sam dim" commute="30" needs="hunger:3 bladder:2.75 social:2.5 fun:-0.5 energy:-0.5">
+    <Level pay="100000"/><Level pay="175000"/><Level pay="230000"/><Level pay="320000"/><Level pay="500000"/>
+  </Career>
+  <Career id="agent_municipal" requires="office:2" name="Agent municipal" place="" icon="e0b4" start="08:00" end="16:30"
+          days="lun mar mer jeu ven" commute="30" needs="hunger:3 bladder:2.75 social:2.5 fun:-0.5 energy:-0.5">
+    <Level pay="150000"/><Level pay="230000"/><Level pay="300000"/><Level pay="400000"/><Level pay="600000"/>
+  </Career>
+  <Career id="technicien" requires="tech:4" name="Technicien en électronique" place="" icon="e1e0" start="10:00" end="19:00"
+          days="mar mer jeu ven sam" commute="30" needs="hunger:3 bladder:2.75 social:2 fun:-0.5 energy:-0.5">
+    <Level pay="130000"/><Level pay="210000"/><Level pay="290000"/><Level pay="380000"/><Level pay="520000"/>
+  </Career>
+  <Career id="agent_aeroport" requires="service:2" name="Agent d'aéroport" place="" icon="e5d6" start="06:00" end="14:00"
+          days="lun mar mer jeu ven" commute="40" needs="hunger:3 bladder:2.75 social:2.5 fun:-0.5 energy:-0.75">
+    <Level pay="180000"/><Level pay="250000"/><Level pay="350000"/><Level pay="480000"/><Level pay="800000"/>
+  </Career>
+  <Career id="coach_sportif" requires="fitness:4" name="Coach sportif" place="gym" icon="e0b6" start="07:00" end="15:00"
+          days="mer jeu ven sam dim" commute="30" needs="hunger:3 bladder:2.75 social:2.5 fun:0 energy:-1.5 hygiene:-1.5">
+    <Level pay="110000"/><Level pay="180000"/><Level pay="250000"/><Level pay="340000"/><Level pay="450000"/>
+  </Career>
+  <Career id="bibliothecaire" requires="office:2" name="Bibliothécaire" place="bibliotheque" icon="e0e6" start="09:00" end="17:00"
+          days="lun mar mer jeu ven" commute="30" needs="hunger:3 bladder:2.75 social:1.5 fun:0 energy:-0.5">
+    <Level pay="120000"/><Level pay="180000"/><Level pay="240000"/><Level pay="320000"/><Level pay="420000"/>
+  </Career>
+  <Career id="ado_rayons" name="Mise en rayon (week-end)" place="" icon="e41e" start="09:00" end="14:00"
+          days="sam dim" commute="20" ages="teen" needs="hunger:3 bladder:2.75 social:2 fun:-0.5 energy:-0.75">
+    <Level pay="40000"/><Level pay="55000"/><Level pay="70000"/>
+  </Career>
+  <Career id="ado_restaurant" name="Aide au restaurant (week-end)" place="resto-jardin" icon="e764" start="11:00" end="16:00"
+          days="sam dim" commute="20" ages="teen" needs="hunger:3 bladder:2.75 social:2.5 fun:-0.5 energy:-0.75 hygiene:-1">
+    <Level pay="35000"/><Level pay="50000"/><Level pay="65000"/>
+  </Career>
+</Careers>

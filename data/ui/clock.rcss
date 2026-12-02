@@ -1,0 +1,21 @@
+/* horloge du jeu (haut gauche, à côté du logo) */
+#clock {
+    position: absolute; left: 64dp; top: 10dp; padding: 6dp 8dp 6dp 12dp; display: flex; flex-direction: row;
+    align-items: center; gap: 10dp; animation: 0.35s cubic-out slide-in-down; z-index: 5;
+}
+.clock-time { font-size: 19dp; font-weight: 900; color: #392C43; line-height: 22dp; }
+.clock-date { font-size: 9dp; font-weight: 800; color: #8A5FAE; }
+.clock-weather { font-size: 9dp; font-weight: 800; color: #C07A3E; }
+.speeds { display: flex; flex-direction: row; gap: 3dp; }
+.speed {
+    position: relative; width: 26dp; height: 26dp; line-height: 26dp; border-radius: 13dp; text-align: center;
+    font-size: 12dp; color: #8A5FAE; background-color: #F7F1FB; cursor: pointer;
+    transition: background-color transform 0.15s cubic-out;
+}
+.speed:hover { background-color: #EFE4F7; transform: scale(1.08); }
+.speed.active { background-color: #A77BC4; color: #FFFFFF; }
+.speed-tip {
+    display: none; position: absolute; left: -30dp; top: 30dp; width: 86dp; height: 18dp; line-height: 18dp; z-index: 20;
+    background-color: #392C43; color: #FFFFFF; border-radius: 6dp; font-size: 8dp; font-weight: 800;
+}
+.speed:hover .speed-tip { display: block; }

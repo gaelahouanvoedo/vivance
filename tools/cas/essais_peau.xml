@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Photos de contrôle des personnages réalistes (peau, yeux, visage) : AfriLife.exe --essayage tools/cas/essais_peau.xml
+     -> build/essayage/peau_*.png. Mêmes personnages avant / après chaque étape du chantier « personnages réalistes ». -->
+<Essayage>
+  <Essai id="peau_af_f" sex="F" age="young_adult" skin="young_african_female" eyes="brown" hair="court_naturel" top="mindfront_tank_top_01" />
+  <Essai id="peau_ca_m" sex="M" age="adult" skin="middleage_caucasian_male" eyes="blue" hair="court_naturel" />
+  <Essai id="peau_as_f" sex="F" age="elder" skin="old_asian_female" eyes="black" hair="court_naturel" top="mindfront_tank_top_01" />
+  <Essai id="peau_mx_m" sex="M" age="young_adult" skin="young_mixed_male" eyes="hazel" hair="afro_naturel" />
+</Essayage>

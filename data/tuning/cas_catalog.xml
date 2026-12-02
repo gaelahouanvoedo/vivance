@@ -1,0 +1,429 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CasCatalog>
+  <BodySet id="f_baby" sex="F" age="baby" folder="cas/f_baby" height_cm="64.5" />
+  <BodySet id="f_child" sex="F" age="child" folder="cas/f_child" height_cm="107.5" />
+  <BodySet id="f_teen" sex="F" age="teen" folder="cas/f_teen" height_cm="136.1" />
+  <BodySet id="f_young_adult" sex="F" age="young_adult" folder="cas/f_young_adult" height_cm="151.7" />
+  <BodySet id="f_adult" sex="F" age="adult" folder="cas/f_adult" height_cm="158.6" />
+  <BodySet id="f_elder" sex="F" age="elder" folder="cas/f_elder" height_cm="158.0" />
+  <BodySet id="m_baby" sex="M" age="baby" folder="cas/m_baby" height_cm="65.0" />
+  <BodySet id="m_child" sex="M" age="child" folder="cas/m_child" height_cm="114.2" />
+  <BodySet id="m_teen" sex="M" age="teen" folder="cas/m_teen" height_cm="146.9" />
+  <BodySet id="m_young_adult" sex="M" age="young_adult" folder="cas/m_young_adult" height_cm="164.6" />
+  <BodySet id="m_adult" sex="M" age="adult" folder="cas/m_adult" height_cm="172.1" />
+  <BodySet id="m_elder" sex="M" age="elder" folder="cas/m_elder" height_cm="170.7" />
+  <Category id="bottom">
+    <Item id="cortu_jeans_shorts" label="Short en jean" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/bottom_cortu_jeans_shorts.png" />
+    <Item id="toigo_wool_pants" label="Pantalon en laine" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/bottom_toigo_wool_pants.png" />
+    <Item id="punkduck_female_short_jeans" label="Short" sex="F" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/bottom_punkduck_female_short_jeans.png" />
+    <Item id="cortu_cargo_pants" label="Pantalon cargo" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_cortu_cargo_pants.png" />
+    <Item id="toigo_harem_pants" label="Sarouel" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_toigo_harem_pants.png" />
+    <Item id="toigo_long_full_skirt" label="Jupe longue" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_toigo_long_full_skirt.png" />
+    <Item id="toigo_tiered_skirt" label="Jupe à volants" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_toigo_tiered_skirt.png" />
+    <Item id="punkduck_female_tight_jeans" label="Jean slim" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_punkduck_female_tight_jeans.png" />
+    <Item id="elvs_jeans_straight_leg" label="Jean droit" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_jeans_straight_leg.png" />
+    <Item id="punkduck_jeans_skirt" label="Jupe en jean" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_punkduck_jeans_skirt.png" />
+    <Item id="toigo_tiered_mini_skirt" label="Mini-jupe à volants" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_toigo_tiered_mini_skirt.png" />
+    <Item id="mindfront_female_trousers_1" label="Pantalon" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_mindfront_female_trousers_1.png" />
+    <Item id="elvs_gored_midi_skirt" label="Jupe midi" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_gored_midi_skirt.png" />
+    <Item id="elvs_pencil_skirt" label="Jupe crayon" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/bottom_elvs_pencil_skirt.png" />
+    <Item id="elvs_male_trouser_short_1" label="Bermuda" sex="M" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_male_trouser_short_1.png" />
+    <Item id="punkduck_male_classic_jeans" label="Jean classique" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_punkduck_male_classic_jeans.png" />
+    <Item id="mindfront_male_trousers_1" label="Pantalon chino" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_mindfront_male_trousers_1.png" />
+    <Item id="elvs_male_trouser" label="Pantalon de ville" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_male_trouser.png" />
+    <Item id="swim_trunks" label="Short de bain" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_swim_trunks.png" occasion="swim" />
+    <Item id="uniform_skirt" label="Jupe d'uniforme" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_uniform_skirt.png" occasion="school" />
+    <Item id="uniform_trousers" label="Pantalon d'uniforme" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/bottom_uniform_trousers.png" occasion="school" />
+    <Item id="mindfront_male_trousers_2" label="Pantalon droit" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_mindfront_male_trousers_2.png" />
+    <Item id="elvs_jeans_bootcut" label="Jean bootcut" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_jeans_bootcut.png" />
+    <Item id="elvs_male_trouser_with_chain" label="Pantalon à chaîne" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_male_trouser_with_chain.png" />
+    <Item id="elvs_disco_pants_single_ruffles" label="Pantalon disco à volant" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_disco_pants_single_ruffles.png" />
+    <Item id="elvs_disco_pants_double_ruffles" label="Pantalon disco à deux volants" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_disco_pants_double_ruffles.png" />
+    <Item id="elvs_disco_pants_skinny" label="Pantalon disco slim" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_disco_pants_skinny.png" />
+    <Item id="elvs_gored_elephant_pants" label="Pantalon pattes d'éléphant" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_gored_elephant_pants.png" />
+    <Item id="elvs_male_trouser_short_2" label="Short de ville" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_male_trouser_short_2.png" />
+    <Item id="elvs_retro_girly_shorts1" label="Short rétro à nœud" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_retro_girly_shorts1.png" />
+    <Item id="mindfront_male_swimming_trunks_01" label="Short de bain uni" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_mindfront_male_swimming_trunks_01.png" occasion="swim" />
+    <Item id="mindfront_male_swimming_trunks_02" label="Short de bain à bandes" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_mindfront_male_swimming_trunks_02.png" occasion="swim" />
+    <Item id="mindfront_male_swimming_trunks_03" label="Short de bain imprimé" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_mindfront_male_swimming_trunks_03.png" occasion="swim" />
+    <Item id="elvs_male_swim_shorts1" label="Short de surf" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_male_swim_shorts1.png" occasion="swim" />
+    <Item id="toigo_skirt_with_lace_ruffle" label="Jupe à volant de dentelle" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_toigo_skirt_with_lace_ruffle.png" />
+    <Item id="punkduck_retro_polka_dot_skirt" label="Jupe rétro à pois" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_punkduck_retro_polka_dot_skirt.png" />
+    <Item id="elvs_disco_mini_skirt" label="Mini-jupe disco" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/bottom_elvs_disco_mini_skirt.png" />
+    <Item id="elvs_asymmetrical_skirt" label="Jupe asymétrique" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_asymmetrical_skirt.png" />
+    <Item id="mtknife_low_mini_skirt" label="Mini-jupe taille basse" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/bottom_mtknife_low_mini_skirt.png" />
+    <Item id="punkduck_black_mini_skirt" label="Mini-jupe noire" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_punkduck_black_mini_skirt.png" />
+    <Item id="mtknife_pleated_mini_skirt" label="Mini-jupe plissée" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_mtknife_pleated_mini_skirt.png" />
+    <Item id="elvs_pleated_plaid_mini_skirt" label="Jupe plissée écossaise" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_pleated_plaid_mini_skirt.png" />
+    <Item id="punkduck_bikini02_slip" label="Bas de bikini" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_punkduck_bikini02_slip.png" occasion="swim" />
+    <Item id="punkduck_bandeau_bikini_slip" label="Bas de bikini bandeau" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_punkduck_bandeau_bikini_slip.png" occasion="swim" />
+    <Item id="punkduck_brazilian_bikini_slip" label="Bas de bikini brésilien" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/bottom_punkduck_brazilian_bikini_slip.png" occasion="swim" />
+    <Item id="punkduck_frill_bikini_bottom" label="Bas de bikini à volants" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/bottom_punkduck_frill_bikini_bottom.png" occasion="swim" />
+    <Item id="elvs_swimwear_micro_shorts" label="Shorty de bain" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_swimwear_micro_shorts.png" occasion="swim" />
+    <Item id="punkduck_sport_briefs" label="Shorty de sport" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_punkduck_sport_briefs.png" />
+    <Item id="elvs_crude_bootyshorts" label="Mini-short" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/bottom_elvs_crude_bootyshorts.png" />
+  </Category>
+  <Category id="brows">
+    <Item id="eyebrow001" label="Sourcils 1" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/brows_eyebrow001.png" />
+    <Item id="eyebrow002" label="Sourcils 2" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/brows_eyebrow002.png" />
+    <Item id="eyebrow003" label="Sourcils 3" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/brows_eyebrow003.png" />
+    <Item id="eyebrow004" label="Sourcils 4" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/brows_eyebrow004.png" />
+    <Item id="eyebrow005" label="Sourcils 5" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/brows_eyebrow005.png" />
+    <Item id="eyebrow006" label="Sourcils 6" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/brows_eyebrow006.png" />
+    <Item id="eyebrow007" label="Sourcils 7" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/brows_eyebrow007.png" />
+    <Item id="eyebrow008" label="Sourcils 8" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/brows_eyebrow008.png" />
+    <Item id="eyebrow009" label="Sourcils 9" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/brows_eyebrow009.png" />
+    <Item id="eyebrow010" label="Sourcils 10" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/brows_eyebrow010.png" />
+    <Item id="eyebrow011" label="Sourcils 11" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/brows_eyebrow011.png" />
+    <Item id="eyebrow012" label="Sourcils 12" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/brows_eyebrow012.png" />
+  </Category>
+  <Category id="hair">
+    <Item id="afro_naturel" label="Afro naturel" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hair_afro_naturel.png" />
+    <Item id="court_naturel" label="Court naturel" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hair_court_naturel.png" />
+    <Item id="afro01" label="Afro" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hair_afro01.png" />
+    <Item id="bob01" label="Carré" sex="F" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hair_bob01.png" />
+    <Item id="bob02" label="Carré lisse" sex="F" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hair_bob02.png" />
+    <Item id="short01" label="Courts I" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hair_short01.png" />
+    <Item id="elvs_micky_afro" label="Afro bouclé" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_micky_afro.png" />
+    <Item id="o4saken_curly01" label="Boucles" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hair_o4saken_curly01.png" />
+    <Item id="braid01" label="Tresse" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_braid01.png" />
+    <Item id="long01" label="Longs" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_long01.png" />
+    <Item id="ponytail01" label="Queue-de-cheval" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_ponytail01.png" />
+    <Item id="toigo_blunt_bob" label="Carré net" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_toigo_blunt_bob.png" />
+    <Item id="toigo_blunt_bob_with_bangs" label="Carré frange" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_toigo_blunt_bob_with_bangs.png" />
+    <Item id="toigo_curled_under_bob" label="Carré bouclé" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_toigo_curled_under_bob.png" />
+    <Item id="elvs_reverse_french_braid_bun" label="Chignon tressé" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_reverse_french_braid_bun.png" />
+    <Item id="cortu_short_messy_hair" label="Courts décoiffés" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_cortu_short_messy_hair.png" />
+    <Item id="culturalibre_hair_05" label="Mi-longs" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_culturalibre_hair_05.png" />
+    <Item id="culturalibre_hair_06" label="Courts dégradés" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_culturalibre_hair_06.png" />
+    <Item id="o4saken_long01" label="Longs lisses" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_o4saken_long01.png" />
+    <Item id="elvs_braided_rows" label="Tresses plaquées" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_braided_rows.png" />
+    <Item id="elvs_wavy_bob" label="Carré ondulé" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_wavy_bob.png" />
+    <Item id="elvs_inverted_curly_bob" label="Carré frisé" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_inverted_curly_bob.png" />
+    <Item id="elvs_braid_bun" label="Chignon natté" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_braid_bun.png" />
+    <Item id="toigo_inverted_bob" label="Carré plongeant" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_toigo_inverted_bob.png" />
+    <Item id="faydaen_hair_1" label="Mèches" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_faydaen_hair_1.png" />
+    <Item id="elvs_hazel_hair" label="Longs ondulés" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_hazel_hair.png" />
+    <Item id="short02" label="Courts II" sex="M" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hair_short02.png" />
+    <Item id="short03" label="Courts III" sex="M" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hair_short03.png" />
+    <Item id="short04" label="Courts IV" sex="M" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hair_short04.png" />
+    <Item id="elvs_maxwell_hair" label="Courts texturés" sex="M" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_maxwell_hair.png" />
+    <Item id="elvs_short_side_do" label="Raie sur le côté" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_short_side_do.png" />
+    <Item id="elvs_daisy_hair" label="Longs raides" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_daisy_hair.png" />
+    <Item id="toigo_curled_under_bob_with_bangs" label="Carré bouclé frange" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_toigo_curled_under_bob_with_bangs.png" />
+    <Item id="toigo_inverted_bob_with_bangs" label="Carré plongeant frange" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_toigo_inverted_bob_with_bangs.png" />
+    <Item id="cortu_straight_bangs" label="Longs à frange" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_cortu_straight_bangs.png" />
+    <Item id="cortu_shaggy_green_hair" label="Dégradé effilé" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_cortu_shaggy_green_hair.png" />
+    <Item id="cortu_strawberry_cloud_hair" label="Couettes bouffantes" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_cortu_strawberry_cloud_hair.png" />
+    <Item id="elvs_lady_hippy_hair" label="Longs avec bandeau" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_lady_hippy_hair.png" />
+    <Item id="elvs_island_princess_hair" label="Très longs" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_island_princess_hair.png" />
+    <Item id="elvs_short_daisy_hair" label="Mi-longs raides" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_short_daisy_hair.png" />
+    <Item id="elvs_50s_updo" label="Chignon rétro" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/hair_elvs_50s_updo.png" />
+    <Item id="elvs_adrienne_hair" label="Longs raie de côté" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_adrienne_hair.png" />
+    <Item id="elvs_lara_hair" label="Natte" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_lara_hair.png" />
+    <Item id="elvs_keylth_hair" label="Mi-longs décoiffés" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_keylth_hair.png" />
+    <Item id="elvs_ashley_may_hair" label="Courts dégradés" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_ashley_may_hair.png" />
+    <Item id="elvs_grump_hair" label="Mèche rabattue" sex="M" ages="adult elder" thumb="cas/thumbs/hair_elvs_grump_hair.png" />
+    <Item id="elvs_that_80s_babe_hair" label="Longs années 80" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_that_80s_babe_hair.png" />
+    <Item id="elvs_katherine_hair" label="Courts asymétriques" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_elvs_katherine_hair.png" />
+    <Item id="o4saken_chinesebob01" label="Carré à frange droite" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_o4saken_chinesebob01.png" />
+    <Item id="culturalibre_hair_13" label="Queue haute effilée" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_culturalibre_hair_13.png" />
+    <Item id="culturalibre_hair_14" label="Courts arrondis" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_culturalibre_hair_14.png" />
+    <Item id="culturalibre_hair_17" label="Longs en vagues" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/hair_culturalibre_hair_17.png" />
+    <Item id="culturalibre_hair_18" label="Longs à frange droite" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/hair_culturalibre_hair_18.png" />
+  </Category>
+  <Category id="hat">
+    <Item id="mindfront_knitted_hat_01" label="Bonnet tricoté" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hat_mindfront_knitted_hat_01.png" />
+    <Item id="mindfront_fishing_hat_01" label="Bob" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/hat_mindfront_fishing_hat_01.png" />
+    <Item id="elvs_slouchy_beanie1" label="Bonnet ample" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/hat_elvs_slouchy_beanie1.png" />
+    <Item id="fedora01" label="Fedora" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/hat_fedora01.png" />
+    <Item id="fedora_cocked" label="Fedora incliné" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/hat_fedora_cocked.png" />
+    <Item id="aethelraed_unraed_cloche_hat" label="Chapeau cloche" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/hat_aethelraed_unraed_cloche_hat.png" />
+    <Item id="elvs_male_flat_cap1" label="Casquette plate" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/hat_elvs_male_flat_cap1.png" />
+  </Category>
+  <Category id="outfit">
+    <Item id="female_casualsuit01" label="Jean &amp; tee-shirt" sex="F" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/outfit_female_casualsuit01.png" />
+    <Item id="female_casualsuit02" label="Short &amp; tee-shirt" sex="F" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/outfit_female_casualsuit02.png" />
+    <Item id="female_sportsuit01" label="Tenue de sport" sex="F" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/outfit_female_sportsuit01.png" />
+    <Item id="toigo_shift_dress" label="Robe droite" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_shift_dress.png" />
+    <Item id="toigo_camisole_dress_with_full_skirt" label="Robe à bretelles" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_camisole_dress_with_full_skirt.png" />
+    <Item id="toigo_dress_with_tiered_skirt" label="Robe à volants" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_dress_with_tiered_skirt.png" />
+    <Item id="elvs_simple_60s_dress" label="Robe années 60" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_simple_60s_dress.png" />
+    <Item id="female_elegantsuit01" label="Chemise &amp; jupe" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_female_elegantsuit01.png" />
+    <Item id="toigo_halter_dress_knee_length" label="Robe dos nu" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_halter_dress_knee_length.png" />
+    <Item id="toigo_keyhole_neck_dress" label="Robe col goutte" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_keyhole_neck_dress.png" />
+    <Item id="toigo_halter_dress_midi" label="Robe midi" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_halter_dress_midi.png" />
+    <Item id="elvs_simple_fashion_dress_1" label="Robe simple" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_simple_fashion_dress_1.png" />
+    <Item id="elvs_simple_fashion_dress_2" label="Robe fluide" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_simple_fashion_dress_2.png" />
+    <Item id="elvs_halter_dress_long" label="Robe longue" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_halter_dress_long.png" />
+    <Item id="toigo_female_suit" label="Tailleur" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_toigo_female_suit.png" />
+    <Item id="male_casualsuit01" label="Décontracté I" sex="M" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/outfit_male_casualsuit01.png" />
+    <Item id="male_casualsuit02" label="Décontracté II" sex="M" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/outfit_male_casualsuit02.png" />
+    <Item id="male_casualsuit03" label="Décontracté III" sex="M" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/outfit_male_casualsuit03.png" />
+    <Item id="male_casualsuit04" label="Décontracté IV" sex="M" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/outfit_male_casualsuit04.png" />
+    <Item id="male_casualsuit05" label="Décontracté V" sex="M" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/outfit_male_casualsuit05.png" />
+    <Item id="male_casualsuit06" label="Décontracté VI" sex="M" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/outfit_male_casualsuit06.png" />
+    <Item id="male_elegantsuit01" label="Costume" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_male_elegantsuit01.png" />
+    <Item id="toigo_male_suit_tie_and_jacket" label="Costume cravate" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_male_suit_tie_and_jacket.png" />
+    <Item id="male_worksuit01" label="Tenue de travail" sex="M" ages="young_adult adult elder" thumb="cas/thumbs/outfit_male_worksuit01.png" />
+    <Item id="toigo_male_suit_3" label="Costume trois pièces" sex="M" ages="young_adult adult elder" thumb="cas/thumbs/outfit_toigo_male_suit_3.png" />
+    <Item id="costume_croise_vert" label="Costume croisé vert" sex="M" ages="young_adult adult elder" thumb="cas/thumbs/outfit_costume_croise_vert.png" />
+    <Item id="toigo_male_suit_3_brown" label="Costume trois pièces marron" sex="M" ages="young_adult adult elder" thumb="cas/thumbs/outfit_toigo_male_suit_3_brown.png" />
+    <Item id="swimsuit_onepiece" label="Maillot une pièce" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/outfit_swimsuit_onepiece.png" occasion="swim" />
+    <Item id="toigo_m_suit_01_gold_tie" label="Costume cravate dorée" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_m_suit_01_gold_tie.png" />
+    <Item id="punkduck_evening_gown" label="Robe du soir" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_punkduck_evening_gown.png" />
+    <Item id="toigo_bodice_dress_with_lace_ruffle_skirt" label="Robe à jupon de dentelle" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_bodice_dress_with_lace_ruffle_skirt.png" />
+    <Item id="toigo_halter_dress_with_fluted_skirt" label="Robe dos nu évasée" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_halter_dress_with_fluted_skirt.png" />
+    <Item id="toigo_strapless_ruffle_top_dress" label="Robe bustier à volants" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_strapless_ruffle_top_dress.png" />
+    <Item id="toigo_cut_out_dress" label="Robe ajourée" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_toigo_cut_out_dress.png" />
+    <Item id="aethelraed_flapper_dress" label="Robe charleston" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_aethelraed_flapper_dress.png" />
+    <Item id="mindfront_kimono" label="Kimono" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_kimono.png" />
+    <Item id="elvs_fringe_off_shoulder_dress" label="Robe à franges épaules nues" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_fringe_off_shoulder_dress.png" />
+    <Item id="elvs_fringe_hippy_dress" label="Robe bohème à franges" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_fringe_hippy_dress.png" />
+    <Item id="elvs_fringe_leather_dress" label="Robe en cuir à franges" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_elvs_fringe_leather_dress.png" />
+    <Item id="elvs_halter_dress_knee_length" label="Robe dos nu genou" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_halter_dress_knee_length.png" />
+    <Item id="elvs_halter_dress_tiered" label="Robe dos nu à étages" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_halter_dress_tiered.png" />
+    <Item id="elvs_halter_dress_mini" label="Robe dos nu courte" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_elvs_halter_dress_mini.png" />
+    <Item id="elvs_double_handkerchief_halter_dress" label="Robe mouchoir" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_double_handkerchief_halter_dress.png" />
+    <Item id="elvs_frilled_party_dress" label="Robe de fête à volants" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_frilled_party_dress.png" />
+    <Item id="elvs_crochet_baby_doll" label="Robe babydoll au crochet" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_crochet_baby_doll.png" />
+    <Item id="elvs_fashion_stylized_qipoa" label="Robe à col mao" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_fashion_stylized_qipoa.png" />
+    <Item id="elvs_sarong_cover_up" label="Paréo" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_sarong_cover_up.png" />
+    <Item id="elvs_goddess_dress1" label="Robe drapée 1" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_elvs_goddess_dress1.png" />
+    <Item id="elvs_goddess_dress2" label="Robe drapée 2" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_elvs_goddess_dress2.png" />
+    <Item id="elvs_goddess_dress3" label="Robe drapée 3" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_elvs_goddess_dress3.png" />
+    <Item id="elvs_goddess_dress4" label="Robe drapée 4" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_elvs_goddess_dress4.png" />
+    <Item id="elvs_goddess_dress5" label="Robe drapée 5" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_elvs_goddess_dress5.png" />
+    <Item id="elvs_goddess_dress6" label="Robe drapée 6" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_elvs_goddess_dress6.png" />
+    <Item id="elvs_goddess_dress7" label="Robe drapée 7" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_elvs_goddess_dress7.png" />
+    <Item id="elvs_goddess_dress8" label="Robe drapée 8" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_elvs_goddess_dress8.png" />
+    <Item id="mindfront_f_dress_01" label="Robe 1" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_f_dress_01.png" />
+    <Item id="mindfront_f_dress_02" label="Robe 2" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_f_dress_02.png" />
+    <Item id="mindfront_f_dress_03" label="Robe 3" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_f_dress_03.png" />
+    <Item id="mindfront_f_dress_04" label="Robe 4" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_f_dress_04.png" />
+    <Item id="mindfront_f_dress_05" label="Robe 5" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_f_dress_05.png" />
+    <Item id="mindfront_f_dress_06" label="Robe 6" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_f_dress_06.png" />
+    <Item id="mindfront_f_dress_07" label="Robe 7" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_f_dress_07.png" />
+    <Item id="mindfront_f_dress_08" label="Robe 8" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_f_dress_08.png" />
+    <Item id="mindfront_f_dress_09" label="Robe 9" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_f_dress_09.png" />
+    <Item id="mindfront_f_dress_10" label="Robe 10" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_f_dress_10.png" />
+    <Item id="mindfront_f_dress_11" label="Robe 11" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_f_dress_11.png" />
+    <Item id="punkduck_middle_length_qipao" label="Robe à col mao mi-longue" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_punkduck_middle_length_qipao.png" />
+    <Item id="punkduck_black_cocktail_dress" label="Robe de cocktail noire" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_punkduck_black_cocktail_dress.png" />
+    <Item id="punkduck_tube_dress" label="Robe tube" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_punkduck_tube_dress.png" />
+    <Item id="punkduck_figure_skating_dress" label="Robe de patinage" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/outfit_punkduck_figure_skating_dress.png" />
+    <Item id="mindfront_ballet_dress_the_swan" label="Tutu de danse" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_ballet_dress_the_swan.png" />
+    <Item id="punkduck_medieval_dress" label="Robe médiévale" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_punkduck_medieval_dress.png" />
+    <Item id="punkduck_winter_coat" label="Manteau d'hiver" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_punkduck_winter_coat.png" />
+    <Item id="mindfront_f_one-piece_swimsuit_01" label="Maillot une pièce uni" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_f_one-piece_swimsuit_01.png" occasion="swim" />
+    <Item id="punkduck_one_piece_bikini01" label="Maillot une pièce échancré" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_punkduck_one_piece_bikini01.png" occasion="swim" />
+    <Item id="elvs_vintage_swimwear1_50s_strapless" label="Maillot rétro bustier" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_elvs_vintage_swimwear1_50s_strapless.png" occasion="swim" />
+    <Item id="mindfront_bikini_01" label="Bikini" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_bikini_01.png" occasion="swim" />
+    <Item id="elvs_all_tied_up_bikini" label="Bikini noué" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_elvs_all_tied_up_bikini.png" occasion="swim" />
+    <Item id="punkduck_halterneck_romper" label="Combishort dos nu" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_punkduck_halterneck_romper.png" />
+    <Item id="toigo_female_double-breasted_suit" label="Tailleur croisé" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_toigo_female_double-breasted_suit.png" />
+    <Item id="toigo_female_suit_2" label="Tailleur pantalon" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/outfit_toigo_female_suit_2.png" />
+    <Item id="toigo_male_double-breasted_suit" label="Costume croisé" sex="M" ages="young_adult adult elder" thumb="cas/thumbs/outfit_toigo_male_double-breasted_suit.png" />
+    <Item id="toigo_suit_with_dinner_jacket" label="Smoking" sex="M" ages="young_adult adult elder" thumb="cas/thumbs/outfit_toigo_suit_with_dinner_jacket.png" />
+    <Item id="toigo_suit_with_jacket_and_bowtie" label="Costume nœud papillon" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_suit_with_jacket_and_bowtie.png" />
+    <Item id="toigo_suit_with_jacket_and_bowtie_blue_and_gold" label="Costume nœud papillon bleu et or" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_suit_with_jacket_and_bowtie_blue_and_gold.png" />
+    <Item id="toigo_suit_with_jacket_and_bowtie_blue_and_red" label="Costume nœud papillon bleu et rouge" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_suit_with_jacket_and_bowtie_blue_and_red.png" />
+    <Item id="toigo_suit_with_jacket_and_bowtie_brown" label="Costume nœud papillon brun" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_suit_with_jacket_and_bowtie_brown.png" />
+    <Item id="mindfront_m_suit_01" label="Costume moderne" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_mindfront_m_suit_01.png" />
+    <Item id="toigo_m_suit_01_purple_tie" label="Costume cravate violette" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_m_suit_01_purple_tie.png" />
+    <Item id="toigo_m_suit_01_red_tie_with_black_shirt" label="Costume chemise noire" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/outfit_toigo_m_suit_01_red_tie_with_black_shirt.png" />
+    <Item id="culturalibre_male_sport_suit" label="Survêtement" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/outfit_culturalibre_male_sport_suit.png" />
+    <Item id="culturalibre_male_sport_suit_red" label="Survêtement rouge" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/outfit_culturalibre_male_sport_suit_red.png" />
+    <Item id="culturalibre_male_sport_suit_comic" label="Survêtement imprimé" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/outfit_culturalibre_male_sport_suit_comic.png" />
+  </Category>
+  <Category id="shoes">
+    <Item id="shoes01" label="Chaussures 1" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/shoes_shoes01.png" />
+    <Item id="shoes02" label="Chaussures 2" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/shoes_shoes02.png" />
+    <Item id="shoes03" label="Chaussures 3" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/shoes_shoes03.png" />
+    <Item id="shoes04" label="Chaussures 4" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/shoes_shoes04.png" />
+    <Item id="shoes05" label="Chaussures 5" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/shoes_shoes05.png" />
+    <Item id="shoes06" label="Chaussures 6" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/shoes_shoes06.png" />
+    <Item id="toigo_ballet_flats" label="Ballerines" sex="F" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/shoes_toigo_ballet_flats.png" />
+    <Item id="toigo_mj_cloth_shoes" label="Babies en toile" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/shoes_toigo_mj_cloth_shoes.png" />
+    <Item id="punkduck_comfortable_sneakers" label="Baskets confort" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/shoes_punkduck_comfortable_sneakers.png" />
+    <Item id="toigo_flats" label="Chaussures plates" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/shoes_toigo_flats.png" />
+    <Item id="culturalibre_sneakers" label="Baskets" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/shoes_culturalibre_sneakers.png" />
+    <Item id="punkduck_winter_boots" label="Bottes d'hiver" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/shoes_punkduck_winter_boots.png" />
+    <Item id="toigo_ankle_boots_female" label="Bottines" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/shoes_toigo_ankle_boots_female.png" />
+    <Item id="mindfront_shoes_oxford_female" label="Richelieus" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/shoes_mindfront_shoes_oxford_female.png" />
+    <Item id="punkduck_female_half-boots" label="Demi-bottes" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/shoes_punkduck_female_half-boots.png" />
+    <Item id="elvs_male_flip_flop_sandals1" label="Tongs" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/shoes_elvs_male_flip_flop_sandals1.png" />
+    <Item id="toigo_ankle_boots_male" label="Bottines" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/shoes_toigo_ankle_boots_male.png" />
+    <Item id="mindfront_shoes_oxford_male" label="Richelieus" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/shoes_mindfront_shoes_oxford_male.png" />
+    <Item id="elvs_zombie_killer_sneakers" label="Baskets montantes" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/shoes_elvs_zombie_killer_sneakers.png" />
+    <Item id="mindfront_shoes_monk_strap_male" label="Chaussures à boucle" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/shoes_mindfront_shoes_monk_strap_male.png" />
+    <Item id="mindfront_shoes_monk_strap_female" label="Chaussures à boucle" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/shoes_mindfront_shoes_monk_strap_female.png" />
+    <Item id="elvs_flatshoe_bow1" label="Ballerines à nœud" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/shoes_elvs_flatshoe_bow1.png" />
+    <Item id="elvs_flatshoe_gemmed1" label="Ballerines à strass" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/shoes_elvs_flatshoe_gemmed1.png" />
+    <Item id="elvs_flatshoe_pointy1" label="Ballerines pointues" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/shoes_elvs_flatshoe_pointy1.png" />
+    <Item id="elvs_flatshoe_buckle_1" label="Ballerines à boucle" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/shoes_elvs_flatshoe_buckle_1.png" />
+    <Item id="elvs_flatshoe_plain1" label="Ballerines unies" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/shoes_elvs_flatshoe_plain1.png" />
+    <Item id="elvs_caesar_sandals1" label="Sandales à lanières" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/shoes_elvs_caesar_sandals1.png" />
+    <Item id="punkduck_running_shoes_01" label="Chaussures de course" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/shoes_punkduck_running_shoes_01.png" />
+    <Item id="punkduck_kill_bill_shoes" label="Baskets jaunes" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/shoes_punkduck_kill_bill_shoes.png" />
+    <Item id="punkduck_tennis_shoes" label="Chaussures de tennis" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/shoes_punkduck_tennis_shoes.png" />
+    <Item id="punkduck_cycling_shoes" label="Chaussures de vélo" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/shoes_punkduck_cycling_shoes.png" />
+  </Category>
+  <Category id="top">
+    <Item id="joepal_crude_t-shirt_female" label="Tee-shirt" sex="F" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/top_joepal_crude_t-shirt_female.png" />
+    <Item id="mindfront_knitted_sweater_01" label="Pull en maille" sex="FM" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/top_mindfront_knitted_sweater_01.png" />
+    <Item id="toigo_basic_tucked_t-shirt" label="Tee-shirt rentré" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_toigo_basic_tucked_t-shirt.png" />
+    <Item id="toigo_fisherman_sweater" label="Pull marin" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_toigo_fisherman_sweater.png" />
+    <Item id="elvs_hooded_sweat_jacket1" label="Sweat à capuche" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_elvs_hooded_sweat_jacket1.png" />
+    <Item id="punkduck_retro_top" label="Haut rétro" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_punkduck_retro_top.png" />
+    <Item id="mindfront_tank_top_01" label="Débardeur côtelé" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_mindfront_tank_top_01.png" />
+    <Item id="elvs_ruffle_sleeve_peasant_blouse_1" label="Blouse bohème" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_elvs_ruffle_sleeve_peasant_blouse_1.png" />
+    <Item id="toigo_camisole_top" label="Caraco" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_toigo_camisole_top.png" />
+    <Item id="toigo_keyhole_tank_top" label="Débardeur échancré" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_toigo_keyhole_tank_top.png" />
+    <Item id="mindfront_cardigan_long_open_front" label="Long cardigan" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_mindfront_cardigan_long_open_front.png" />
+    <Item id="punkduck_lace_up_blouse" label="Blouse lacée" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_punkduck_lace_up_blouse.png" />
+    <Item id="punkduck_v_neck_top" label="Haut col V" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_punkduck_v_neck_top.png" />
+    <Item id="toigo_turtleneck_halter_top" label="Col roulé dos nu" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/top_toigo_turtleneck_halter_top.png" />
+    <Item id="punkduck_off-shoulder_long-sleeve_top" label="Haut épaules nues" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/top_punkduck_off-shoulder_long-sleeve_top.png" />
+    <Item id="elvs_crude_t-shirt_male" label="Tee-shirt" sex="M" ages="baby child teen young_adult adult elder" thumb="cas/thumbs/top_elvs_crude_t-shirt_male.png" />
+    <Item id="namuhekam_male_polo_shirt" label="Polo" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_namuhekam_male_polo_shirt.png" />
+    <Item id="elvs_male_tankshirt1" label="Débardeur" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_elvs_male_tankshirt1.png" />
+    <Item id="elvs_male_shirt_untucked_bd1" label="Chemise" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/top_elvs_male_shirt_untucked_bd1.png" />
+    <Item id="chemise_col_officier_noire" label="Chemise col officier noire" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/top_chemise_col_officier_noire.png" />
+    <Item id="uniform_shirt" label="Chemise d'uniforme" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_uniform_shirt.png" occasion="school" />
+    <Item id="mindfront_knitted_sweater_02" label="Pull torsadé" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_mindfront_knitted_sweater_02.png" />
+    <Item id="janexx_old_female_sweater" label="Pull ample" sex="F" ages="adult elder" thumb="cas/thumbs/top_janexx_old_female_sweater.png" />
+    <Item id="elvs_male_boho_top1" label="Chemise bohème" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/top_elvs_male_boho_top1.png" />
+    <Item id="elvs_male_shirt_tie_tucked1" label="Chemise et cravate" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/top_elvs_male_shirt_tie_tucked1.png" />
+    <Item id="mindfront_lusekofta" label="Gilet jacquard" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_mindfront_lusekofta.png" />
+    <Item id="punkduck_tube_top" label="Bandeau" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/top_punkduck_tube_top.png" />
+    <Item id="punkduck_spaghetti_strap_tank_top" label="Caraco fines bretelles" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_punkduck_spaghetti_strap_tank_top.png" />
+    <Item id="punkduck_sleeveless_crop_top" label="Haut court sans manches" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_punkduck_sleeveless_crop_top.png" />
+    <Item id="punkduck_high_neck_crop_top" label="Haut court col montant" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_punkduck_high_neck_crop_top.png" />
+    <Item id="punkduck_sleeveless_shirt" label="Chemisier sans manches" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_punkduck_sleeveless_shirt.png" />
+    <Item id="elvs_disco_top2" label="Haut disco" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/top_elvs_disco_top2.png" />
+    <Item id="elvs_disco_top_1_butterfly" label="Haut disco papillon" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/top_elvs_disco_top_1_butterfly.png" />
+    <Item id="elvs_ladies_tank1" label="Débardeur" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_elvs_ladies_tank1.png" />
+    <Item id="elvs_lara_tank1" label="Débardeur de sport" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_elvs_lara_tank1.png" />
+    <Item id="elvs_male_muscle_shirt1" label="Débardeur échancré" sex="M" ages="teen young_adult adult elder" thumb="cas/thumbs/top_elvs_male_muscle_shirt1.png" />
+    <Item id="elvs_male_athletic_tank1" label="Maillot de sport" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_elvs_male_athletic_tank1.png" />
+    <Item id="elvs_male_logo_tshirt1" label="Tee-shirt à motif" sex="M" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_elvs_male_logo_tshirt1.png" />
+    <Item id="punkduck_bikini02_bra" label="Haut de bikini" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_punkduck_bikini02_bra.png" occasion="swim" />
+    <Item id="punkduck_bandeau_bikini_bra" label="Haut de bikini bandeau" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_punkduck_bandeau_bikini_bra.png" occasion="swim" />
+    <Item id="punkduck_brazilian_bikini_bra" label="Haut de bikini brésilien" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/top_punkduck_brazilian_bikini_bra.png" occasion="swim" />
+    <Item id="punkduck_frill_bikini_top" label="Haut de bikini à volants" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/top_punkduck_frill_bikini_top.png" occasion="swim" />
+    <Item id="elvs_bandeau_swimwear_top_1" label="Haut de maillot froncé" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_elvs_bandeau_swimwear_top_1.png" occasion="swim" />
+    <Item id="punkduck_sport_bra" label="Brassière de sport" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_punkduck_sport_bra.png" />
+    <Item id="drednicolson_asymmetric_tunic_and_sash" label="Tunique asymétrique" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_drednicolson_asymmetric_tunic_and_sash.png" />
+    <Item id="drednicolson_short-tail_camo_tee" label="Tee-shirt camouflage" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/top_drednicolson_short-tail_camo_tee.png" />
+  </Category>
+  <Skins>
+    <Skin id="middleage_african_female" sex="F" age="middleage" swatch="#5F3828" texture="cas/skins/middleage_african_female.png" />
+    <Skin id="middleage_african_male" sex="M" age="middleage" swatch="#5C3B2A" texture="cas/skins/middleage_african_male.png" />
+    <Skin id="middleage_asian_female" sex="F" age="middleage" swatch="#D0AA88" texture="cas/skins/middleage_asian_female.png" />
+    <Skin id="middleage_asian_male" sex="M" age="middleage" swatch="#C8A686" texture="cas/skins/middleage_asian_male.png" />
+    <Skin id="middleage_caucasian_female" sex="F" age="middleage" swatch="#C6A484" texture="cas/skins/middleage_caucasian_female.png" />
+    <Skin id="middleage_caucasian_male" sex="M" age="middleage" swatch="#C6A184" texture="cas/skins/middleage_caucasian_male.png" />
+    <Skin id="old_african_female" sex="F" age="old" swatch="#5A2917" texture="cas/skins/old_african_female.png" />
+    <Skin id="old_african_male" sex="M" age="old" swatch="#633822" texture="cas/skins/old_african_male.png" />
+    <Skin id="old_asian_female" sex="F" age="old" swatch="#C28E6F" texture="cas/skins/old_asian_female.png" />
+    <Skin id="old_asian_male" sex="M" age="old" swatch="#B67F5A" texture="cas/skins/old_asian_male.png" />
+    <Skin id="old_caucasian_female" sex="F" age="old" swatch="#CDAE91" texture="cas/skins/old_caucasian_female.png" />
+    <Skin id="old_caucasian_male" sex="M" age="old" swatch="#E7AF90" texture="cas/skins/old_caucasian_male.png" />
+    <Skin id="young_african_female" sex="F" age="young" swatch="#5E3929" texture="cas/skins/young_african_female.png" />
+    <Skin id="young_african_male" sex="M" age="young" swatch="#553829" texture="cas/skins/young_african_male.png" />
+    <Skin id="young_asian_female" sex="F" age="young" swatch="#C99B7E" texture="cas/skins/young_asian_female.png" />
+    <Skin id="young_asian_male" sex="M" age="young" swatch="#C29C7E" texture="cas/skins/young_asian_male.png" />
+    <Skin id="young_caucasian_female" sex="F" age="young" swatch="#C79D82" texture="cas/skins/young_caucasian_female.png" />
+    <Skin id="young_caucasian_female2" sex="F" age="young" swatch="#C7977F" texture="cas/skins/young_caucasian_female2.png" />
+    <Skin id="young_caucasian_male" sex="M" age="young" swatch="#E4AB88" texture="cas/skins/young_caucasian_male.png" />
+    <Skin id="young_caucasian_male2" sex="F" age="young" swatch="#C29C7E" texture="cas/skins/young_caucasian_male2.png" />
+    <Skin id="young_mixed_female" sex="F" age="young" swatch="#966B55" texture="cas/skins/young_mixed_female.png" />
+    <Skin id="young_mixed_male" sex="M" age="young" swatch="#9A6F58" texture="cas/skins/young_mixed_male.png" />
+    <Skin id="middleage_mixed_female" sex="F" age="middleage" swatch="#966B56" texture="cas/skins/middleage_mixed_female.png" />
+    <Skin id="middleage_mixed_male" sex="M" age="middleage" swatch="#956D56" texture="cas/skins/middleage_mixed_male.png" />
+    <Skin id="old_mixed_female" sex="F" age="old" swatch="#976A56" texture="cas/skins/old_mixed_female.png" />
+    <Skin id="old_mixed_male" sex="M" age="old" swatch="#A27458" texture="cas/skins/old_mixed_male.png" />
+  </Skins>
+  <EyeColors>
+    <Eye id="blue" swatch="#415964" texture="cas/eyes/blue.png" />
+    <Eye id="bluegreen" swatch="#73988C" texture="cas/eyes/bluegreen.png" />
+    <Eye id="brown" swatch="#592E24" texture="cas/eyes/brown.png" />
+    <Eye id="brownlight" swatch="#725738" texture="cas/eyes/brownlight.png" />
+    <Eye id="deepblue" swatch="#4D475F" texture="cas/eyes/deepblue.png" />
+    <Eye id="green" swatch="#4A6344" texture="cas/eyes/green.png" />
+    <Eye id="grey" swatch="#8E887E" texture="cas/eyes/grey.png" />
+    <Eye id="ice" swatch="#7C907C" texture="cas/eyes/ice.png" />
+    <Eye id="lightblue" swatch="#65879A" texture="cas/eyes/lightblue.png" />
+    <Eye id="black" swatch="#1C1513" texture="cas/eyes/black.png" />
+    <Eye id="hazel" swatch="#6E5B2F" texture="cas/eyes/hazel.png" />
+    <Eye id="amber" swatch="#8F5D22" texture="cas/eyes/amber.png" />
+  </EyeColors>
+  <Sliders>
+    <Slider id="weight" group="body" label="Corpulence" down="weight_down" up="weight_up" />
+    <Slider id="muscle" group="body" label="Musculature" down="muscle_down" up="muscle_up" />
+    <Slider id="muscle_tone" group="body" label="Musculation" down="muscle_tone_down" up="muscle_tone_up" ages="teen young_adult adult elder" />
+    <Slider id="height" group="body" label="Taille" scale_min="0.92" scale_max="1.08" />
+    <Slider id="breast" group="body" label="Poitrine" sex="F" down="breast_down" up="breast_up" ages="teen young_adult adult elder" />
+    <Slider id="breast_firmness" group="body" label="Fermeté de la poitrine" sex="F" down="breast_firmness_down" up="breast_firmness_up" ages="teen young_adult adult elder" />
+    <Slider id="pecs" group="body" label="Pectoraux" sex="M" down="breast_down" up="breast_up" ages="teen young_adult adult elder" />
+    <Slider id="buttocks" group="body" label="Fessier" down="buttocks_down" up="buttocks_up" ages="teen young_adult adult elder" />
+    <Slider id="hips" group="body" label="Hanches" down="hips_down" up="hips_up" ages="teen young_adult adult elder" />
+    <Slider id="nose_width" group="face" label="Largeur du nez" down="nose_width_down" up="nose_width_up" />
+    <Slider id="nose_length" group="face" label="Longueur du nez" down="nose_length_down" up="nose_length_up" />
+    <Slider id="nose_bridge" group="face" label="Arête du nez" down="nose_bridge_down" up="nose_bridge_up" />
+    <Slider id="nostrils" group="face" label="Narines" down="nostrils_down" up="nostrils_up" />
+    <Slider id="cheekbones" group="face" label="Pommettes" down="cheekbones_down" up="cheekbones_up" />
+    <Slider id="cheeks" group="face" label="Joues" down="cheeks_down" up="cheeks_up" />
+    <Slider id="jaw" group="face" label="Mâchoire" down="jaw_down" up="jaw_up" />
+    <Slider id="chin_width" group="face" label="Largeur du menton" down="chin_width_down" up="chin_width_up" />
+    <Slider id="chin_height" group="face" label="Hauteur du menton" down="chin_height_down" up="chin_height_up" />
+    <Slider id="lips" group="face" label="Lèvres" down="lips_down" up="lips_up" />
+    <Slider id="mouth_width" group="face" label="Largeur de la bouche" down="mouth_width_down" up="mouth_width_up" />
+    <Slider id="eye_size" group="face" label="Taille des yeux" down="eye_size_down" up="eye_size_up" />
+    <Slider id="eye_spacing" group="face" label="Écart des yeux" down="eye_spacing_down" up="eye_spacing_up" />
+    <Slider id="brow_height" group="face" label="Hauteur des sourcils" down="brow_height_down" up="brow_height_up" />
+    <Slider id="face_round" group="face" label="Rondeur du visage" down="face_round_down" up="face_round_up" />
+    <Slider id="head_width" group="face" label="Largeur de la tête" down="head_width_down" up="head_width_up" />
+  </Sliders>
+  <Category id="acc_glasses">
+    <Item id="toigo_round_glasses_leopard" label="Lunettes de soleil rondes" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_glasses_toigo_round_glasses_leopard.png" />
+    <Item id="spamrakuen_sagerfrogs_glasses_01" label="Lunettes bordeaux" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/acc_glasses_spamrakuen_sagerfrogs_glasses_01.png" />
+    <Item id="spamrakuen_sagerfrogs_glasses_02" label="Lunettes rectangulaires" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/acc_glasses_spamrakuen_sagerfrogs_glasses_02.png" />
+    <Item id="spamrakuen_sagerfrogs_glasses_03" label="Lunettes demi-cerclées" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_glasses_spamrakuen_sagerfrogs_glasses_03.png" />
+    <Item id="spamrakuen_sagerfrogs_glasses_04" label="Lunettes sans monture" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_glasses_spamrakuen_sagerfrogs_glasses_04.png" />
+    <Item id="spamrakuen_tbm_glasses_frames_01" label="Monture noire épaisse" sex="FM" ages="child teen young_adult adult elder" thumb="cas/thumbs/acc_glasses_spamrakuen_tbm_glasses_frames_01.png" />
+  </Category>
+  <Category id="acc_earrings">
+    <Item id="toigo_pearl_earrings" label="Perles" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/acc_earrings_toigo_pearl_earrings.png" />
+    <Item id="elvs_double_hoops" label="Doubles créoles" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_earrings_elvs_double_hoops.png" />
+    <Item id="punkduck_pearl-chain_earrings" label="Pendants de perles" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_earrings_punkduck_pearl-chain_earrings.png" />
+  </Category>
+  <Category id="acc_necklace">
+    <Item id="toigo_pearl_necklace" label="Collier de perles" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_necklace_toigo_pearl_necklace.png" />
+    <Item id="punkduck_lace-choker" label="Ras-de-cou en dentelle" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_necklace_punkduck_lace-choker.png" />
+  </Category>
+  <Category id="acc_bracelet">
+    <Item id="culturalibre_leather_bracelet" label="Bracelet en cuir" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_bracelet_culturalibre_leather_bracelet.png" />
+    <Item id="culturalibre_cl_spiral_bracelets" label="Spirales" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_bracelet_culturalibre_cl_spiral_bracelets.png" />
+    <Item id="elvs_bangle_bracelet1" label="Jonc" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/acc_bracelet_elvs_bangle_bracelet1.png" />
+    <Item id="elvs_bracelet_pearls-l1" label="Bracelet de perles" sex="F" ages="child teen young_adult adult elder" thumb="cas/thumbs/acc_bracelet_elvs_bracelet_pearls-l1.png" />
+    <Item id="elvs_multi_bangle_bracelet1" label="Joncs empilés" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_bracelet_elvs_multi_bangle_bracelet1.png" />
+    <Item id="punkduck_bracelet_infinity_love" label="Infini" sex="FM" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_bracelet_punkduck_bracelet_infinity_love.png" />
+  </Category>
+  <Category id="acc_ring">
+    <Item id="toigo_diamond_ring_and_wedding_band" label="Solitaire et alliance" sex="F" ages="young_adult adult elder" thumb="cas/thumbs/acc_ring_toigo_diamond_ring_and_wedding_band.png" />
+    <Item id="wolgade_diamond_ring_01" label="Bague diamant" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_ring_wolgade_diamond_ring_01.png" />
+  </Category>
+  <Category id="acc_anklet">
+    <Item id="elvs_pearl_anklet_1" label="Perles" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_anklet_elvs_pearl_anklet_1.png" />
+    <Item id="elvs_braided_anklet1" label="Tressée" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_anklet_elvs_braided_anklet1.png" />
+    <Item id="elvs_circle_chain_anklet1" label="Chaîne à anneaux" sex="F" ages="teen young_adult adult elder" thumb="cas/thumbs/acc_anklet_elvs_circle_chain_anklet1.png" />
+  </Category>
+  <Category id="acc_beard">
+    <Item id="elvs_scruffy_beard1" label="Barbe longue" sex="M" ages="young_adult adult elder" thumb="cas/thumbs/acc_beard_elvs_scruffy_beard1.png" />
+    <Item id="rehmanpolanski_beard_viking" label="Barbe fournie" sex="M" ages="young_adult adult elder" thumb="cas/thumbs/acc_beard_rehmanpolanski_beard_viking.png" />
+    <Item id="culturalibre_faun_beard" label="Bouc et favoris" sex="M" ages="young_adult adult elder" thumb="cas/thumbs/acc_beard_culturalibre_faun_beard.png" />
+    <Item id="rehmanpolanski_moustache_viking" label="Moustache épaisse" sex="M" ages="young_adult adult elder" thumb="cas/thumbs/acc_beard_rehmanpolanski_moustache_viking.png" />
+  </Category>
+</CasCatalog>

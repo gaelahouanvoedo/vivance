@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Factures du foyer (montants en centièmes d'ance). Elles appartiennent au foyer, pas à un personnage ; les objets
+  mesurent la consommation (kw et liters des interactions dans interactions.xml).
+  - Billing : électricité et eau sont facturées AU RÉEL, CHAQUE MOIS DE JEU (time.xml days_per_month = 7 journées).
+    real_days_per_month : un mois de jeu vaut un mois réel ; la consommation mesurée pendant les 7 journées est
+    multipliée par real_days_per_month / days_per_month avant d'être facturée, pour que les factures restent à l'échelle
+    des loyers et des salaires (montants mensuels réels). due_days : journées de jeu pour payer après le relevé du
+    1er du mois ; passé ce délai, le service est coupé jusqu'au paiement (une facture impayée s'ajoute à la suivante).
+  - Electricity : tariff_per_kwh : prix du kWh ; fixed : abonnement mensuel ; base : consommation permanente en kW
+    (frigo, lumières, veilles).
+  - Water : tariff_per_liter : prix du litre ; fixed : abonnement mensuel.
+  - PropertyTax : propriétaires seulement, une fois par an (12 mois) : rate × valeur locative annuelle (12 × le loyer
+    du logement dans neighborhoods.xml).
+-->
+<Utilities>
+  <Billing real_days_per_month="30" due_days="3"/>
+  <Electricity tariff_per_kwh="15" fixed="500" base="0.12"/>
+  <Water tariff_per_liter="0.06" fixed="500"/>
+  <PropertyTax rate="0.05"/>
+</Utilities>

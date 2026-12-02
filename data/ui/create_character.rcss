@@ -1,0 +1,278 @@
+/* Créateur de personnage — mise en page uniquement. Couleurs, typographie et composants : design.rcss.
+   Le personnage occupe tout l'écran ; les commandes sont des îlots flottants autour de lui :
+   haut gauche familles + rail, haut droite outils, droite panneau, bas gauche foyer.
+   Cotes en dp (1 dp = hauteur de fenêtre / 720). */
+
+body { display: block; }
+
+/* ------------------------------------------------------------ zone du personnage (plein écran) */
+#stage-area { position: absolute; left: 0dp; top: 0dp; right: 0dp; bottom: 0dp; cursor: grab; }  /* glisser : tourner le personnage */
+.rotate { position: absolute; bottom: 18dp; }
+.rotate.left { left: 38%; }
+.rotate.right { right: 44%; }
+
+/* ------------------------------------------------------------ familles (haut gauche) */
+#brand { display: none; }  /* les onglets du créateur occupent ce coin ; le logo est au menu et en jeu */
+#groups {
+    position: absolute; left: 62dp; top: 6dp; display: flex; flex-direction: row; gap: 4dp; padding: 4dp;
+    background-color: #FFFCF8; border: 1dp #FFFFFF; border-radius: 16dp;
+    animation: 0.35s cubic-out slide-in-down;
+}
+.group {
+    display: block; width: 62dp; height: 44dp; padding-top: 3dp; border-radius: 12dp; text-align: center;
+    color: #8A5FAE; cursor: pointer; transition: background-color transform 0.18s cubic-out;
+}
+.group .ic { display: block; font-size: 20dp; line-height: 24dp; }
+.group-label { font-size: 8.67dp; font-weight: 800; color: #75687F; }
+.group:hover { background-color: #F1E8F7; transform: translateY(-1.5dp); }
+.group.active { background-color: #A77BC4; color: #FFFFFF; }
+.group.active .group-label { color: #FFFFFF; }
+
+/* rail des catégories de la famille choisie */
+#rail {
+    position: absolute; left: 62dp; top: 66dp; width: 62dp; padding: 4dp;
+    background-color: #FFFCF8; border: 1dp #FFFFFF; border-radius: 16dp;
+    animation: 0.4s cubic-out slide-in-left;
+}
+.rail-item {
+    display: block; height: 48dp; margin-bottom: 3dp; padding-top: 5dp; border-radius: 12dp; text-align: center;
+    color: #8A5FAE; cursor: pointer; transition: background-color transform 0.18s cubic-out;
+}
+.rail-item .ic { display: block; font-size: 18dp; line-height: 22dp; }
+.rail-label { font-size: 8dp; font-weight: 800; color: #75687F; white-space: nowrap; }
+.rail-item:hover { background-color: #F1E8F7; transform: translateX(2dp); }
+.rail-item.active { background-color: #A77BC4; color: #FFFFFF; }
+.rail-item.active .rail-label { color: #FFFFFF; }
+
+/* ------------------------------------------------------------ outils (haut droite) */
+#toolbar {
+    position: absolute; right: 16dp; top: 10dp; display: flex; flex-direction: row; align-items: center; gap: 3dp;
+    z-index: 20;  /* au-dessus du panneau : les info-bulles débordent dessus */
+    animation: 0.35s cubic-out slide-in-down;
+}
+.tool {
+    position: relative; display: block; width: 36dp; height: 36dp; line-height: 36dp; text-align: center;
+    border-radius: 18dp; background-color: #FFFCF8; border: 1dp #DFD0E6; color: #5B4A63; cursor: pointer;
+    transition: background-color transform 0.18s cubic-out;
+}
+.tool .ic { font-size: 15dp; }
+.tool:hover { background-color: #F1E8F7; transform: translateY(-2dp); }
+.tool.disabled, .tool.disabled:hover { color: #C9BFD0; background-color: #FFFCF8; transform: none; cursor: default; }
+.tool.quit { margin-left: 8dp; background-color: #F7DCD8; border-color: #F7DCD8; color: #C9544F; }
+.tool-sep { width: 1dp; height: 22dp; margin: 0dp 4dp; background-color: #DFD0E6; }
+.validate {
+    position: relative; display: block; width: 50dp; height: 50dp; line-height: 50dp; margin-left: 6dp; text-align: center;
+    border-radius: 25dp; background-color: #A77BC4; color: #FFFFFF; cursor: pointer;
+    transition: background-color transform 0.18s cubic-out;
+}
+.validate .ic { font-size: 24dp; }
+.validate:hover { background-color: #B98FD6; transform: scale(1.08); }
+/* info-bulle sous chaque outil, visible au survol */
+.tool-tip {
+    display: none; position: absolute; top: 40dp; left: -30dp; width: 96dp; padding: 3dp 0dp; text-align: center;
+    background-color: #392C43; color: #FFFFFF; border-radius: 6dp; font-size: 8.67dp; font-weight: 700; line-height: 12dp;
+    z-index: 30;
+}
+.validate .tool-tip { top: 54dp; left: -40dp; width: 130dp; }
+.tool:hover .tool-tip, .validate:hover .tool-tip { display: block; }
+
+.notice {
+    position: absolute; left: 50%; top: 16dp; width: 340dp; margin-left: -170dp; padding: 5.33dp 10.67dp;
+    background-color: #F1E8F7; border: 1dp #A77BC4; border-radius: 8dp; text-align: center; font-size: 9.33dp;
+}
+.notice.warn { background-color: #FBE9E7; border-color: #C9544F; }
+.notice { z-index: 25; }
+#notice-error { top: 46dp; }
+
+/* ------------------------------------------------------------ panneau de la catégorie (droite) */
+#panel {
+    position: absolute; right: 16dp; top: 70dp; bottom: 16dp; width: 272dp;
+    display: flex; flex-direction: column; animation: 0.45s cubic-out slide-in-right;
+}
+/* Le contenu du panneau réapparaît en fondu à chaque changement de catégorie. */
+.panel-body > div { animation: 0.25s cubic-out fade-up; }
+/* Zone défilante : hauteur prise sur le panneau (base 0, min 0), jamais sur son contenu. */
+.panel-body { flex: 1 1 0dp; min-height: 0dp; overflow-y: auto; padding-right: 4dp; }
+
+/* ------------------------------------------------------------ identité (onglet) */
+.names { display: flex; flex-direction: row; align-items: flex-end; gap: 5.33dp; }
+.name-field { flex: 1 1 0dp; }
+.name-field input.text { width: 100%; }
+.dice { flex: 0 0 35.2dp; height: 35.2dp; }
+.id-row { display: flex; flex-direction: row; align-items: center; margin-top: 10dp; }
+.id-label { flex: 0 0 48dp; font-size: 11.2dp; font-weight: 800; color: #75687F; }
+.ages { display: flex; flex-direction: row; align-items: flex-end; gap: 3dp; }
+/* silhouettes de plus en plus grandes : on lit l'âge d'un coup d'œil */
+.age-chip {
+    position: relative; display: block; width: 30dp; height: 32dp; border-radius: 8dp; text-align: center;
+    background-color: #F1E8F7; color: #8A5FAE; cursor: pointer; transition: background-color transform 0.18s cubic-out;
+}
+.age-chip .ic { display: block; line-height: 32dp; }
+.age-chip.baby .ic { font-size: 12dp; }
+.age-chip.child .ic { font-size: 13dp; }
+.age-chip.teen .ic { font-size: 16dp; }
+.age-chip.young .ic { font-size: 19dp; }
+.age-chip.adult .ic { font-size: 20dp; }
+.age-chip.elder .ic { font-size: 19dp; color: #A48FB0; }
+.age-chip:hover { transform: translateY(-2dp); }
+.age-chip.active { background-color: #A77BC4; color: #FFFFFF; }
+.age-chip.active .ic { color: #FFFFFF; }
+.age-tip {
+    display: none; position: absolute; bottom: 36dp; left: -24dp; width: 78dp; padding: 3dp 0dp; text-align: center;
+    background-color: #392C43; color: #FFFFFF; border-radius: 6dp; font-size: 8.67dp; font-weight: 700; line-height: 12dp;
+}
+.age-chip:hover .age-tip { display: block; }
+.age-name { margin: 2dp 0dp 0dp 48dp; font-size: 9.33dp; font-weight: 700; color: #8A5FAE; }
+.seg.small { flex: 1 1 auto; }
+.seg.small .seg-item { flex: 1 1 0dp; height: 28dp; line-height: 26dp; font-size: 11.2dp; }
+
+/* ------------------------------------------------------------ foyer (bas gauche) */
+#family {
+    position: absolute; left: 16dp; bottom: 16dp; display: flex; flex-direction: row; align-items: flex-end; gap: 8dp;
+    animation: 0.45s cubic-out slide-in-up;
+}
+.portrait {
+    position: relative; display: block; width: 62dp; height: 82dp; border-radius: 12dp; background-color: #FFFCF8;
+    border: 2dp #FFFFFF; cursor: pointer; transition: border-color transform 0.18s cubic-out;
+}
+.portrait:hover { transform: translateY(-3dp); }
+.portrait.selected { border-color: #A77BC4; transform: translateY(-4dp) scale(1.05); }
+.portrait-photo { display: block; width: 58dp; height: 62dp; border-radius: 10dp; }
+.portrait-initial {
+    width: 58dp; height: 62dp; line-height: 62dp; border-radius: 10dp; text-align: center;
+    font-size: 24dp; font-weight: 900; color: #FFFFFF;
+}
+.portrait-name { height: 16dp; line-height: 16dp; text-align: center; font-size: 9.33dp; font-weight: 800; white-space: nowrap; overflow: hidden; }
+.portrait.add { color: #A77BC4; text-align: center; border-color: #E4D6EC; background-color: #FFFCF8C0; }
+.portrait.add .ic { display: block; height: 62dp; line-height: 62dp; font-size: 22dp; }
+.family-actions { display: flex; flex-direction: column; gap: 4dp; margin-left: 4dp; }
+
+/* panneau d'options */
+.slider-row { margin-bottom: 10.67dp; }
+.slider-label { font-size: 12.8dp; font-weight: 700; margin-bottom: 4dp; }
+.swatches { display: flex; flex-direction: row; flex-wrap: wrap; gap: 5.33dp; }
+.swatch { width: 21.33dp; height: 21.33dp; border-radius: 6dp; border: 2dp #FFFFFF; cursor: pointer; }
+.swatch:hover { transform: scale(1.12); }
+.swatch.selected { border-color: #A77BC4; transform: scale(1.12); }
+/* Couleurs d'un vêtement : « Origine » (pastille large à texte), puis la palette. */
+.cloth-colors { margin: 4dp 0 6dp 0; }
+.swatch.original { width: auto; padding: 0 7dp; line-height: 17dp; font-size: 7.5dp; font-weight: 900; color: #6B5B76; background-color: #F3ECF8; }
+.grid { display: flex; flex-direction: row; flex-wrap: wrap; gap: 5.33dp; }
+.cell {
+    width: 70dp; height: 70dp; background-color: #FFFFFF; border: 2dp #EEE6F1; border-radius: 10.67dp; cursor: pointer;
+}
+.cell:hover { border-color: #CDB6D2; transform: translateY(-2dp) scale(1.04); }
+.cell.selected { border-color: #A77BC4; }
+.cell img { display: block; width: 62dp; height: 62dp; margin: 2dp; }
+.cell-swatch { width: 100%; height: 100%; border-radius: 8.67dp; }
+.cell-label { padding-top: 26dp; text-align: center; font-size: 8.67dp; font-weight: 700; }
+.tabs { margin-bottom: 4dp; }
+.chips { margin-top: 5.33dp; }
+.item-card { margin-bottom: 5.33dp; padding: 8dp; background-color: #FFFFFF; border: 1dp #EEE6F1; border-radius: 10.67dp; }
+.item-card.clickable, .item-card.asp { cursor: pointer; }
+.item-card.clickable:hover, .item-card.asp:hover { border-color: #CDB6D2; }
+.item-card.selected { border-color: #A77BC4; background-color: #F1E8F7; }
+.item-card.locked .item-title, .item-card.locked .caption { color: #B9AEC1; }
+.item-title { font-size: 12.8dp; font-weight: 800; }
+.asp { position: relative; padding-left: 40dp; min-height: 32dp; }
+.asp-icon { position: absolute; left: 8dp; top: 8dp; width: 26.67dp; height: 26.67dp; border-radius: 13.33dp; }
+.asp-icon img { display: block; width: 18.67dp; height: 18.67dp; margin: 4dp; }
+.pref { display: flex; flex-direction: row; align-items: center; height: 26.67dp; margin-bottom: 4dp; padding: 0dp 4dp 0dp 8dp; background-color: #FBF8FC; border-radius: 8dp; }
+.pref-name { flex: 1 1 auto; font-size: 12dp; font-weight: 700; }
+.tri { display: flex; flex-direction: row; padding: 2dp; background-color: #FFFFFF; border: 1dp #EEE6F1; border-radius: 9.33dp; }
+.tri-item { height: 16dp; line-height: 16dp; padding: 0dp 6dp; border-radius: 8dp; font-size: 8dp; font-weight: 700; color: #75687F; cursor: pointer; }
+.tri-item.active { background-color: #E9DDF0; color: #392C43; }
+.tri-item.like.active { background-color: #A77BC4; color: #FFFFFF; }
+.tri-item.dislike.active { background-color: #C9544F; color: #FFFFFF; }
+.rel-head { display: flex; flex-direction: row; align-items: center; gap: 5.33dp; }
+.dot { width: 10.67dp; height: 10.67dp; border-radius: 5.33dp; }
+
+/* fenêtres */
+.help { margin-top: 5.33dp; }
+.library { height: 260dp; margin-top: 8dp; }
+.dialog.wide { width: 520dp; margin-left: -260dp; margin-top: -190dp; }
+.save-name { width: 100%; }
+.household {
+    margin: 0dp 6.4dp 8dp 0dp; padding: 10dp 12dp; background-color: #FFFFFFD0;
+    border: 1dp #EEE6F1; border-radius: 12.8dp; cursor: pointer;
+    transition: border-color transform 0.18s cubic-out;
+}
+.household:hover { border-color: #A77BC4; transform: translateY(-1.5dp); }
+.household-head { display: flex; flex-direction: row; align-items: center; margin-bottom: 8dp; }
+.previews { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8dp; }
+.preview { width: 72dp; text-align: center; }
+.preview-avatar {
+    width: 40dp; height: 40dp; line-height: 40dp; margin: 0dp auto 4dp auto; border-radius: 20dp;
+    border: 2dp #FFFFFF; font-size: 16dp; font-weight: 800; color: #FFFFFF; text-align: center;
+}
+.preview-name { font-size: 11.2dp; font-weight: 800; }
+
+/* --- Liens : choix du membre puis du lien --- */
+.rel-targets { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6dp; margin-bottom: 4dp; }
+.rel-target {
+    width: 70dp; padding: 6dp 2dp; text-align: center; border: 1.5dp #EEE6F1; border-radius: 12dp;
+    background-color: #FFFFFF; cursor: pointer; transition: border-color background-color transform 0.18s cubic-out;
+}
+.rel-target:hover { border-color: #CDB6D2; transform: translateY(-1.5dp); }
+.rel-target.selected { border-color: #A77BC4; background-color: #F1E8F7; }
+.rel-avatar {
+    width: 34dp; height: 34dp; line-height: 34dp; margin: 0dp auto 3dp auto; border-radius: 17dp;
+    border: 2dp #FFFFFF; font-size: 14dp; font-weight: 800; color: #FFFFFF; text-align: center;
+}
+.rel-name { font-size: 11.2dp; font-weight: 800; }
+.rel-summary { display: flex; flex-direction: row; align-items: center; gap: 6dp; margin-bottom: 4dp; }
+
+/* --- Filtre Femme / Homme / Mixte au-dessus de la grille --- */
+.seg.filter { margin-bottom: 8dp; }
+/* Zones des accessoires (6) : sur deux lignes, chaque zone à la taille de son nom (elles débordaient du panneau). */
+.seg.acc-zones { flex-wrap: wrap; }
+.seg.acc-zones .seg-item { flex: 0 0 auto; margin: 0dp 5dp 5dp 0dp; padding: 0dp 11dp; }
+
+/* --- Photos des membres (Mes foyers) --- */
+.preview-photo { display: block; width: 52dp; height: 52dp; margin: 0dp auto 4dp auto; border-radius: 12dp; background-color: #F1E8F7; }
+.portrait-photo { background-color: #F1E8F7; }
+
+/* Fonds de départ d'un adulte (nouvelle famille) : − montant · part + */
+.funds-share { display: flex; flex-direction: row; align-items: center; flex: 1; }
+.funds-share .btn.icon.small { width: 28dp; height: 28dp; flex: 0 0 28dp; }
+.funds-amount { flex: 1; text-align: center; font-size: 10.67dp; font-weight: 900; color: #392C43; white-space: nowrap; }
+.funds-share .btn.disabled { opacity: 0.35; }
+.funds-total { margin-top: 3dp; text-align: right; font-size: 8.5dp; font-weight: 800; color: #8A7896; }
+.id-row.top { align-items: flex-start; }
+.diploma-chips { flex: 1; display: flex; flex-direction: row; flex-wrap: wrap; gap: 4dp; }
+.diploma-chip { padding: 5dp 10dp; border-radius: 11dp; background-color: #F1E8F7; font-size: 10.5dp; font-weight: 800; color: #6B5B76;
+    cursor: pointer; transition: background-color color 0.15s cubic-out; }
+.diploma-chip.major { text-transform: capitalize; }
+.diploma-chip:hover { background-color: #E4D6EE; }
+.diploma-chip.active { background-color: #A77BC4; color: #FFFFFF; }
+
+/* --- Tatouages : liste du membre (vignettes), motifs, placement --- */
+.tattoo-head { display: flex; flex-direction: row; align-items: center; gap: 6dp; }
+.tattoo-head .section { margin-top: 4dp; }
+.tattoo-head .spacer { flex: 1 1 auto; }
+.tattoo-skin .ic { margin-right: 3dp; }
+.tattoo-list { display: flex; flex-direction: row; flex-wrap: wrap; gap: 5.33dp; margin-bottom: 4dp; }
+.tattoo-chip {
+    position: relative; display: block; width: 58dp; height: 64dp; border-radius: 10.67dp; text-align: center;
+    background-color: #FFFFFF; border: 2dp #EEE6F1; cursor: pointer; transition: border-color transform 0.18s cubic-out;
+}
+.tattoo-chip img { display: block; width: 40dp; height: 40dp; margin: 3dp auto 0dp auto; }
+.tattoo-chip:hover { border-color: #CDB6D2; transform: translateY(-2dp); }
+.tattoo-chip.selected { border-color: #A77BC4; background-color: #F1E8F7; }
+.tattoo-chip.add { color: #A77BC4; border-color: #E4D6EC; background-color: #FFFCF8; }
+.tattoo-chip.add .ic { display: block; height: 43dp; line-height: 43dp; font-size: 20dp; }
+.tattoo-chip-label { height: 16dp; line-height: 16dp; padding: 0dp 3dp; font-size: 7.5dp; font-weight: 800; color: #75687F; white-space: nowrap; overflow: hidden; }
+.tattoo-grid .cell { width: 56dp; height: 56dp; }
+.tattoo-grid .cell img { width: 48dp; height: 48dp; margin: 2dp; }
+.tattoo-actions { display: flex; flex-direction: row; gap: 6dp; margin-top: 4dp; }
+.tattoo-actions .chip .ic { margin-right: 3dp; }
+.chip.danger { color: #C9544F; border-color: #F7DCD8; }
+.chip.danger:hover { border-color: #C9544F; }
+
+/* Filtres de style de la grille Coiffure : pastilles qui passent à la ligne. */
+.style-filters { display: block; margin-bottom: 6dp; }
+.style-filters .chip { margin: 0dp 4dp 5dp 0dp; }
+
+/* Ligne sur deux étages (libellé long au-dessus, contenu en dessous) : compétences de départ du Parcours. */
+.id-row.stack { flex-direction: column; align-items: flex-start; }
+.id-row.stack .id-label { flex: 0 0 auto; margin-bottom: 3dp; }

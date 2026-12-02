@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Messages entre les personnages (appli Messages du téléphone ; sim/Messaging).
+  - hourly_chance : chance par heure de jeu qu'un contact en ligne écrive, multipliée par la relation (Rates) ;
+    cooldown_minutes : pas deux messages spontanés d'un même contact plus rapprochés ; ignore_after_minutes : sans
+    réponse au-delà, il est vexé (ignore_penalty points d'amitié en moins) ; reply_delay : sa réaction arrive après.
+  - Message : kind (genre : réponses possibles, voir Replies), trigger (idle : au fil du temps ; salary, rent_overdue,
+    new_job, storm : événements), relation (any, family, acquaintance, friend, close, romance ; « friend » compte aussi
+    les proches), role (rôle d'habitant de la ville, townies.xml), from / to (heures où il écrit), weight.
+    Texte : msg.<id> (data/lang).
+  - Reply : success (chance de base, plus l'amitié / 5), friendship / romance en cas de réussite, fail_friendship
+    sinon. Textes : reply.<genre>.<id> et la réaction du contact react.<genre>.<id>.good / .bad.
+  - Opener : ce que le joueur peut écrire en premier (requires : romance, close) ; opener.<id>, réponse
+    opener.<id>.good / .bad.
+-->
+<Messaging hourly_chance="0.08" cooldown_minutes="360" ignore_after_minutes="1440" ignore_penalty="3"
+           reply_delay_min="4" reply_delay_max="35">
+  <Rates>
+    <Rate relation="romance" value="1.6"/>
+    <Rate relation="family" value="1.0"/>
+    <Rate relation="close" value="1.2"/>
+    <Rate relation="friend" value="0.8"/>
+    <Rate relation="acquaintance" value="0.3"/>
+  </Rates>
+  <Messages>
+    <!-- La famille -->
+    <Message id="fam_home_when" kind="question" relation="family" from="15" to="21"/>
+    <Message id="fam_dinner" kind="question" relation="family" from="11" to="19"/>
+    <Message id="fam_bread" kind="info" relation="family" from="8" to="19"/>
+    <Message id="fam_day" kind="question" relation="family" from="12" to="21"/>
+    <Message id="fam_joke" kind="joke" relation="family" from="9" to="22" weight="0.6"/>
+    <!-- Les amoureux -->
+    <Message id="love_miss" kind="affection" relation="romance" from="9" to="22"/>
+    <Message id="love_morning" kind="affection" relation="romance" from="6" to="9" weight="1.5"/>
+    <Message id="love_night" kind="affection" relation="romance" from="21" to="23" weight="1.5"/>
+    <Message id="love_date" kind="invite" relation="romance" from="16" to="20"/>
+    <!-- Les amis et connaissances -->
+    <Message id="friend_how" kind="question" relation="friend" from="9" to="22"/>
+    <Message id="friend_news" kind="news" relation="friend" from="9" to="22"/>
+    <Message id="friend_joke" kind="joke" relation="friend" from="10" to="23"/>
+    <Message id="friend_weekend" kind="question" relation="friend" from="12" to="21"/>
+    <Message id="friend_out" kind="invite" relation="close" from="16" to="21"/>
+    <Message id="acq_nice" kind="info" relation="acquaintance" from="9" to="21"/>
+    <!-- Les habitants, selon leur métier -->
+    <Message id="owner_party" kind="invite" role="owner" from="15" to="21" weight="1.5"/>
+    <Message id="dj_set" kind="invite" role="dj" from="17" to="22" weight="1.5"/>
+    <Message id="server_dish" kind="info" role="server" from="10" to="18" weight="1.5"/>
+    <Message id="waiter_dish" kind="info" role="waiter" from="10" to="18" weight="1.5"/>
+    <Message id="cashier_promo" kind="info" role="cashier" from="8" to="19" weight="1.5"/>
+    <Message id="seller_promo" kind="info" role="seller" from="9" to="19" weight="1.5"/>
+    <Message id="seller_f_promo" kind="info" role="seller_f" from="9" to="19" weight="1.5"/>
+    <Message id="teacher_class" kind="info" role="teacher" from="9" to="18" weight="1.5"/>
+    <Message id="teacher_f_class" kind="info" role="teacher_f" from="9" to="18" weight="1.5"/>
+    <Message id="librarian_books" kind="info" role="librarian" from="9" to="18" weight="1.5"/>
+    <Message id="lifeguard_pool" kind="info" role="lifeguard" from="8" to="17" weight="1.5"/>
+    <Message id="lifeguard_f_pool" kind="info" role="lifeguard_f" from="8" to="17" weight="1.5"/>
+    <!-- Les événements -->
+    <Message id="ev_salary" kind="news" trigger="salary" relation="family" from="0" to="23"/>
+    <Message id="ev_rent" kind="worry" trigger="rent_overdue" relation="family" from="0" to="23"/>
+    <Message id="ev_job" kind="news" trigger="new_job" relation="any" from="0" to="23"/>
+    <Message id="ev_promo" kind="news" trigger="promoted" relation="any" from="0" to="23"/>
+    <Message id="ev_promo2" kind="invite" trigger="promoted" relation="friend" from="0" to="23"/>
+    <Message id="ev_fired" kind="worry" trigger="fired" relation="any" from="0" to="23"/>
+    <Message id="ev_storm" kind="worry" trigger="storm" relation="family" from="0" to="23"/>
+    <Message id="ev_honor" kind="news" trigger="honor_roll" relation="family" from="0" to="23"/>
+    <Message id="ev_exam" kind="news" trigger="exam_passed" relation="any" from="0" to="23"/>
+    <Message id="ev_exam_fail" kind="worry" trigger="exam_failed" relation="family" from="0" to="23"/>
+    <Message id="ev_meeting" kind="worry" trigger="school_meeting" relation="family" from="0" to="23"/>
+    <Message id="ev_degree" kind="news" trigger="graduated" relation="any" from="0" to="23"/>
+    <!-- Relations vivantes (sim/Relations) : invitation à une vraie sortie (envoyée par le jeu, jamais tirée au hasard :
+         trigger "relations"), conjoint inquiet passé l'heure (late_out). -->
+    <Message id="outing_invite" kind="outing" trigger="relations" relation="any" from="0" to="23"/>
+    <Message id="late_out" kind="worry" trigger="late_out" relation="romance" from="0" to="23"/>
+    <Message id="late_out_family" kind="worry" trigger="late_out" relation="family" from="0" to="23" weight="0.5"/>
+  </Messages>
+  <Replies>
+    <Kind id="question">
+      <Reply id="warm" tone="friendly" success="85" friendship="3" fail_friendship="-1"/>
+      <Reply id="short" tone="neutral" success="95" friendship="1" fail_friendship="0"/>
+      <Reply id="cold" tone="hostile" success="100" friendship="-4" fail_friendship="-4"/>
+    </Kind>
+    <Kind id="news">
+      <Reply id="excited" tone="friendly" success="85" friendship="4" fail_friendship="-1"/>
+      <Reply id="polite" tone="neutral" success="95" friendship="1" fail_friendship="0"/>
+      <Reply id="bored" tone="hostile" success="100" friendship="-3" fail_friendship="-3"/>
+    </Kind>
+    <Kind id="joke">
+      <Reply id="laugh" tone="friendly" success="85" friendship="4" fail_friendship="-1"/>
+      <Reply id="groan" tone="neutral" success="80" friendship="2" fail_friendship="-1"/>
+      <Reply id="unamused" tone="hostile" success="100" friendship="-3" fail_friendship="-3"/>
+    </Kind>
+    <Kind id="affection">
+      <Reply id="tender" tone="tender" success="85" friendship="3" romance="4" fail_friendship="-2"/>
+      <Reply id="shy" tone="friendly" success="90" friendship="2" romance="2" fail_friendship="-1"/>
+      <Reply id="cold" tone="hostile" success="100" friendship="-4" fail_friendship="-4"/>
+    </Kind>
+    <Kind id="invite">
+      <Reply id="accept" tone="friendly" success="90" friendship="4" fail_friendship="-1"/>
+      <Reply id="maybe" tone="neutral" success="95" friendship="1" fail_friendship="0"/>
+      <Reply id="decline" tone="hostile" success="100" friendship="-2" fail_friendship="-2"/>
+    </Kind>
+    <!-- Invitation à une sortie : accepter, c'est un rendez-vous (lieu, heure) ; refuser déçoit un peu. -->
+    <Kind id="outing">
+      <Reply id="accept" tone="friendly" success="95" friendship="3" fail_friendship="0"/>
+      <Reply id="decline" tone="neutral" success="100" friendship="-2" fail_friendship="-2"/>
+    </Kind>
+    <Kind id="info">
+      <Reply id="thanks" tone="friendly" success="95" friendship="2" fail_friendship="0"/>
+      <Reply id="ok" tone="neutral" success="100" friendship="1" fail_friendship="0"/>
+    </Kind>
+    <Kind id="worry">
+      <Reply id="reassure" tone="friendly" success="85" friendship="3" fail_friendship="-1"/>
+      <Reply id="dismiss" tone="hostile" success="100" friendship="-2" fail_friendship="-2"/>
+    </Kind>
+  </Replies>
+  <Openers>
+    <Opener id="hello" success="85" friendship="2" fail_friendship="-1"/>
+    <Opener id="news" success="85" friendship="2" fail_friendship="-1"/>
+    <Opener id="joke" success="70" friendship="4" fail_friendship="-3"/>
+    <Opener id="thanks" requires="close" success="90" friendship="4" fail_friendship="-1"/>
+    <Opener id="miss_you" requires="romance" success="85" friendship="3" romance="4" fail_friendship="-2"/>
+  </Openers>
+</Messaging>

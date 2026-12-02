@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Styles des vêtements du créateur (filtres des grilles Haut, Bas, Tenue, Chaussures, Chapeau) : streetwear, old money,
+  Y2K, casual moderne, soirée et luxe, sport. Fichier à part du catalogue (data/tuning/cas_catalog.xml est réécrit par
+  les outils Blender). Un vêtement peut avoir plusieurs styles ; absent d'ici, il n'apparaît que sous « Tout ».
+  Textes : cas.cloth_style.<id>.
+-->
+<ClothingStyles>
+  <Style id="streetwear" ids="elvs_hooded_sweat_jacket1 joepal_crude_t-shirt_female elvs_crude_t-shirt_male cortu_cargo_pants
+         cortu_jeans_shorts punkduck_female_short_jeans punkduck_male_classic_jeans toigo_harem_pants elvs_male_tankshirt1
+         punkduck_comfortable_sneakers culturalibre_sneakers punkduck_female_half-boots mindfront_fishing_hat_01
+         elvs_slouchy_beanie1 mindfront_knitted_hat_01 male_casualsuit03"/>
+  <Style id="old_money" ids="namuhekam_male_polo_shirt elvs_male_shirt_untucked_bd1 toigo_fisherman_sweater
+         mindfront_knitted_sweater_01 mindfront_cardigan_long_open_front toigo_turtleneck_halter_top toigo_wool_pants
+         mindfront_male_trousers_1 elvs_male_trouser elvs_pencil_skirt elvs_gored_midi_skirt toigo_shift_dress
+         female_elegantsuit01 mindfront_shoes_oxford_male mindfront_shoes_oxford_female toigo_ballet_flats
+         elvs_male_flat_cap1 fedora01"/>
+  <Style id="y2k" ids="punkduck_retro_top toigo_camisole_top toigo_keyhole_tank_top punkduck_v_neck_top punkduck_lace_up_blouse
+         punkduck_off-shoulder_long-sleeve_top punkduck_jeans_skirt toigo_tiered_mini_skirt punkduck_female_tight_jeans
+         toigo_halter_dress_knee_length female_casualsuit02 toigo_ankle_boots_female"/>
+  <Style id="casual" ids="joepal_crude_t-shirt_female elvs_crude_t-shirt_male toigo_basic_tucked_t-shirt mindfront_tank_top_01
+         elvs_ruffle_sleeve_peasant_blouse_1 elvs_jeans_straight_leg mindfront_female_trousers_1 elvs_male_trouser_short_1
+         toigo_long_full_skirt toigo_tiered_skirt female_casualsuit01 male_casualsuit01 male_casualsuit02 male_casualsuit04
+         male_casualsuit05 male_casualsuit06 elvs_simple_fashion_dress_1 elvs_simple_fashion_dress_2
+         toigo_dress_with_tiered_skirt toigo_camisole_dress_with_full_skirt shoes01 shoes02 shoes03 shoes04 shoes05 shoes06
+         toigo_flats toigo_mj_cloth_shoes elvs_male_flip_flop_sandals1 toigo_ankle_boots_male punkduck_winter_boots"/>
+  <Style id="evening" ids="male_elegantsuit01 toigo_male_suit_tie_and_jacket toigo_male_suit_3 toigo_male_suit_3_brown
+         costume_croise_vert chemise_col_officier_noire toigo_female_suit elvs_halter_dress_long toigo_halter_dress_midi
+         toigo_keyhole_neck_dress elvs_simple_60s_dress mindfront_shoes_oxford_male mindfront_shoes_oxford_female
+         fedora_cocked aethelraed_unraed_cloche_hat"/>
+  <Style id="sport" ids="female_sportsuit01 elvs_hooded_sweat_jacket1 elvs_male_tankshirt1 mindfront_tank_top_01
+         punkduck_comfortable_sneakers culturalibre_sneakers cortu_jeans_shorts elvs_male_trouser_short_1"/>
+</ClothingStyles>

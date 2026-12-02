@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Météo de Lilas-sur-Mer, calquée sur l'île Maurice (climat tropical de l'hémisphère sud ; décision du joueur,
+  1er décembre 2026) : jamais de neige.
+  - Été (novembre-avril, 20 à 30 °C) : chaud et humide, averses, orages ; janvier à mars : saison des cyclones.
+  - Hiver (mai-octobre, 17 à 27 °C) : doux, plus sec, alizés et passages nuageux.
+  Le temps « harmattan » (vent sec, ciel voilé ; affiché « Vent sec ») est à 0 partout : le moteur sait le dessiner si on
+  le remet.
+  Calendrier climatique : days_per_month jours de jeu par mois (un an = 12 mois) ; la partie commence en start_month.
+  continuity : bonus (en points de pourcentage) donné au temps de la veille (le temps change par épisodes, pas au hasard).
+  Chaque mois : températures min / max (°C) et chances (sur 100) de chaque temps :
+    sunny (ensoleillé), cloudy (nuageux), harmattan (vent sec, ciel voilé), rain (averses), storm (orage),
+    heat (forte chaleur).
+  Effets sur les besoins (points par heure de jeu, s'ajoutent à la baisse) : Effects condition="..." needs="...".
+-->
+<Weather days_per_month="7" start_month="11" continuity="35">
+  <Month id="1"  min="23" max="30" sunny="45" cloudy="20" harmattan="0" rain="22" storm="10" heat="3"/>
+  <Month id="2"  min="23" max="30" sunny="45" cloudy="20" harmattan="0" rain="22" storm="10" heat="3"/>
+  <Month id="3"  min="22" max="29" sunny="50" cloudy="20" harmattan="0" rain="20" storm="7" heat="3"/>
+  <Month id="4"  min="21" max="28" sunny="60" cloudy="20" harmattan="0" rain="15" storm="3" heat="2"/>
+  <Month id="5"  min="19" max="26" sunny="65" cloudy="22" harmattan="0" rain="12" storm="1" heat="0"/>
+  <Month id="6"  min="17" max="25" sunny="60" cloudy="27" harmattan="0" rain="13" storm="0" heat="0"/>
+  <Month id="7"  min="17" max="24" sunny="58" cloudy="28" harmattan="0" rain="14" storm="0" heat="0"/>
+  <Month id="8"  min="17" max="24" sunny="62" cloudy="26" harmattan="0" rain="12" storm="0" heat="0"/>
+  <Month id="9"  min="17" max="25" sunny="70" cloudy="20" harmattan="0" rain="10" storm="0" heat="0"/>
+  <Month id="10" min="18" max="27" sunny="75" cloudy="17" harmattan="0" rain="7" storm="0" heat="1"/>
+  <Month id="11" min="20" max="28" sunny="70" cloudy="17" harmattan="0" rain="8" storm="2" heat="3"/>
+  <Month id="12" min="22" max="29" sunny="55" cloudy="20" harmattan="0" rain="15" storm="6" heat="4"/>
+  <Effects condition="heat" needs="hygiene:-0.5 energy:-0.5"/>
+  <Effects condition="harmattan" needs="hygiene:-0.25"/>
+  <Effects condition="storm" needs="fun:-0.5"/>
+</Weather>

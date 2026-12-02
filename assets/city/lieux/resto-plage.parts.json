@@ -1,0 +1,45 @@
+{
+ "parts": [
+  {
+   "file": "resto-plage_toit.glb",
+   "side": "roof",
+   "level": 0
+  },
+  {
+   "file": "resto-plage_mur_fond.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    -1.0,
+    -0.0
+   ]
+  },
+  {
+   "file": "resto-plage_mur_gauche.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    -0.0,
+    1.0
+   ]
+  },
+  {
+   "file": "resto-plage_mur_droite.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "file": "resto-plage_mur_facade.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    1.0,
+    0.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tuning visuel d'AfriLife : modifiable sans toucher au code (comme les fichiers de tuning des Sims).
+     Charte : vert émeraude / jaune or / rouge corail, sur fond sombre premium. -->
+<Tuning name="theme">
+  <!-- Studio 3D du menu -->
+  <Color name="backdrop_top" value="#05090A"/>
+  <Color name="backdrop_mid" value="#0B1A16"/>
+  <Color name="backdrop_bottom" value="#123A2B"/>
+  <Color name="floor_center" value="#10221C"/>
+  <Color name="floor_edge" value="#04080A"/>
+  <Color name="stage_top" value="#1C2B27"/>
+  <Color name="stage_edge" value="#111C19"/>
+  <Color name="stage_side" value="#22342F"/>
+  <Color name="glow" value="#10B981"/>
+
+  <!-- Studio du créateur : ambiance chaleureuse pastel (crème, lavande) -->
+  <Color name="cozy_top" value="#F4E9DF"/>
+  <Color name="cozy_mid" value="#ECDDEB"/>
+  <Color name="cozy_bottom" value="#DCC6E0"/>
+  <Color name="cozy_floor_center" value="#EFE3D6"/>
+  <Color name="cozy_floor_edge" value="#D8C4D3"/>
+  <Color name="cozy_glow" value="#A77BC4"/>
+  <Color name="cozy_stage_top" value="#FBF6F1"/>
+  <Color name="cozy_stage_edge" value="#EADDE6"/>
+  <Color name="cozy_stage_side" value="#CDB6D2"/>
+  <Color name="cozy_rim" value="#A77BC4"/>
+  <Color name="cozy_line" value="#DFD0E6"/>
+
+  <!-- Charte AfriLife -->
+  <Color name="green" value="#10B981"/>
+  <Color name="yellow" value="#F5B83D"/>
+  <Color name="red" value="#F0524F"/>
+
+  <!-- Interface -->
+  <Color name="text" value="#FFFFFF"/>
+  <Color name="text_muted" value="#A9B8B2"/>
+  <Color name="accent" value="#F5B83D"/>
+  <Color name="accent_hover" value="#FFD06B"/>
+  <Color name="primary" value="#0E9F6E"/>
+  <Color name="card" value="#FFFFFF"/>
+  <Color name="card_text" value="#10201B"/>
+  <Color name="card_muted" value="#56665F"/>
+  <Color name="glass" value="#0D1714"/>
+  <Color name="button" value="#1D2B27"/>
+  <Color name="button_hover" value="#2A3D37"/>
+  <Color name="danger" value="#F0524F"/>
+  <Color name="disabled" value="#5F6F69"/>
+
+  <!-- Dégradés des vignettes d'actualité -->
+  <Color name="thumb_a1" value="#10B981"/>
+  <Color name="thumb_a2" value="#0E7490"/>
+  <Color name="thumb_b1" value="#F5B83D"/>
+  <Color name="thumb_b2" value="#F07A2C"/>
+  <Color name="thumb_c1" value="#F0524F"/>
+  <Color name="thumb_c2" value="#B4235A"/>
+</Tuning>

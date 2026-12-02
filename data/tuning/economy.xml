@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Économie du jeu, calquée sur l'île Maurice (1 ₳ ~ 1 € ; décision du joueur, 1er décembre 2026) : salaires
+  mauriciens, logement cher sur la côte (villas des quartiers chics), restaurants, voitures et énergie aux prix de l'île.
+  - Currency      : monnaie du jeu, l'ance, symbole ₳ (« 15 000 ₳ » ; glyphe ajouté aux polices Nunito par tools/ui/add_currency_glyph.py). Tous les montants des fichiers de tuning et des
+                    sauvegardes sont en centièmes d'ance (subunits par ance) : 1 500 000 = 15 000 ₳.
+  - StartingFunds : fortune d'une famille qui vient d'être créée. household : proposée par défaut (de quoi entrer
+                    dans une location ; l'achat d'une maison est un objectif à long terme). Dans le créateur, chaque
+                    adulte règle sa propre fortune par pas de step, le total du foyer ne dépasse pas max.
+  - Rental        : entrée dans une location = caution (rendue au départ) + loyer(s) d'avance.
+  - Bank          : chaque habitant a son propre argent (pas d'argent commun) : compte bancaire pour les ados et
+                    les adultes, argent de poche pour les enfants (donné par un adulte), rien pour les bébés.
+                    Les fonds de départ sont partagés entre les adultes comme réglé dans le créateur.
+      transfers          : montants proposés pour un virement dans l'appli Banque (centièmes) ;
+      transfer_friendship: amitié gagnée par celui qui reçoit un virement ou de l'argent de poche (envers celui qui donne) ;
+      treat_friendship   : amitié gagnée envers celui qui paie pour les autres (taxi pris ensemble).
+  - Land          : terrains nus à acheter pour les revendre (neighborhoods.xml investment="true") : leur prix monte de
+                    monthly_growth par mois de jeu (composé), à l'achat comme à la revente.
+-->
+<Economy>
+  <Currency id="ance" name="Ance" plural="Ances" symbol="₳" subunits="100"/>
+  <StartingFunds household="500000" max="5000000" step="250000"/>
+  <Rental deposit_months="2" advance_months="1"/>
+  <Land monthly_growth="0.03"/>
+  <Bank transfers="1000 2500 5000 10000 25000 50000 100000" transfer_friendship="3" treat_friendship="1"/>
+</Economy>

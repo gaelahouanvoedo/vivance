@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Service à table (live/Service.cpp) : dans un lieu qui a un comptoir de service (counter) et du personnel de salle
+  (staff : rôles de townies.xml, ou un membre de la famille qui y travaille), les clients ne se servent pas seuls.
+  Le client s'assoit à une table (interaction « dine ») et attend ; un serveur vient prendre la commande, la cuisine la
+  prépare (prep minutes : l'assiette apparaît sur le comptoir), le serveur la porte jusqu'à la table, le client mange,
+  paie, et laisse son assiette sale que le serveur rapporte au comptoir. Une table sale n'accueille personne.
+  - patience : minutes qu'un client attend sa commande (prise puis servie) avant de partir mécontent, sans payer.
+  - prep     : minutes de cuisine entre la commande et l'assiette prête au comptoir.
+  - price    : prix d'un plat au restaurant (centièmes d'ance), payé à la fin du repas par le client.
+  - tip      : pourboire au plus (part du prix), d'autant plus grand que le client a peu attendu.
+  - menu     : carte (food.xml) où le client choisit son plat.
+-->
+<Services>
+  <Table counter="restaurant_counter" staff="waiter server" patience="40" prep="8" price="250000" tip="0.2" menu="restaurant"/>
+</Services>

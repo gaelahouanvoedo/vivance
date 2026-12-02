@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Goûts des personnages : chaque préférence vaut « aime » (+1), « neutre » (0) ou « déteste » (-1).
+  - mood       : bonus d'humeur pendant l'activité (× état : +15 si aime, -15 si déteste).
+  - autonomy   : bonus de priorité pour l'IA (× état) ; les besoins urgents restent prioritaires.
+  - max_likes / max_dislikes : limites pour garder des personnalités lisibles.
+  - action     : action du jeu concernée (mêmes identifiants que les affinités des aspirations).
+-->
+<Preferences mood="15" autonomy="20" max_likes="10" max_dislikes="5">
+  <Category id="activities" name="Activités">
+    <Preference id="cooking" name="Cuisine" action="cooking"/>
+    <Preference id="painting" name="Peinture" action="painting"/>
+    <Preference id="playing_music" name="Jouer de la musique" action="playing_music"/>
+    <Preference id="fitness" name="Sport" action="sport"/>
+    <Preference id="reading" name="Lecture" action="reading"/>
+    <Preference id="video_games" name="Jeux vidéo" action="video_games"/>
+    <Preference id="dancing" name="Danse" action="dancing"/>
+    <Preference id="gardening" name="Jardinage" action="gardening"/>
+    <Preference id="programming" name="Programmation" action="programming"/>
+    <Preference id="hiking" name="Randonnée" action="hiking"/>
+    <Preference id="photography" name="Photographie" action="photography"/>
+    <Preference id="cleaning" name="Ménage" action="cleaning"/>
+  </Category>
+  <Category id="music" name="Musique">
+    <Preference id="afrobeats" name="Afrobeats" action="music"/>
+    <Preference id="amapiano" name="Amapiano" action="music"/>
+    <Preference id="hiphop" name="Hip-hop" action="music"/>
+    <Preference id="rnb" name="R&amp;B" action="music"/>
+    <Preference id="jazz" name="Jazz" action="music"/>
+    <Preference id="classical" name="Classique" action="music"/>
+    <Preference id="electro" name="Électro" action="music"/>
+    <Preference id="pop" name="Pop" action="music"/>
+  </Category>
+  <Category id="colors" name="Couleurs">
+    <Preference id="green" name="Vert"/>
+    <Preference id="yellow" name="Jaune"/>
+    <Preference id="red" name="Rouge"/>
+    <Preference id="blue" name="Bleu"/>
+    <Preference id="purple" name="Violet"/>
+    <Preference id="orange" name="Orange"/>
+    <Preference id="black" name="Noir"/>
+    <Preference id="white" name="Blanc"/>
+  </Category>
+  <Category id="decor" name="Décoration">
+    <Preference id="modern" name="Moderne"/>
+    <Preference id="minimalist" name="Minimaliste"/>
+    <Preference id="industrial" name="Industriel"/>
+    <Preference id="bohemian" name="Bohème"/>
+    <Preference id="classic" name="Classique"/>
+    <Preference id="colorful" name="Coloré"/>
+    <Preference id="cozy" name="Cosy"/>
+    <Preference id="luxury" name="Luxe"/>
+  </Category>
+  <!-- Caractères des autres personnages : servent à la compatibilité sociale. -->
+  <Category id="people" name="Caractère des autres">
+    <Preference id="funny" name="Drôle"/>
+    <Preference id="ambitious" name="Ambitieux"/>
+    <Preference id="calm" name="Calme"/>
+    <Preference id="creative" name="Créatif"/>
+    <Preference id="sporty" name="Sportif"/>
+    <Preference id="romantic" name="Romantique"/>
+    <Preference id="generous" name="Généreux"/>
+    <Preference id="lazy" name="Paresseux"/>
+  </Category>
+</Preferences>

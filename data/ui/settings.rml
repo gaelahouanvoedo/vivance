@@ -1,0 +1,267 @@
+<rml>
+<head>
+    <title>[[settings.window_title]]</title>
+    <link type="text/rcss" href="design.rcss"/>
+    <link type="text/rcss" href="settings.rcss"/>
+</head>
+<!-- Options du jeu : fenêtre au-dessus de l'écran en cours. Chaque choix est appliqué et enregistré aussitôt
+     (Documents/Vivance/Réglages.json). Les réglages des systèmes à venir sont déjà mémorisés. -->
+<body data-model="settings">
+    <div id="shade" data-event-click="close"></div>
+    <div id="window" class="card">
+        <div class="head">
+            <span class="ic head-ic">&#xe270;</span>
+            <div class="title-xl">[[settings.title]]</div>
+            <div class="spacer"></div>
+            <div class="close" data-event-click="close"><span class="ic">&#xe4f6;</span></div>
+        </div>
+        <div class="layout">
+            <div class="tabs-col">
+                <div class="tab" data-class-active="tab == 'display'" data-event-click="tab('display')"><span class="ic">&#xe754;</span>[[settings.tab.display]]</div>
+                <div class="tab" data-class-active="tab == 'audio'" data-event-click="tab('audio')"><span class="ic">&#xe340;</span>[[settings.tab.audio]]</div>
+                <div class="tab" data-class-active="tab == 'screen'" data-event-click="tab('screen')"><span class="ic">&#xe472;</span>[[settings.tab.screen]]</div>
+                <div class="tab" data-class-active="tab == 'simulation'" data-event-click="tab('simulation')"><span class="ic">&#xe19a;</span>[[settings.tab.simulation]]</div>
+                <div class="tab" data-class-active="tab == 'gameplay'" data-event-click="tab('gameplay')"><span class="ic">&#xe74e;</span>[[settings.tab.gameplay]]</div>
+            </div>
+
+            <div class="content scroll">
+                <!-- ============================================================ Affichage -->
+                <div data-if="tab == 'display'">
+                    <div class="group-title">[[settings.display.quality_group]]</div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.preset]]</div>
+                        <div class="seg wrap">
+                            <div class="seg-item" data-class-active="quality == 'low'" data-event-click="set('quality','low')">[[settings.quality.low]]</div>
+                            <div class="seg-item" data-class-active="quality == 'medium'" data-event-click="set('quality','medium')">[[settings.quality.medium]]</div>
+                            <div class="seg-item" data-class-active="quality == 'high'" data-event-click="set('quality','high')">[[settings.quality.high]]</div>
+                            <div class="seg-item" data-class-active="quality == 'very_high'" data-event-click="set('quality','very_high')">[[settings.quality.very_high]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.auto_detect]]</div>
+                        <div class="btn small" data-event-click="detect"><span class="ic">&#xe1da;</span> [[settings.display.detect]]</div>
+                        <div class="caption note">{{gpu}}</div>
+                    </div>
+                    <div class="caption custom" data-if="quality == 'custom'">[[settings.display.custom]]</div>
+
+                    <div class="group-title">[[settings.display.window_group]]</div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.mode]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="fullscreen" data-event-click="set('fullscreen','1')">[[settings.display.fullscreen]]</div>
+                            <div class="seg-item" data-class-active="!fullscreen" data-event-click="set('fullscreen','0')">[[settings.display.windowed]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.resolution]]</div>
+                        <select class="field" data-value="resolution" data-event-change="resolution_changed">
+                            <option data-for="r : resolutions" data-attr-value="r">{{r}}</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.render_scale]]</div>
+                        <input type="range" min="50" max="100" step="5" data-value="render_scale" data-event-change="graphics_changed"/>
+                        <div class="value">{{render_scale}} %</div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.dynamic_resolution]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="dynamic_resolution" data-event-click="set('dynamic_resolution','1')">[[common.on_f]]</div>
+                            <div class="seg-item" data-class-active="!dynamic_resolution" data-event-click="set('dynamic_resolution','0')">[[common.off_f]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.max_fps]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="max_fps == 30" data-event-click="set('max_fps','30')">30</div>
+                            <div class="seg-item" data-class-active="max_fps == 60" data-event-click="set('max_fps','60')">60</div>
+                            <div class="seg-item" data-class-active="max_fps == 120" data-event-click="set('max_fps','120')">120</div>
+                            <div class="seg-item" data-class-active="max_fps == 144" data-event-click="set('max_fps','144')">144</div>
+                            <div class="seg-item" data-class-active="max_fps == 0" data-event-click="set('max_fps','0')">[[settings.fps.unlimited]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.vsync]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="vsync" data-event-click="set('vsync','1')">[[common.on_f]]</div>
+                            <div class="seg-item" data-class-active="!vsync" data-event-click="set('vsync','0')">[[common.off_f]]</div>
+                        </div>
+                    </div>
+                    <div class="group-title">[[settings.display.detail_group]]</div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.see_through]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="see_through" data-event-click="set('see_through','1')">[[common.on_f]]</div>
+                            <div class="seg-item" data-class-active="!see_through" data-event-click="set('see_through','0')">[[common.off_f]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.shadows_enabled]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="shadows_enabled" data-event-click="set('shadows_enabled','1')">[[common.on_f]]</div>
+                            <div class="seg-item" data-class-active="!shadows_enabled" data-event-click="set('shadows_enabled','0')">[[common.off_f]]</div>
+                        </div>
+                    </div>
+                    <div class="row" data-if="shadows_enabled">
+                        <div class="label-col">[[settings.display.shadows]]</div>
+                        <div class="seg wrap">
+                            <div class="seg-item" data-class-active="shadows == 'low'" data-event-click="set('shadows','low')">[[settings.shadows.low]]</div>
+                            <div class="seg-item" data-class-active="shadows == 'medium'" data-event-click="set('shadows','medium')">[[settings.shadows.medium]]</div>
+                            <div class="seg-item" data-class-active="shadows == 'high'" data-event-click="set('shadows','high')">[[settings.shadows.high]]</div>
+                            <div class="seg-item" data-class-active="shadows == 'ultra'" data-event-click="set('shadows','ultra')">[[settings.shadows.ultra]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.ambient_occlusion]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="ambient_occlusion" data-event-click="set('ambient_occlusion','1')">[[common.on_f]]</div>
+                            <div class="seg-item" data-class-active="!ambient_occlusion" data-event-click="set('ambient_occlusion','0')">[[common.off_f]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.antialiasing]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="antialiasing == 'taa'" data-event-click="set('antialiasing','taa')">[[settings.aa.taa]]</div>
+                            <div class="seg-item" data-class-active="antialiasing == 'fxaa'" data-event-click="set('antialiasing','fxaa')">[[settings.aa.fxaa]]</div>
+                        </div>
+                    </div>
+                    <div class="group-title">[[settings.display.effects_group]]</div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.depth_of_field]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="depth_of_field" data-event-click="set('depth_of_field','1')">[[common.on_f]]</div>
+                            <div class="seg-item" data-class-active="!depth_of_field" data-event-click="set('depth_of_field','0')">[[common.off_f]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.display.motion_blur]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="motion_blur" data-event-click="set('motion_blur','1')">[[common.on_m]]</div>
+                            <div class="seg-item" data-class-active="!motion_blur" data-event-click="set('motion_blur','0')">[[common.off_m]]</div>
+                        </div>
+                    </div>
+                    <div class="caption note-block">[[settings.display.post_note]]</div>
+                </div>
+
+                <!-- ============================================================ Audio -->
+                <div data-if="tab == 'audio'">
+                    <div class="group-title">[[settings.audio.volumes_group]]</div>
+                    <div class="row"><div class="label-col">[[settings.audio.master]]</div><input type="range" min="0" max="100" step="5" data-value="master_volume" data-event-change="changed"/><div class="value">{{master_volume}} %</div></div>
+                    <div class="row"><div class="label-col">[[settings.audio.music]]</div><input type="range" min="0" max="100" step="5" data-value="music_volume" data-event-change="changed"/><div class="value">{{music_volume}} %</div></div>
+                    <div class="row"><div class="label-col">[[settings.audio.effects]]</div><input type="range" min="0" max="100" step="5" data-value="effects_volume" data-event-change="changed"/><div class="value">{{effects_volume}} %</div></div>
+                    <div class="row"><div class="label-col">[[settings.audio.ui]]</div><input type="range" min="0" max="100" step="5" data-value="ui_volume" data-event-change="changed"/><div class="value">{{ui_volume}} %</div></div>
+                    <div class="row"><div class="label-col">[[settings.audio.dialogue]]</div><input type="range" min="0" max="100" step="5" data-value="dialogue_volume" data-event-change="changed"/><div class="value">{{dialogue_volume}} %</div></div>
+                    <div class="row"><div class="label-col">[[settings.audio.video]]</div><input type="range" min="0" max="100" step="5" data-value="video_volume" data-event-change="changed"/><div class="value">{{video_volume}} %</div></div>
+                    <div class="caption note-block">[[settings.audio.note]]</div>
+                </div>
+
+                <!-- ============================================================ Écran -->
+                <div data-if="tab == 'screen'">
+                    <div class="group-title">[[settings.screen.view_group]]</div>
+                    <div class="row"><div class="label-col">[[settings.screen.field_of_view]]</div><input type="range" min="80" max="120" step="5" data-value="field_of_view" data-event-change="changed"/><div class="value">{{field_of_view}} %</div></div>
+                    <div class="row"><div class="label-col">[[settings.screen.brightness]]</div><input type="range" min="50" max="150" step="5" data-value="brightness" data-event-change="changed"/><div class="value">{{brightness}} %</div></div>
+                </div>
+
+                <!-- ============================================================ Simulation -->
+                <div data-if="tab == 'simulation'">
+                    <div class="group-title">[[settings.simulation.life_group]]</div>
+                    <div class="row">
+                        <div class="label-col">[[settings.simulation.autonomy]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="autonomy" data-event-click="set('autonomy','1')">[[common.yes]]</div>
+                            <div class="seg-item" data-class-active="!autonomy" data-event-click="set('autonomy','0')">[[common.no]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.simulation.lifespan]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="lifespan == 'very_short'" data-event-click="set('lifespan','very_short')">[[settings.lifespan.very_short]]</div>
+                            <div class="seg-item" data-class-active="lifespan == 'short'" data-event-click="set('lifespan','short')">[[settings.lifespan.short]]</div>
+                            <div class="seg-item" data-class-active="lifespan == 'normal'" data-event-click="set('lifespan','normal')">[[settings.lifespan.normal]]</div>
+                            <div class="seg-item" data-class-active="lifespan == 'long'" data-event-click="set('lifespan','long')">[[settings.lifespan.long]]</div>
+                            <div class="seg-item" data-class-active="lifespan == 'off'" data-event-click="set('lifespan','off')">[[settings.lifespan.off]]</div>
+                        </div>
+                    </div>
+                    <div class="caption lifespan-summary">{{lifespan_summary}}</div>
+                    <div class="caption note-block">[[settings.simulation.note]]</div>
+                </div>
+
+                <!-- ============================================================ Jeu -->
+                <div data-if="tab == 'gameplay'">
+                    <div class="group-title">[[settings.gameplay.general_group]]</div>
+                    <div class="row">
+                        <div class="label-col">[[settings.gameplay.language]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="language == 'fr'" data-event-click="set('language','fr')">Français</div>
+                            <div class="seg-item" data-class-active="language == 'en'" data-event-click="set('language','en')">English</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.gameplay.free_will]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="free_will == 'off'" data-event-click="set('free_will','off')">[[settings.free_will.off]]</div>
+                            <div class="seg-item" data-class-active="free_will == 'low'" data-event-click="set('free_will','low')">[[settings.free_will.low]]</div>
+                            <div class="seg-item" data-class-active="free_will == 'normal'" data-event-click="set('free_will','normal')">[[settings.free_will.normal]]</div>
+                            <div class="seg-item" data-class-active="free_will == 'high'" data-event-click="set('free_will','high')">[[settings.free_will.high]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.gameplay.max_family]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="max_family == 4" data-event-click="set('max_family','4')">4</div>
+                            <div class="seg-item" data-class-active="max_family == 5" data-event-click="set('max_family','5')">5</div>
+                            <div class="seg-item" data-class-active="max_family == 6" data-event-click="set('max_family','6')">6</div>
+                            <div class="seg-item" data-class-active="max_family == 7" data-event-click="set('max_family','7')">7</div>
+                            <div class="seg-item" data-class-active="max_family == 8" data-event-click="set('max_family','8')">8</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.gameplay.manual_driving]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="manual_driving" data-event-click="set('manual_driving','1')">[[common.on_f]]</div>
+                            <div class="seg-item" data-class-active="!manual_driving" data-event-click="set('manual_driving','0')">[[common.off_f]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.gameplay.autosave]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="autosave" data-event-click="set('autosave','1')">[[common.on_f]]</div>
+                            <div class="seg-item" data-class-active="!autosave" data-event-click="set('autosave','0')">[[common.off_f]]</div>
+                        </div>
+                    </div>
+                    <div class="group-title">[[settings.gameplay.units_group]]</div>
+                    <div class="row">
+                        <div class="label-col">[[settings.gameplay.temperature]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="temperature == 'c'" data-event-click="set('temperature','c')">°C</div>
+                            <div class="seg-item" data-class-active="temperature == 'f'" data-event-click="set('temperature','f')">°F</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.gameplay.height]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="height_unit == 'cm'" data-event-click="set('height_unit','cm')">[[settings.height.cm]]</div>
+                            <div class="seg-item" data-class-active="height_unit == 'ft'" data-event-click="set('height_unit','ft')">[[settings.height.ft]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.gameplay.weight]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="weight_unit == 'kg'" data-event-click="set('weight_unit','kg')">[[settings.weight.kg]]</div>
+                            <div class="seg-item" data-class-active="weight_unit == 'lb'" data-event-click="set('weight_unit','lb')">[[settings.weight.lb]]</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="label-col">[[settings.gameplay.name_order]]</div>
+                        <div class="seg">
+                            <div class="seg-item" data-class-active="name_order == 'first_last'" data-event-click="set('name_order','first_last')">[[settings.name_order.first_last]]</div>
+                            <div class="seg-item" data-class-active="name_order == 'last_first'" data-event-click="set('name_order','last_first')">[[settings.name_order.last_first]]</div>
+                        </div>
+                    </div>
+                    <div class="caption note-block">[[settings.gameplay.note]]</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</rml>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Curseurs de souris du jeu (généré par tools/ui/build_cursors.py : ne pas modifier à la main).
+  file : images assets/ui/cursors/<file>_<taille>.png ; sizes : tailles fournies (la première : échelle 100 %,
+  les autres servent aux écrans à 150 % / 200 %) ; hot_x / hot_y : point actif à l'échelle 100 % (px) ;
+  names : valeurs de la propriété CSS « cursor » servies par ce curseur.
+-->
+<Cursors base="24" fallback="arrow">
+  <Cursor id="arrow" file="arrow" sizes="24 36 48" hot_x="2.9" hot_y="2.5" names="default arrow auto"/>
+  <Cursor id="pointer" file="pointer" sizes="24 36 48" hot_x="9.2" hot_y="1.9" names="pointer hand"/>
+  <Cursor id="grab" file="grab" sizes="24 36 48" hot_x="12.0" hot_y="12.0" names="grab grabbing move"/>
+  <Cursor id="move" file="move" sizes="24 36 48" hot_x="12.0" hot_y="12.0" names="all-scroll"/>
+  <Cursor id="text" file="text" sizes="24 36 48" hot_x="12.0" hot_y="12.0" names="text"/>
+  <Cursor id="cross" file="cross" sizes="24 36 48" hot_x="12.0" hot_y="12.0" names="crosshair cross"/>
+  <Cursor id="resize" file="resize" sizes="24 36 48" hot_x="12.0" hot_y="12.0" names="resize nwse-resize"/>
+  <Cursor id="unavailable" file="unavailable" sizes="24 36 48" hot_x="12.0" hot_y="12.0" names="not-allowed unavailable no-drop"/>
+</Cursors>

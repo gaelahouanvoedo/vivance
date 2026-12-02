@@ -1,0 +1,518 @@
+{
+  "StairsUp": {
+    "duration": 1.367,
+    "speed": 0.305,
+    "rise": 0.285,
+    "offset": [
+      0.0,
+      0.0
+    ]
+  },
+  "BlowKiss": {
+    "duration": 4.567,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.0,
+      0.0
+    ]
+  },
+  "Disappointed": {
+    "duration": 4.2,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.0,
+      -0.0
+    ]
+  },
+  "Dribble": {
+    "duration": 2.1,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.0,
+      0.0
+    ]
+  },
+  "Dying": {
+    "duration": 4.4,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.276,
+      0.025
+    ]
+  },
+  "Idle_F": {
+    "duration": 8.333,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      0.0
+    ]
+  },
+  "SitRelax_F": {
+    "duration": 9.567,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.0,
+      0.0
+    ],
+    "seat": {
+      "below": 0.124,
+      "back": 0.131
+    }
+  },
+  "Walk_F": {
+    "duration": 0.967,
+    "speed": 1.335,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      0.0
+    ]
+  },
+  "KeeperDive": {
+    "duration": 3.233,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -2.236,
+      0.845
+    ]
+  },
+  "PushUpStart": {
+    "duration": 2.6,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.028,
+      0.148
+    ]
+  },
+  "Idle": {
+    "duration": 10.0,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ]
+  },
+  "LieAwake": {
+    "duration": 12.5,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ],
+    "lie": {
+      "below": 0.12,
+      "crown": 0.142,
+      "toward": 1
+    }
+  },
+  "LieAwake_2": {
+    "duration": 0.033,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ],
+    "lie": {
+      "below": 0.117,
+      "crown": 0.213,
+      "toward": 1
+    }
+  },
+  "Sleep": {
+    "duration": 1.7,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.0,
+      -0.0
+    ],
+    "lie": {
+      "below": 0.122,
+      "crown": 0.142,
+      "toward": 1
+    }
+  },
+  "LieDown": {
+    "duration": 5.733,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.014,
+      -0.36
+    ],
+    "seat": {
+      "below": 0.158,
+      "back": 0.127
+    },
+    "lie": {
+      "below": 0.114,
+      "crown": 0.143,
+      "toward": 1
+    }
+  },
+  "Squat": {
+    "duration": 1.867,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ]
+  },
+  "PlayPiano": {
+    "duration": 9.5,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      0.0
+    ],
+    "seat": {
+      "below": 0.149,
+      "back": 0.115
+    }
+  },
+  "PickUp": {
+    "duration": 3.433,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.01,
+      -0.044
+    ]
+  },
+  "PikeWalk": {
+    "duration": 6.5,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.0,
+      0.0
+    ]
+  },
+  "Point": {
+    "duration": 2.767,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ]
+  },
+  "Pray": {
+    "duration": 1.933,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ]
+  },
+  "PushUp": {
+    "duration": 1.533,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ]
+  },
+  "DiveIn": {
+    "duration": 1.2,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.006,
+      3.503
+    ]
+  },
+  "Run": {
+    "duration": 0.7,
+    "speed": 3.784,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      0.0
+    ]
+  },
+  "Dance_2": {
+    "duration": 27.867,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.0,
+      0.0
+    ]
+  },
+  "Dance_3": {
+    "duration": 21.8,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.004,
+      0.003
+    ]
+  },
+  "Dance_4": {
+    "duration": 18.633,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ]
+  },
+  "Dance": {
+    "duration": 19.8,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ]
+  },
+  "ShakeHands": {
+    "duration": 4.367,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      0.0
+    ]
+  },
+  "Shrug": {
+    "duration": 2.0,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ]
+  },
+  "Sing": {
+    "duration": 13.967,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.0,
+      -0.0
+    ]
+  },
+  "Sit": {
+    "duration": 4.3,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ],
+    "seat": {
+      "below": 0.117,
+      "back": 0.111
+    }
+  },
+  "SitRelax_M": {
+    "duration": 4.3,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ],
+    "seat": {
+      "below": 0.117,
+      "back": 0.111
+    }
+  },
+  "Kick": {
+    "duration": 1.3,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      2.484
+    ]
+  },
+  "Walk_M": {
+    "duration": 2.8,
+    "speed": 0.738,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      0.0
+    ]
+  },
+  "Swim": {
+    "duration": 4.533,
+    "speed": 0.385,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      0.0
+    ]
+  },
+  "Talk_2": {
+    "duration": 3.767,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ]
+  },
+  "Talk": {
+    "duration": 10.267,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      -0.0
+    ]
+  },
+  "Shower": {
+    "duration": 22.0,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.018,
+      0.025
+    ]
+  },
+  "Chop": {
+    "duration": 5.8,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      0.025
+    ]
+  },
+  "Eat": {
+    "duration": 8.5,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.001,
+      0.008
+    ],
+    "seat": {
+      "below": 0.117,
+      "back": 0.159
+    }
+  },
+  "Cook": {
+    "duration": 5.467,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.001,
+      0.017
+    ]
+  },
+  "EatSnack": {
+    "duration": 7.233,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.001,
+      0.012
+    ]
+  },
+  "Dress": {
+    "duration": 6.767,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.005,
+      -0.009
+    ]
+  },
+  "PhoneCall": {
+    "duration": 4.267,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.001,
+      0.017
+    ]
+  },
+  "Drink": {
+    "duration": 4.467,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.003,
+      0.021
+    ]
+  },
+  "Texting": {
+    "duration": 8.167,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.002,
+      0.0
+    ]
+  },
+  "BrushTeeth": {
+    "duration": 7.767,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      0.056
+    ]
+  },
+  "Type": {
+    "duration": 8.7,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.005,
+      0.007
+    ],
+    "seat": {
+      "below": 0.117,
+      "back": 0.153
+    }
+  },
+  "HoldBaby": {
+    "duration": 7.333,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      0.0,
+      0.009
+    ]
+  },
+  "WashHands": {
+    "duration": 11.267,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.0,
+      -0.003
+    ]
+  },
+  "PutDown": {
+    "duration": 9.0,
+    "speed": 0.0,
+    "rise": 0.0,
+    "offset": [
+      -0.003,
+      0.005
+    ]
+  }
+}

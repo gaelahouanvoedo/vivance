@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contrôle des contenus de la communauté ajoutés sans tout régénérer (tools/blender/build_community_clothes.py,
+     barbes : build_jewelry.py zone beard) :
+     AfriLife.exe --essayage tools/cas/essais_communaute.xml -> build/essayage/communaute_*.png -->
+<Essayage>
+  <Essai id="communaute_robe_du_soir" sex="F" age="adult" skin="middleage_mixed_female" eyes="hazel" hair="elvs_daisy_hair"
+         hair_color="#4A3426" outfit="punkduck_evening_gown" shoes="toigo_ballet_flats" vues="pied visage" />
+  <Essai id="communaute_costume_barbe" sex="M" age="adult" skin="middleage_african_male" eyes="brown" hair="short02"
+         hair_color="#2E2119" outfit="toigo_m_suit_01_gold_tie" shoes="mindfront_shoes_oxford_male"
+         beard="elvs_scruffy_beard1" vues="pied visage" />
+  <Essai id="communaute_barbe_fournie" sex="M" age="young_adult" skin="young_mixed_male" eyes="brown" hair="elvs_maxwell_hair"
+         hair_color="#17130F" top="elvs_crude_t-shirt_male" bottom="elvs_jeans_straight_leg" shoes="culturalibre_sneakers"
+         beard="rehmanpolanski_beard_viking" vues="visage" />
+  <Essai id="communaute_moustache" sex="M" age="elder" skin="old_african_male" eyes="brown" hair="short01"
+         hair_color="#8C8783" top="namuhekam_male_polo_shirt" bottom="mindfront_male_trousers_1" shoes="shoes03"
+         beard="rehmanpolanski_moustache_viking" vues="visage" />
+  <Essai id="communaute_bouc" sex="M" age="adult" skin="middleage_african_male" eyes="brown" hair="elvs_short_side_do"
+         hair_color="#17130F" top="elvs_male_shirt_untucked_bd1" bottom="elvs_male_trouser" shoes="shoes03"
+         beard="culturalibre_faun_beard" vues="visage" />
+</Essayage>

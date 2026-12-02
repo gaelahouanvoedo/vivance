@@ -1,0 +1,34 @@
+{
+  "parts": [
+    {
+      "name": "door_left",
+      "model": "fridge_americain_door_left.glb",
+      "hinge": [
+        -0.46,
+        0.0,
+        0.20499999999999996
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "open": -105.0
+    },
+    {
+      "name": "door_right",
+      "model": "fridge_americain_door_right.glb",
+      "hinge": [
+        0.46,
+        0.0,
+        0.20499999999999996
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "open": 105.0
+    }
+  ]
+}

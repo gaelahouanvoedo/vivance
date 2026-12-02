@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tee-shirt blanc, tenue test de l'atelier (tools/blender/build_teeshirt.py) :
+     AfriLife.exe --essayage tools/cas/essais_teeshirt.xml -> build/essayage/tee_*.png -->
+<Essayage>
+  <Essai id="tee_avant_m" sex="M" age="adult" skin="middleage_african_male" eyes="brown" hair="short02"
+         hair_color="#17130F" top="toigo_basic_tucked_t-shirt" bottom="elvs_jeans_straight_leg" shoes="culturalibre_sneakers"
+         vues="pied" />
+  <Essai id="tee_avant_f" sex="F" age="young_adult" skin="young_mixed_female" eyes="hazel" hair="bob01"
+         hair_color="#2E2119" top="joepal_crude_t-shirt_female" bottom="elvs_jeans_straight_leg" shoes="toigo_ballet_flats"
+         vues="pied" />
+  <Essai id="tee_apres_m" sex="M" age="adult" skin="middleage_african_male" eyes="brown" hair="short02"
+         hair_color="#17130F" top="atelier_tee_shirt" bottom="elvs_jeans_straight_leg" shoes="culturalibre_sneakers"
+         vues="pied" />
+  <Essai id="tee_apres_f" sex="F" age="young_adult" skin="young_mixed_female" eyes="hazel" hair="bob01"
+         hair_color="#2E2119" top="atelier_tee_shirt" bottom="elvs_jeans_straight_leg" shoes="toigo_ballet_flats"
+         vues="pied" />
+</Essayage>

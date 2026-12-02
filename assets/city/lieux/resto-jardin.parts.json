@@ -1,0 +1,75 @@
+{
+ "parts": [
+  {
+   "file": "resto-jardin_porte_gauche.glb",
+   "side": "decor",
+   "level": 0,
+   "slide": [
+    -0.69,
+    0.0,
+    0.0
+   ],
+   "near": [
+    11.28,
+    8.1
+   ],
+   "radius": 2.0
+  },
+  {
+   "file": "resto-jardin_porte_droite.glb",
+   "side": "decor",
+   "level": 0,
+   "slide": [
+    0.69,
+    0.0,
+    0.0
+   ],
+   "near": [
+    11.28,
+    8.1
+   ],
+   "radius": 2.0
+  },
+  {
+   "file": "resto-jardin_toit.glb",
+   "side": "roof",
+   "level": 0
+  },
+  {
+   "file": "resto-jardin_mur_fond.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "file": "resto-jardin_mur_gauche.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "file": "resto-jardin_mur_droite.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "file": "resto-jardin_mur_facade.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    0.0,
+    1.0
+   ]
+  }
+ ]
+}

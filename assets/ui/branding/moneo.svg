@@ -1,0 +1,6 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' width='256' height='256'>
+  <title>Monéo</title>
+  <clipPath id='jour'><path d='M 0 0 H 256 V 256 H 0 Z M 27 166 A 60 60 0 1 0 147 166 A 60 60 0 1 0 27 166 Z' clip-rule='evenodd'/></clipPath>
+  <path d='M 77 112 A 70 70 0 1 0 217 112 A 70 70 0 1 0 77 112 Z' fill='#000' clip-path='url(#jour)'/>
+  <path d='M 39 166 A 48 48 0 1 0 135 166 A 48 48 0 1 0 39 166 Z' fill='#000'/>
+</svg>

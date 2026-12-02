@@ -1,0 +1,20 @@
+<rml>
+<head>
+    <title>[[loading.window_title]]</title>
+    <link type="text/rcss" href="design.rcss"/>
+    <link type="text/rcss" href="loading.rcss"/>
+</head>
+<!-- Écran de chargement : affiché pendant la préparation d'un lieu (personnages, animations, meubles). -->
+<body data-model="loading">
+    <div id="loading-glow"></div>
+    <div id="loading-center">
+        <img id="loading-logo" src="../../assets/ui/branding/logo-dark.png"/>
+        <div id="loading-ring"><div id="loading-dot"></div></div>
+        <div id="loading-message">{{message}}</div>
+    </div>
+    <div id="loading-tip" class="card">
+        <div class="loading-tip-label">[[loading.tip_label]]</div>
+        <div class="loading-tip-text">{{tip}}</div>
+    </div>
+</body>
+</rml>

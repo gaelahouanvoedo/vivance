@@ -1,0 +1,129 @@
+<rml>
+<head>
+    <title>[[hood.window_title]]</title>
+    <link type="text/rcss" href="design.rcss"/>
+    <link type="text/rcss" href="neighborhood.rcss"/>
+    <link type="text/rcss" href="clock.rcss"/>
+</head>
+<!-- Choix de la maison : maquette du quartier en plein écran, étiquettes de prix au-dessus des parcelles,
+     bandeau des fonds en haut, famille en bas à gauche, détail de la parcelle choisie à droite.
+     Plan isométrique fixe : un clic choisit une parcelle. -->
+<body data-model="hood">
+    <!-- Carte : reçoit les clics, la molette et la rotation (doit rester le premier élément). -->
+    <div id="map"></div>
+
+    <!-- Étiquettes des parcelles, placées au-dessus des toits (positions calculées à chaque image). -->
+    <div class="tag" data-for="t : tags" data-if="t.visible" data-style-left="t.left" data-style-top="t.top"
+         data-class-selected="t.selected" data-class-owned="t.owned" data-class-place="t.place" data-class-here="t.here"
+         data-class-expensive="!t.affordable &amp;&amp; !t.owned &amp;&amp; !t.place" data-event-click="select_lot(t.index)">
+        <span class="ic">{{t.icon}}</span><span class="tag-text">{{t.price}}</span>
+    </div>
+
+    <img id="brand" src="../../assets/ui/branding/logo-dark.png"/>
+    <!-- Horloge du jeu : heure, jour, vitesses (raccourcis 0, 1, 2, 3 et Espace). -->
+    <div id="clock" class="card">
+        <div class="clock-face">
+            <div class="clock-time">{{clock_time}}</div>
+            <div class="clock-date">{{clock_date}}</div>
+        </div>
+        <div class="speeds">
+            <div class="speed" data-class-active="clock_speed == 0" data-event-click="set_speed(0)"><span class="ic">&#xe39e;</span><div class="speed-tip">[[clock.speed.pause]]</div></div>
+            <div class="speed" data-class-active="clock_speed == 1" data-event-click="set_speed(1)"><span class="ic">&#xe3d0;</span><div class="speed-tip">[[clock.speed.normal]]</div></div>
+            <div class="speed" data-class-active="clock_speed == 2" data-event-click="set_speed(2)"><span class="ic">&#xe6a6;</span><div class="speed-tip">[[clock.speed.fast]]</div></div>
+            <div class="speed" data-class-active="clock_speed == 3" data-event-click="set_speed(3)"><span class="ic">&#xe12a;</span><div class="speed-tip">[[clock.speed.ultra]]</div></div>
+        </div>
+    </div>
+    <div id="banner">
+        <div class="banner-title">{{banner_title}}</div>
+        <div class="banner-sub">[[hood.banner|town={{hood_name}}]] <span data-if="payer_label != ''">{{payer_label}} · </span><span class="funds">{{funds}}</span></div>
+    </div>
+    <div id="tools">
+        <div class="tool" data-event-click="options"><span class="ic">&#xe270;</span><div class="tool-tip">[[common.options]]</div></div>
+        <div class="tool" data-event-click="main_menu"><span class="ic">&#xe2c2;</span><div class="tool-tip">[[hood.main_menu]]</div></div>
+    </div>
+    <div class="notice" data-if="toast != ''">{{toast}}</div>
+
+    <!-- Famille (bas gauche) -->
+    <div id="family" class="card">
+        <div class="family-head">
+            <div class="family-name">[[household.title|family={{family_name}}]]</div>
+            <div class="chip" data-event-click="edit_family"><span class="ic">&#xe3a8;</span> [[hood.edit_family]]</div>
+        </div>
+        <div class="portraits">
+            <!-- Toucher un portrait : c'est lui qui paie (logement, taxi) ; chacun a son propre argent. -->
+            <div class="portrait" data-for="m, i : family" data-class-payer="m.payer" data-class-can-pay="m.can_pay" data-class-at-work="m.at_work" data-event-click="choose_payer(i)">
+                <img class="portrait-photo" data-if="m.photo != ''" data-attr-src="m.photo"/>
+                <div class="portrait-initial" data-if="m.photo == ''" data-style-background-color="m.color">{{m.initial}}</div>
+                <div class="portrait-name">{{m.name}}</div>
+            </div>
+        </div>
+        <div class="family-funds"><span class="ic">&#xe68a;</span> {{funds}}<span class="family-payer" data-if="payer_label != ''">{{payer_label}}</span></div>
+        <div class="family-payer-hint" data-if="family.size > 1">[[hood.payer.hint]]</div>
+    </div>
+
+    <!-- Parcelle choisie (droite) -->
+    <div id="details" class="card" data-if="has_selection &amp;&amp; ride_stage == ''">
+        <div class="details-close" data-event-click="close_selection"><span class="ic">&#xe4f6;</span></div>
+        <div class="eyebrow">{{sel_kind}}</div>
+        <div class="title">{{sel_name}}</div>
+        <div class="facts"><span class="ic" data-if="sel_place">&#xe19a;</span> {{sel_facts}}</div>
+        <div class="divider"></div>
+        <div class="caption">{{sel_description}}</div>
+        <div class="activities" data-if="sel_place"><span class="ic">&#xe6a2;</span> {{sel_activities}}</div>
+        <div class="price" data-class-small="sel_place">{{sel_price}}</div>
+        <div class="btn large primary buy" data-if="sel_owned" data-event-click="enter_lot"><span class="ic">&#xe2c4;</span> {{buy_label}}</div>
+        <div class="btn large primary buy" data-if="!sel_owned &amp;&amp; !sel_place &amp;&amp; for_sale" data-class-disabled="!can_buy" data-event-click="buy">{{buy_label}}</div>
+        <div class="btn large primary buy" data-if="sel_investment &amp;&amp; land_owned" data-class-disabled="!can_sell" data-event-click="sell_land">{{sell_label}}</div>
+        <div class="btn large primary buy" data-if="can_enter_place" data-event-click="enter_lot"><span class="ic">&#xe2c4;</span> [[hood.enter_place]]</div>
+        <div class="btn large travel" data-if="can_travel" data-class-primary="sel_place" data-event-click="order_taxi"><span class="ic">&#xe112;</span> {{travel_label}}</div>
+        <div class="btn large rent" data-if="rent_label != '' &amp;&amp; !sel_owned" data-class-disabled="!can_rent" data-event-click="rent">{{rent_label}}</div>
+        <div class="units" data-if="units.size > 0">
+            <div class="unit" data-for="u, i : units" data-class-mine="u.mine" data-class-taken="!u.free &amp;&amp; !u.mine &amp;&amp; !u.vacant">
+                <span class="ic unit-icon">&#xe2c2;</span>
+                <div class="unit-text"><div class="unit-name">{{u.name}}</div><div class="unit-price">{{u.price}}</div></div>
+                <div class="unit-state" data-if="u.mine">[[hood.unit.mine]]</div>
+                <div class="unit-state" data-if="!u.free &amp;&amp; !u.mine &amp;&amp; !u.vacant">[[hood.unit.taken]]</div>
+                <div class="unit-state" data-if="!u.free &amp;&amp; !u.mine &amp;&amp; u.vacant">[[hood.unit.vacant]]</div>
+                <div class="btn small unit-rent" data-if="u.free" data-class-disabled="!u.affordable" data-event-click="rent_unit(i)">[[hood.unit.rent]]</div>
+            </div>
+        </div>
+        <div class="hint" data-class-warn="!can_buy &amp;&amp; !sel_owned &amp;&amp; !sel_place">{{buy_hint}}</div>
+    </div>
+    <!-- Application de VTC : itinéraire, gammes et prix, attente du chauffeur, course en cours. -->
+    <div id="ride" class="card" data-if="ride_stage != ''">
+        <div class="ride-head">
+            <div class="ride-logo"><span class="ic">&#xe112;</span></div>
+            <div class="ride-app">{{ride_app}}</div>
+            <div class="details-close" data-if="ride_stage != 'riding'" data-event-click="cancel_ride"><span class="ic">&#xe4f6;</span></div>
+        </div>
+        <div class="ride-stops">
+            <div class="stop"><span class="dot"></span><div class="stop-text"><div class="stop-label">[[ride.from]]</div>{{ride_from}}</div></div>
+            <div class="stop-line"></div>
+            <div class="stop"><span class="dot to"></span><div class="stop-text"><div class="stop-label">[[ride.to]]</div>{{ride_to}}</div></div>
+        </div>
+        <div class="ride-summary"><span class="ic">&#xe39c;</span> {{ride_summary}}</div>
+        <div class="ride-options" data-if="ride_stage == 'quote'">
+            <div class="ride-option" data-for="o : ride_options" data-class-selected="o.selected" data-class-unaffordable="!o.affordable"
+                 data-event-click="ride_class(o.id)">
+                <span class="ic opt-icon">&#xe112;</span>
+                <div class="opt-text"><div class="opt-name">{{o.name}}</div><div class="opt-detail">{{o.detail}}</div></div>
+                <div class="opt-price">{{o.price}}</div>
+            </div>
+        </div>
+        <div class="ride-status" data-class-warn="ride_stage == 'quote' &amp;&amp; !can_confirm_ride" data-class-live="ride_stage != 'quote'">
+            <span class="ic" data-if="ride_stage == 'waiting'">&#xe19a;</span><span class="ic" data-if="ride_stage == 'riding'">&#xe9ac;</span> {{ride_status}}
+        </div>
+        <div class="btn large primary" data-if="ride_stage == 'quote'" data-class-disabled="!can_confirm_ride" data-event-click="confirm_ride">{{ride_confirm}}</div>
+        <div class="btn large" data-if="ride_stage == 'waiting'" data-event-click="cancel_ride">[[ride.cancel]]</div>
+        <div class="ride-note">[[ride.payment_note]]</div>
+    </div>
+    <div id="help" class="card" data-if="!has_selection &amp;&amp; ride_stage == ''">
+        <div class="title">{{hood_name}}</div>
+        <div class="caption">{{hood_description}}</div>
+        <div class="divider"></div>
+        <div class="caption"><span class="ic">&#xe2c2;</span> [[hood.legend.homes]] <span class="ic">&#xe6da;</span> [[hood.legend.land]]</div>
+        <div class="caption">[[hood.legend.places]]</div>
+        <div class="caption">[[hood.legend.click]]</div>
+    </div>
+</body>
+</rml>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Habitants de la ville (PNJ) : les postes de chaque lieu. La personne qui tient un poste a sa fiche dans la sauvegarde
+  (save["townies"] : prénom, nom, âge, apparence), créée à la première visite ; elle vieillit comme la famille
+  (data/tuning/aging.xml) et s'éteint après ses années de senior (death_after). Son poste est alors repris :
+  - succession="heir" : par son fils (même nom, même teint), jeune adulte ;
+  - sinon : par une nouvelle personne qui répond à la description du poste.
+  On peut leur parler (discussions, relations) comme à n'importe qui.
+  - slot : identifiant du poste dans le lieu ; role : owner (propriétaire), server (serveuse), bartender (barmaid)...
+  - behavior : wander = se promène dans tout le lieu (étages compris), avec des pauses ;
+               post = à son poste, derrière l'élément fixe « fixture » (côté opposé aux clients), tourné vers eux ;
+                      il va et vient le long de cet élément (roam : part de la longueur, 0 à 1 ; at : départ, -1 à 1 ;
+                      behind : distance derrière, m ; side : x+ / x- / z+ / z- pour choisir le côté, ex. bord d'un bassin).
+  - sex (F / M), age (young_adult, adult, elder), skin : teint (african_female, caucasian_male, mixed_female... :
+    peaux du créateur sans l'âge) ; outfit / top / bottom / shoes / hair (none : crâne rasé) / hat : tenue du poste (identifiants du créateur) ;
+    person="lieu/poste" : la même personne qu'un autre poste (elle fréquente aussi ce lieu) ;
+    behavior="spot" + spot : debout à une place nommée (anims : gestes en alternance, ex. le DJ qui mixe et danse) ;
+    behavior="seat" + spot : assise (wander="true" : elle se lève souvent faire un tour, puis revient s'asseoir) à une place nommée du lieu (<lieu>.ambient.json, spots) ;
+    partner="lieu/poste" : en couple avec la personne de ce poste (romance déjà là) ;
+    area : zone nommée du lieu (<lieu>.ambient.json, zones) où il se promène (wander, et les tours de seat) ;
+    last_name : nom de famille imposé (sinon tiré au hasard ; le fils qui succède garde celui de son père) ;
+    resident : uid d'un habitant (families.xml) qui tient ce poste : sa fiche, son apparence et son nom viennent de lui.
+-->
+<Townies>
+  <!-- Postes tenus par les familles de la ville (families.xml, resident : l'habitant qui tient le poste ; on le retrouve
+       chez lui comme au travail, avec ses relations). -->
+  <Lot id="boite-de-nuit">
+    <!-- Max Lenoir, le patron de L'Orbite, au carré VIP ; Inès Morel, sa compagne, DJ résidente aux platines. -->
+    <Townie slot="proprietaire" role="owner" behavior="seat" spot="vip_1" wander="true" resident="fam-max"
+            outfit="toigo_male_suit_3_brown"/>
+    <Townie slot="dj" role="dj" behavior="spot" spot="dj" anims="Type Dance_3 Type Dance_4" resident="fam-ines"/>
+  </Lot>
+  <Lot id="piscine">
+    <!-- Sacha Delonde, le maître-nageur : il surveille le grand bassin en marchant le long du bord. -->
+    <Townie slot="maitre_nageur" role="lifeguard" behavior="post" fixture="pool" side="x+" behind="0.75" roam="0.95"
+            resident="fam-sacha" top="elvs_male_tankshirt1" bottom="swim_trunks"/>
+  </Lot>
+  <Lot id="resto-plage">
+    <!-- Sandrine Marinier tient la salle derrière le comptoir ; Bruno, le patron, fait le tour. -->
+    <Townie slot="serveuse" role="server" behavior="post" fixture="restaurant_counter" behind="0.45" roam="0.8"
+            resident="fam-sandrine"/>
+    <Townie slot="patron" role="owner" behavior="wander" resident="fam-bruno"/>
+  </Lot>
+  <Lot id="resto-jardin">
+    <!-- Claire Gourmand, sommelière, au comptoir ; Antoine, le chef et patron, passe en salle. -->
+    <Townie slot="serveuse" role="server" behavior="post" fixture="restaurant_counter" behind="0.45" roam="0.8"
+            resident="fam-claire"/>
+    <Townie slot="patron" role="owner" behavior="wander" resident="fam-antoine" outfit="male_elegantsuit01"/>
+  </Lot>
+  <Lot id="resto-terrasse">
+    <!-- Marc Bonvivant, le patron, fait le tour ; Papy Jean, qui a ouvert le restaurant, passe ses journées en salle. -->
+    <Townie slot="patron" role="owner" behavior="wander" resident="fam-marc" outfit="toigo_male_suit_3"/>
+    <Townie slot="fondateur" behavior="wander" resident="fam-jean"/>
+  </Lot>
+  <Lot id="gym">
+    <!-- Kevin Fortin, le coach, fait le tour de la salle. -->
+    <Townie slot="coach" role="coach" behavior="wander" resident="fam-kevin"/>
+  </Lot>
+  <Lot id="bibliotheque">
+    <!-- Le bibliothécaire, assis à la banque de prêt ; il se lève parfois faire un tour dans les rayons. -->
+    <Townie slot="bibliothecaire" role="librarian" behavior="seat" spot="bibliothecaire" wander="true"
+            anims="Type Sit Type SitRelax" resident="fam-etienne" top="elvs_male_shirt_untucked_bd1"
+            bottom="elvs_male_trouser"/>
+  </Lot>
+</Townies>

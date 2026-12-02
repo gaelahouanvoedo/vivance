@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  École, collège et université (game/src/sim/School.*, plan : docs/plan-ecole.md). L'école est le « travail » des
+  enfants : départ, absence pendant la classe, retour, comme les métiers de careers.xml.
+
+  Establishment : un établissement par cycle.
+  - lot : parcelle de la ville (neighborhoods.xml) ; ages : âges qui y vont (inscription automatique, sauf
+    l'université : on s'y inscrit, avec le bac) ;
+  - start / end / days : horaires ; half_days : jours où la classe finit à half_end (mercredi après-midi libre) ;
+  - commute : minutes de trajet (le car scolaire passe ce temps avant la classe) ;
+  - needs : effets sur les besoins pendant la classe (points par heure, en plus de leur baisse) ; hunger:6 = cantine.
+  Formula : formule de scolarité. standard (gratuite) ou renforcée (petits groupes, soutien : bonus aux notes) ;
+  fee = frais de l'année (centièmes d'ance), payés à la rentrée.
+
+  Grades : la moyenne (sur 20) de chaque élève.
+  - start : moyenne d'un nouvel élève ; follow : part de la note du jour qui entre dans la moyenne ;
+  - base : note du jour d'un élève moyen ; mood : x humeur au départ (-1 à 1) ; homework_done / homework_missed ;
+    tired : note en moins si un besoin est sous low_need au départ ; skill : + par point de la compétence Études
+    (0 à 10) ; sick : arrêt maladie (excusé, aucune note) ; skip : note d'une journée séchée ;
+  - honor_at : tableau d'honneur au bulletin ; warn_at : convocation des parents ; missed_meeting : note en moins
+    si la convocation n'est pas honorée ; class_size : élèves par classe (rang du bulletin).
+  Effort : comme au travail (careers.xml) : note en plus et effets sur les besoins.
+  Trait : bonus (ou malus) de note par trait de caractère (traits.xml).
+  Homework : devoirs de chaque jour de classe ; minutes : durée de l'action « Faire ses devoirs » ; helped : note en
+  plus quand un adulte aide ; skill_gain : progression de la compétence Études par séance.
+  Report : bulletin chaque semaine (weekday : 0 lundi ... 6 dimanche, à hour).
+  Holidays : mois du calendrier climatique (weather.xml : days_per_month jours de jeu par mois, start_month) sans
+  classe ; rentree : mois de la rentrée (frais de l'année, fournitures).
+  Exam : examens de fin de cycle (age : âge qu'on quitte ; at = end : au passage à l'âge suivant ; at = half : à la
+  moitié de l'âge). pass : moyenne minimale ; mentions : seuils assez bien / bien / très bien.
+  Costs : fournitures (par âge), uniforme (une fois par établissement), cantine et car scolaire (par mois, payés le
+  1er avec le loyer), activités périscolaires (par mois ; minutes : temps passé après la classe avant de rentrer). Tout passe par le registre des transactions.
+  Level : classes de l'école (CP, CE, CM) et cycles du collège (premier cycle jusqu'au brevet, second cycle jusqu'au
+  bac) : l'âge est partagé à parts égales entre les niveaux d'un établissement (place), dans l'ordre (aging.xml : 14
+  jours d'enfant = 3 classes d'environ 5 jours ; 14 jours d'ado = 2 cycles de 7 jours, le brevet à la moitié).
+  series="1" : le second cycle se fait dans une série (orientation au passage : vœu de la famille dans l'appli Collège,
+  sinon les traits, sinon la meilleure compétence). Les mêmes choix dans le créateur (section Parcours).
+  Orientation : séries (celles du bac, comme diplomas.xml) ; skill : compétence travaillée chaque jour de classe
+  (+ skill_gain) ; traits : traits qui y orientent.
+  University : filières (career : métier dont la licence fait commencer au 3e échelon ; weeks : semaines de cours ;
+  fee : frais de l'année ; bac : série du bac exigée (la même que diplomas.xml) ; scholarship_at : moyenne du bac qui donne une bourse (frais offerts) ; skill : compétence
+  travaillée (sur 10, celle que demandent les recruteurs de careers.xml), + skill_gain par séance).
+  Cours du soir : Establishment evening="1" (inscription volontaire, sans bac, mêmes filières) ; weeks_factor : durée
+  (x semaines de la filière, séances plus courtes) ; fee_factor : frais (x frais de la filière, sans bourse) ; diplôme
+  « formation_<filière> » (2e échelon du métier). Le travail doit finir avant le départ pour les cours.
+-->
+<School>
+  <Establishment id="ecole" lot="ecole" ages="child" start="08:00" end="15:00" days="lun mar mer jeu ven"
+                 half_days="mer" half_end="12:00" commute="20" icon="e922"
+                 needs="hunger:6 bladder:5.5 social:6 fun:-1.5 energy:-1 hygiene:-1"/>
+  <Establishment id="college" lot="college" ages="teen" start="08:00" end="16:00" days="lun mar mer jeu ven"
+                 half_days="mer" half_end="12:00" commute="25" icon="e600"
+                 needs="hunger:6 bladder:5.5 social:5 fun:-2 energy:-1.5 hygiene:-1"/>
+  <Establishment id="universite" lot="universite" ages="young_adult" start="09:00" end="16:00" days="lun mar mer jeu ven"
+                 commute="30" icon="e62c" university="1"
+                 needs="hunger:6 bladder:5.5 social:5 fun:-1.5 energy:-1.5"/>
+  <!-- Cours du soir de l'université (formation continue) : pour les adultes (et les jeunes sans bac), après le travail. -->
+  <Establishment id="cours_du_soir" lot="universite" ages="young_adult adult elder" start="18:30" end="21:00"
+                 days="lun mar mer jeu" commute="30" icon="e62c" university="1" evening="1" weeks_factor="1.5"
+                 fee_factor="0.6" needs="bladder:3 social:3 fun:-1 energy:-1"/>
+
+  <Formula id="standard" fee="15000" bonus="0"/>
+  <Formula id="reinforced" fee="180000" bonus="1.2"/>
+
+  <Grades start="12" follow="0.25" base="11.5" mood="2.5" homework_done="1.5" homework_missed="-2.5" low_need="20"
+          tired="-2" skill="0.25" skip="3" honor_at="16" warn_at="8" missed_meeting="-1.5" class_size="32"/>
+  <Effort id="relax" grade="-1.5" needs="fun:1 energy:1"/>
+  <Effort id="normal" grade="0"/>
+  <Effort id="hard" grade="2" needs="energy:-2.5 fun:-2"/>
+  <Trait id="bookworm" grade="1.2"/>
+  <Trait id="geek" grade="1"/>
+  <Trait id="ambitious" grade="0.8"/>
+  <Trait id="serious" grade="0.6"/>
+  <Trait id="lazy" grade="-1.2"/>
+  <Trait id="party_animal" grade="-0.6"/>
+  <Trait id="playful" grade="-0.3"/>
+
+  <Homework minutes="45" helped="1.5" skill_gain="0.2"/>
+  <Report weekday="4" hour="17"/>
+  <Holidays months="8 12" rentree="1"/>
+
+  <Exam id="certificat" age="child" at="end" pass="10" mentions="12 14 16"/>
+  <Exam id="brevet" age="teen" at="half" pass="10" mentions="12 14 16"/>
+  <Exam id="bac" age="teen" at="end" pass="10" mentions="12 14 16"/>
+
+  <Level id="cp" place="ecole"/>
+  <Level id="ce" place="ecole"/>
+  <Level id="cm" place="ecole"/>
+  <Level id="premier_cycle" place="college"/>
+  <Level id="second_cycle" place="college" series="1"/>
+  <Orientation skill_gain="0.1">
+    <Series id="scientifique" skill="tech" traits="geek handy"/>
+    <Series id="litteraire" skill="teaching" traits="bookworm artistic"/>
+  </Orientation>
+
+  <Costs uniform="12000" canteen="9000" bus="7500">
+    <Supplies age="child" amount="15000"/>
+    <Supplies age="teen" amount="25000"/>
+    <Supplies age="young_adult" amount="30000"/>
+    <Activity id="football" lot="gym" monthly="5000" skill="fitness" icon="e716" minutes="90"/>
+    <Activity id="swimming" lot="piscine" monthly="8000" skill="fitness" icon="e736" minutes="75"/>
+    <Activity id="music" lot="ecole" monthly="6000" skill="music" icon="e33c" minutes="60"/>
+    <Activity id="theatre" lot="college" monthly="6000" skill="charisma" icon="e9f4" minutes="90"/>
+  </Costs>
+
+  <University scholarship_at="15" skill_gain="0.35">
+    <Major id="gestion" bac="scientifique" skill="office" career="employe_bureau" weeks="4" fee="150000"/>
+    <Major id="lettres" bac="litteraire" skill="teaching" career="enseignant" weeks="4" fee="120000"/>
+    <Major id="sciences" bac="scientifique" skill="tech" career="technicien" weeks="5" fee="180000"/>
+    <Major id="commerce" bac="litteraire" skill="trade" career="vendeur_marche" weeks="3" fee="100000"/>
+    <Major id="sport" bac="scientifique" skill="fitness" career="coach_sportif" weeks="3" fee="110000"/>
+    <Major id="documentation" bac="litteraire" skill="office" career="bibliothecaire" weeks="3" fee="100000"/>
+  </University>
+</School>

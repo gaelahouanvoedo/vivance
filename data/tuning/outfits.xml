@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tenues de circonstance : ce que les personnages enfilent selon ce qu'ils font (le mode vie les change tout seuls).
+  - Occasion sleep : la tenue de nuit, mise avant de se coucher, retirée au réveil (pieds nus, sans chapeau).
+  Chaque <Look> propose une tenue complète (outfit) ou un haut + un bas (top, bottom), pour un sexe (F, M) ;
+  la première tenue disponible pour l'âge du personnage est choisie (identifiants de data/tuning/cas_catalog.xml).
+  Sans tenue disponible, le personnage garde ses vêtements du jour, pieds nus.
+  - Occasion swim : le maillot de bain, mis au bord de la piscine, retiré en sortant (top="-" : torse nu) ; chacun
+    garde toujours le même parmi ceux qui lui vont (LiveMode::dressForPlace).
+    Les maillots sont fabriqués par tools/blender/build_swimwear.py (catalogue : occasion="swim").
+  - lots="..." : tenue portée pendant toute la visite de ces lieux (identifiants de neighborhoods.xml) ; shoes : chaussures.
+    Occasion sport : la tenue de sport, dès qu'on entre à la salle de gym ; on retrouve ses habits en repartant.
+  À venir : de vrais pyjamas et chemises de nuit dans le catalogue des vêtements.
+-->
+<Outfits>
+  <Occasion id="sleep">
+    <Look sex="F" top="joepal_crude_t-shirt_female" bottom="punkduck_female_short_jeans"/>
+    <Look sex="M" top="elvs_crude_t-shirt_male" bottom="elvs_male_trouser_short_1"/>
+    <Look sex="M" top="elvs_crude_t-shirt_male"/>
+  </Occasion>
+  <Occasion id="swim">
+    <Look sex="F" outfit="swimsuit_onepiece"/>
+    <Look sex="F" outfit="mindfront_f_one-piece_swimsuit_01"/>
+    <Look sex="F" outfit="punkduck_one_piece_bikini01"/>
+    <Look sex="F" outfit="elvs_vintage_swimwear1_50s_strapless"/>
+    <Look sex="F" outfit="mindfront_bikini_01"/>
+    <Look sex="F" outfit="elvs_all_tied_up_bikini"/>
+    <Look sex="F" top="punkduck_bikini02_bra" bottom="punkduck_bikini02_slip"/>
+    <Look sex="F" top="punkduck_bandeau_bikini_bra" bottom="punkduck_bandeau_bikini_slip"/>
+    <Look sex="F" top="punkduck_brazilian_bikini_bra" bottom="punkduck_brazilian_bikini_slip"/>
+    <Look sex="F" top="punkduck_frill_bikini_top" bottom="punkduck_frill_bikini_bottom"/>
+    <Look sex="F" top="elvs_bandeau_swimwear_top_1" bottom="elvs_swimwear_micro_shorts"/>
+    <Look sex="M" top="-" bottom="swim_trunks"/>
+    <Look sex="M" top="-" bottom="mindfront_male_swimming_trunks_01"/>
+    <Look sex="M" top="-" bottom="mindfront_male_swimming_trunks_02"/>
+    <Look sex="M" top="-" bottom="mindfront_male_swimming_trunks_03"/>
+    <Look sex="M" top="-" bottom="elvs_male_swim_shorts1"/>
+  </Occasion>
+  <!-- Occasion school : l'uniforme de l'école et du collège (chemise bleu ciel, bas bleu marine), mis pour partir en
+       classe, retiré en rentrant (sim/School, LiveMode::leaveHome purpose="school"). Variantes faites par
+       tools/cas/recolor_outfit.py, au catalogue avec occasion="school" (hors garde-robe). -->
+  <Occasion id="school">
+    <Look sex="F" top="uniform_shirt" bottom="uniform_skirt" shoes="toigo_flats"/>
+    <Look sex="F" top="uniform_shirt" bottom="uniform_skirt" shoes="toigo_mj_cloth_shoes"/>
+    <Look sex="M" top="uniform_shirt" bottom="uniform_trousers" shoes="toigo_mj_cloth_shoes"/>
+  </Occasion>
+  <Occasion id="sport" lots="gym">
+    <Look sex="F" outfit="female_sportsuit01" shoes="culturalibre_sneakers"/>
+    <Look sex="F" top="mindfront_tank_top_01" bottom="punkduck_female_short_jeans" shoes="culturalibre_sneakers"/>
+    <Look sex="M" top="elvs_male_tankshirt1" bottom="elvs_male_trouser_short_1" shoes="culturalibre_sneakers"/>
+    <Look sex="M" top="elvs_crude_t-shirt_male" bottom="elvs_male_trouser_short_1" shoes="culturalibre_sneakers"/>
+  </Occasion>
+</Outfits>

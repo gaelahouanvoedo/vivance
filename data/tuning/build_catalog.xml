@@ -1,0 +1,1007 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Mode construction : prix (centièmes d'ance) et contenus disponibles.
+  - Structure : mur au mètre, porte, fenêtre ; refund = part remboursée quand on détruit (1 = tout).
+                wall_height : hauteur des murs (m) ; low_wall_height : murs « bas » et murs découpés ;
+                roof_color : toit posé automatiquement sur les pièces (vue « murs hauts »).
+  - Category  : rayon du catalogue de meubles (onglets du mode construction), icône Phosphor.
+  - Furniture : meuble. w × d : emprise en cases de 1 m avant rotation (l'arrière du meuble est du côté -Z,
+                contre le mur). color : couleur principale (tissu, façade) utilisée par Blender.
+                actions : interactions proposées aux personnages en mode vie (data/tuning/interactions.xml).
+                seat : hauteur d'assise (m) d'un meuble où l'on s'assoit ; seat_z : où se pose le bassin, vers
+                l'avant du meuble depuis son centre (m : le dos contre le dossier, jamais dedans ; utilisé quand l'animation
+                assise n'a pas ses mesures) ; back : face avant du dossier depuis le centre (m, négatif = vers l'arrière),
+                où le jeu appuie le dos du personnage ; places : positions des places le long du meuble (m, canapé) ; bed : hauteur de couchage (m), une place
+                par mètre de largeur (lit double : deux places).
+                stand : debout pour s'en servir (lavabo, évier, cuisinière) : il s'avance contre le meuble, le milieu du
+                corps à cette distance (m) de son bord ; sans : il reste au centre de la case devant.
+                Modèle 3D : assets/furniture/<id>.glb, généré par tools/blender/build_furniture.py à partir de
+                cette liste (sans fichier, le jeu dessine un volume simple).
+-->
+<BuildCatalog>
+  <Structure wall_per_meter="15000" door="45000" window="35000" refund="1.0" wall_height="2.8" low_wall_height="0.7" roof_color="#B9A0D6"/>
+
+  <!-- Portes et fenêtres (modèles 3D : tools/blender/build_openings.py -> assets/openings/<id>.glb ;
+       les portes ont un battant séparé <id>_battant.glb qui s'ouvre au passage des personnages). -->
+  <Opening id="door_wood" kind="door" name="Porte en bois" price="45000" color="#B9835A"/>
+  <Opening id="door_lavender" kind="door" name="Porte lavande" price="60000" color="#C9B3E6"/>
+  <Opening id="door_glass" kind="door" name="Porte vitrée" price="85000" color="#F8F6F2"/>
+  <Opening id="window_simple" kind="window" name="Fenêtre simple" price="35000" color="#F8F6F2"/>
+  <Opening id="window_shutters" kind="window" name="Fenêtre à volets" price="50000" color="#A9DCC4"/>
+  <Opening id="window_grid" kind="window" name="Fenêtre à petits carreaux" price="45000" color="#F8F6F2"/>
+
+  <!-- Peintures murales : une face de mur (1 m), au prix indiqué. dado : soubassement d'une autre couleur
+       (bas du mur, 0,9 m) pour un effet lambris. -->
+  <Paint id="paint_cream" name="Crème" price="2500" color="#F7F1E6"/>
+  <Paint id="paint_lavender" name="Lavande" price="2500" color="#E4D6F2"/>
+  <Paint id="paint_rose" name="Rose poudré" price="2500" color="#F7D6DE"/>
+  <Paint id="paint_mint" name="Menthe" price="2500" color="#D4EEDF"/>
+  <Paint id="paint_sky" name="Bleu ciel" price="2500" color="#D6E7F5"/>
+  <Paint id="paint_peach" name="Pêche" price="2500" color="#FBE0CC"/>
+  <Paint id="paint_lemon" name="Citron" price="2500" color="#FBF0C4"/>
+  <Paint id="paint_dado_lavender" name="Lambris lavande" price="4000" color="#F7F1E6" dado="#C9B3E6"/>
+  <Paint id="paint_dado_mint" name="Lambris menthe" price="4000" color="#FBF7EF" dado="#A9DCC4"/>
+
+  <!-- Sols : prix au mètre carré (une case). pattern : plain (uni), tiles (carreaux), planks (lames de parquet). -->
+  <Floor id="floor_oak" name="Parquet clair" price="9000" pattern="planks" finish="parquet" color="#E3C29C" color2="#D6B088"/>
+  <Floor id="floor_walnut" name="Parquet foncé" price="11000" pattern="planks" finish="parquet" color="#B5875E" color2="#A67951"/>
+  <Floor id="floor_white_tiles" name="Carrelage blanc" price="8000" pattern="tiles" finish="carrelage" color="#F6F3EE" color2="#F6F3EE"/>
+  <Floor id="floor_lavender_tiles" name="Damier lavande" price="10000" pattern="tiles" finish="carrelage" color="#F3ECF9" color2="#D9C7EA"/>
+  <Floor id="floor_carpet_rose" name="Moquette rose" price="7000" pattern="plain" finish="moquette" color="#F2C9D4"/>
+  <Floor id="floor_concrete" name="Béton ciré" price="6000" pattern="plain" finish="beton" color="#DDD9D4"/>
+
+  <Category id="bedroom" icon="e0cc"/>
+  <Category id="living" icon="e7f6"/>
+  <Category id="kitchen" icon="e764"/>
+  <Category id="bathroom" icon="e81e"/>
+  <Category id="office" icon="e560"/>
+
+  <!-- chambre -->
+  <Furniture id="bed_single" bed="0.58" category="bedroom" name="Lit essentiel (simple)" price="85000" w="1" d="2" color="#B7A0D9"
+             actions="sleep nap relax" description="Un lit confortable pour une personne."/>
+  <Furniture id="bed_double" bed="0.58" category="bedroom" name="Lit essentiel (double)" price="150000" w="2" d="2" color="#F2A7A1"
+             actions="sleep nap relax" description="Un grand lit pour deux."/>
+  <Furniture id="crib" bed="0.5" ages="baby" category="bedroom" name="Lit de bébé" price="65000" w="1" d="1" color="#BFD7F5"
+             actions="sleep put_to_bed" description="Un petit lit à barreaux, pour les nuits des tout-petits."/>
+  <!-- gammes de meubles (tools/catalog/gammes_catalog.py : ne pas modifier à la main) -->
+  <Furniture id="bed_single_futon" bed="0.36" actions="sleep nap relax" category="bedroom" name="Futon bas (simple)" price="45000" w="1" d="2" color="#B7A0D9" description="Un matelas épais sur un sommier à lattes, au ras du sol.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="chene_blanchi" color="#E2D3BC"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="bed_double_futon" bed="0.36" actions="sleep nap relax" category="bedroom" name="Futon bas (double)" price="75000" w="2" d="2" color="#F2A7A1" description="Un matelas épais sur un sommier à lattes, au ras du sol.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="chene_blanchi" color="#E2D3BC"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="bed_single_metal" bed="0.58" actions="sleep nap relax" category="bedroom" name="Lit en métal (simple)" price="60000" w="1" d="2" color="#B7A0D9" description="Tubes ronds et barreaux, l'esprit d'atelier.">
+    <Variant id="metal_noir" color="#1E1E20"/>
+    <Variant id="metal_blanc" color="#ECEBE6"/>
+    <Variant id="laiton" color="#C79A4C"/>
+  </Furniture>
+  <Furniture id="bed_double_metal" bed="0.58" actions="sleep nap relax" category="bedroom" name="Lit en métal (double)" price="100000" w="2" d="2" color="#F2A7A1" description="Tubes ronds et barreaux, l'esprit d'atelier.">
+    <Variant id="metal_noir" color="#1E1E20"/>
+    <Variant id="metal_blanc" color="#ECEBE6"/>
+    <Variant id="laiton" color="#C79A4C"/>
+  </Furniture>
+  <Furniture id="bed_single_scandinave" bed="0.58" actions="sleep nap relax" category="bedroom" name="Lit scandinave (simple)" price="110000" w="1" d="2" color="#B7A0D9" description="Bois clair, pieds fuselés, tête de lit à lattes.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="chene_blanchi" color="#E2D3BC"/>
+    <Variant id="frene" color="#D8C4A4"/>
+    <Variant id="merisier" color="#9A5B3C"/>
+  </Furniture>
+  <Furniture id="bed_double_scandinave" bed="0.58" actions="sleep nap relax" category="bedroom" name="Lit scandinave (double)" price="180000" w="2" d="2" color="#F2A7A1" description="Bois clair, pieds fuselés, tête de lit à lattes.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="chene_blanchi" color="#E2D3BC"/>
+    <Variant id="frene" color="#D8C4A4"/>
+    <Variant id="merisier" color="#9A5B3C"/>
+  </Furniture>
+  <Furniture id="bed_single_coffre" bed="0.58" actions="sleep nap relax" category="bedroom" name="Lit coffre (simple)" price="130000" w="1" d="2" color="#B7A0D9" description="Quatre grands tiroirs sous le couchage.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="sauge" color="#9DB29D"/>
+    <Variant id="gris_perle" color="#C2C2C0"/>
+  </Furniture>
+  <Furniture id="bed_double_coffre" bed="0.58" actions="sleep nap relax" category="bedroom" name="Lit coffre (double)" price="210000" w="2" d="2" color="#F2A7A1" description="Quatre grands tiroirs sous le couchage.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="sauge" color="#9DB29D"/>
+    <Variant id="gris_perle" color="#C2C2C0"/>
+  </Furniture>
+  <Furniture id="bed_single_rotin" bed="0.56" actions="sleep nap relax" category="bedroom" name="Lit bohème cannage (simple)" price="120000" w="1" d="2" color="#B7A0D9" description="Tête de lit cintrée en cannage, pieds tournés.">
+    <Variant id="teck" color="#9B6B43"/>
+    <Variant id="chene_blanchi" color="#E2D3BC"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="bed_double_rotin" bed="0.56" actions="sleep nap relax" category="bedroom" name="Lit bohème cannage (double)" price="200000" w="2" d="2" color="#F2A7A1" description="Tête de lit cintrée en cannage, pieds tournés.">
+    <Variant id="teck" color="#9B6B43"/>
+    <Variant id="chene_blanchi" color="#E2D3BC"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="bed_single_plateforme" bed="0.48" actions="sleep nap relax" category="bedroom" name="Lit plateforme (simple)" price="140000" w="1" d="2" color="#B7A0D9" description="Un socle en retrait : le lit semble flotter.">
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="chene_noir" color="#2B2622"/>
+    <Variant id="teck" color="#9B6B43"/>
+  </Furniture>
+  <Furniture id="bed_double_plateforme" bed="0.48" actions="sleep nap relax" category="bedroom" name="Lit plateforme (double)" price="230000" w="2" d="2" color="#F2A7A1" description="Un socle en retrait : le lit semble flotter.">
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="chene_noir" color="#2B2622"/>
+    <Variant id="teck" color="#9B6B43"/>
+  </Furniture>
+  <Furniture id="bed_single_capitonne" bed="0.58" actions="sleep nap relax" category="bedroom" name="Lit capitonné (simple)" price="160000" w="1" d="2" color="#B7A0D9" description="Haute tête de lit capitonnée, tout en tissu.">
+    <Variant id="velours_vert" color="#4D6B55"/>
+    <Variant id="velours_bleu" color="#2E3C5E"/>
+    <Variant id="velours_rose" color="#D9A09B"/>
+    <Variant id="lin_gris" color="#B3B3B1"/>
+  </Furniture>
+  <Furniture id="bed_double_capitonne" bed="0.58" actions="sleep nap relax" category="bedroom" name="Lit capitonné (double)" price="260000" w="2" d="2" color="#F2A7A1" description="Haute tête de lit capitonnée, tout en tissu.">
+    <Variant id="velours_vert" color="#4D6B55"/>
+    <Variant id="velours_bleu" color="#2E3C5E"/>
+    <Variant id="velours_rose" color="#D9A09B"/>
+    <Variant id="lin_gris" color="#B3B3B1"/>
+  </Furniture>
+  <Furniture id="bed_single_bouclette" bed="0.5" actions="sleep nap relax" category="bedroom" name="Lit bouclette (simple)" price="220000" w="1" d="2" color="#B7A0D9" description="Tout en rondeur, habillé de laine bouclée.">
+    <Variant id="bouclette_ecru" color="#EDE6D4"/>
+    <Variant id="bouclette_gris" color="#A8A6A0"/>
+    <Variant id="velours_ocre" color="#C78C40"/>
+  </Furniture>
+  <Furniture id="bed_double_bouclette" bed="0.5" actions="sleep nap relax" category="bedroom" name="Lit bouclette (double)" price="340000" w="2" d="2" color="#F2A7A1" description="Tout en rondeur, habillé de laine bouclée.">
+    <Variant id="bouclette_ecru" color="#EDE6D4"/>
+    <Variant id="bouclette_gris" color="#A8A6A0"/>
+    <Variant id="velours_ocre" color="#C78C40"/>
+  </Furniture>
+  <Furniture id="bed_single_cuir" bed="0.6" actions="sleep nap relax" category="bedroom" name="Lit de grand hôtel (simple)" price="280000" w="1" d="2" color="#B7A0D9" description="Haute tête de lit en cuir à capitons, pieds chromés.">
+    <Variant id="cuir_cognac" color="#8A5532"/>
+    <Variant id="cuir_noir" color="#26221F"/>
+    <Variant id="cuir_blanc" color="#F0EEE9"/>
+  </Furniture>
+  <Furniture id="bed_double_cuir" bed="0.6" actions="sleep nap relax" category="bedroom" name="Lit de grand hôtel (double)" price="450000" w="2" d="2" color="#F2A7A1" description="Haute tête de lit en cuir à capitons, pieds chromés.">
+    <Variant id="cuir_cognac" color="#8A5532"/>
+    <Variant id="cuir_noir" color="#26221F"/>
+    <Variant id="cuir_blanc" color="#F0EEE9"/>
+  </Furniture>
+  <Furniture id="bed_single_baldaquin" bed="0.6" actions="sleep nap relax" category="bedroom" name="Lit à baldaquin (simple)" price="350000" w="1" d="2" color="#B7A0D9" description="Quatre colonnes et des voilages : la chambre d'un palace.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="bed_double_baldaquin" bed="0.6" actions="sleep nap relax" category="bedroom" name="Lit à baldaquin (double)" price="550000" w="2" d="2" color="#F2A7A1" description="Quatre colonnes et des voilages : la chambre d'un palace.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="bed_single_cabane" bed="0.45" actions="sleep nap relax" category="bedroom" name="Lit cabane (simple)" price="90000" w="1" d="2" color="#B7A0D9" description="Un cadre en forme de maison et sa guirlande lumineuse.">
+    <Variant id="chene_blanchi" color="#E2D3BC"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="sauge" color="#9DB29D"/>
+  </Furniture>
+  <Furniture id="bed_double_cabane" bed="0.45" actions="sleep nap relax" category="bedroom" name="Lit cabane (double)" price="150000" w="2" d="2" color="#F2A7A1" description="Un cadre en forme de maison et sa guirlande lumineuse.">
+    <Variant id="chene_blanchi" color="#E2D3BC"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="sauge" color="#9DB29D"/>
+  </Furniture>
+  <Furniture id="crib_blanc" bed="0.5" ages="baby" actions="sleep put_to_bed" category="bedroom" name="Lit de bébé classique" price="45000" w="1" d="1" color="#BFD7F5" description="Barreaux plats et panneaux cintrés, peint.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="gris_perle" color="#C2C2C0"/>
+    <Variant id="sauge" color="#9DB29D"/>
+  </Furniture>
+  <Furniture id="crib_metal" bed="0.5" ages="baby" actions="sleep put_to_bed" category="bedroom" name="Lit de bébé en métal" price="55000" w="1" d="1" color="#BFD7F5" description="Tubes fins et boules aux montants.">
+    <Variant id="metal_blanc" color="#ECEBE6"/>
+    <Variant id="metal_noir" color="#1E1E20"/>
+    <Variant id="laiton" color="#C79A4C"/>
+  </Furniture>
+  <Furniture id="crib_scandinave" bed="0.52" ages="baby" actions="sleep put_to_bed" category="bedroom" name="Lit de bébé scandinave" price="70000" w="1" d="1" color="#BFD7F5" description="Montants arrondis, pieds fuselés, barreaux espacés.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="frene" color="#D8C4A4"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="crib_montessori" bed="0.15" ages="baby" actions="sleep put_to_bed" category="bedroom" name="Lit Montessori" price="60000" w="1" d="1" color="#BFD7F5" description="Au ras du sol, dans un cadre en forme de maison.">
+    <Variant id="chene_blanchi" color="#E2D3BC"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="rose_poudre" color="#DDB8B3"/>
+  </Furniture>
+  <Furniture id="crib_cododo" bed="0.6" ages="baby" actions="sleep put_to_bed" category="bedroom" name="Berceau cododo" price="80000" w="1" d="1" color="#BFD7F5" description="Contre le lit des parents, un côté abaissé.">
+    <Variant id="lin_gris" color="#B3B3B1"/>
+    <Variant id="lin_sable" color="#D4C2A3"/>
+    <Variant id="lin_sauge" color="#9EAD94"/>
+  </Furniture>
+  <Furniture id="crib_berceau" bed="0.35" ages="baby" actions="sleep put_to_bed" category="bedroom" name="Berceau à bascule" price="90000" w="1" d="1" color="#BFD7F5" description="Une caisse à barreaux qui se balance doucement.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="merisier" color="#9A5B3C"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="crib_nacelle" bed="0.62" ages="baby" actions="sleep put_to_bed" category="bedroom" name="Nacelle en osier" price="65000" w="1" d="1" color="#BFD7F5" description="Une corbeille tressée sur un pied croisé.">
+    <Variant id="osier_naturel" color="#C7A370"/>
+    <Variant id="osier_blanc" color="#EAE6DA"/>
+    <Variant id="osier_gris" color="#99968F"/>
+  </Furniture>
+  <Furniture id="crib_evolutif" bed="0.55" ages="baby" actions="sleep put_to_bed" category="bedroom" name="Lit de bébé évolutif" price="110000" w="1" d="1" color="#BFD7F5" description="Un grand tiroir dessous, des panneaux pleins en bas.">
+    <Variant id="sauge" color="#9DB29D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="gris_perle" color="#C2C2C0"/>
+  </Furniture>
+  <Furniture id="crib_rond" bed="0.5" ages="baby" actions="sleep put_to_bed" category="bedroom" name="Lit de bébé ovale" price="150000" w="1" d="1" color="#BFD7F5" description="Barreaux en ellipse autour d'un matelas ovale.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="chene_blanchi" color="#E2D3BC"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="crib_luxe" bed="0.55" ages="baby" actions="sleep put_to_bed" category="bedroom" name="Lit de bébé capitonné" price="250000" w="1" d="1" color="#BFD7F5" description="Tout capitonné, pieds dorés et ciel de lit.">
+    <Variant id="velours_rose" color="#D9A09B"/>
+    <Variant id="velours_bleu" color="#2E3C5E"/>
+    <Variant id="bouclette_ecru" color="#EDE6D4"/>
+  </Furniture>
+  <Furniture id="armchair_scandinave" seat="0.46" back="-0.2" actions="sit" serves="facing" category="living" name="Fauteuil scandinave" price="65000" w="1" d="1" color="#E7C9A9" description="Cadre en bois massif, coussins d'assise et de dossier.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="lin_moutarde" color="#C99E42"/>
+    <Variant id="lin_petrole" color="#2D5C66"/>
+  </Furniture>
+  <Furniture id="armchair_rotin" seat="0.45" back="-0.17" actions="sit" serves="facing" category="living" name="Fauteuil en rotin" price="70000" w="1" d="1" color="#E7C9A9" description="Coque tressée arrondie et coussins moelleux.">
+    <Variant id="osier_naturel" color="#C7A370"/>
+    <Variant id="osier_blanc" color="#EAE6DA"/>
+    <Variant id="osier_gris" color="#99968F"/>
+  </Furniture>
+  <Furniture id="armchair_coquille" seat="0.45" back="-0.24" actions="sit" serves="facing" category="living" name="Fauteuil coquille" price="85000" w="1" d="1" color="#E7C9A9" description="Dossier en éventail à côtes, velours, pieds fins.">
+    <Variant id="velours_vert" color="#4D6B55"/>
+    <Variant id="velours_rose" color="#D9A09B"/>
+    <Variant id="velours_terracotta" color="#B8613F"/>
+  </Furniture>
+  <Furniture id="armchair_cantilever" seat="0.47" back="-0.16" actions="sit" serves="facing" category="living" name="Fauteuil tube et cuir" price="90000" w="1" d="1" color="#E7C9A9" description="Tube chromé en porte-à-faux, cuir tendu.">
+    <Variant id="chrome_cognac" color="#8A5532"/>
+    <Variant id="chrome_noir" color="#26221F"/>
+    <Variant id="noir_cognac" color="#1E1E20"/>
+  </Furniture>
+  <Furniture id="armchair_bergere" seat="0.48" back="-0.27" actions="sit" serves="facing" category="living" name="Bergère" price="110000" w="1" d="1" color="#E7C9A9" description="Cadre mouluré, dossier cintré capitonné, pieds tournés.">
+    <Variant id="blanc_lin" color="#F1EFEA"/>
+    <Variant id="dore_velours" color="#C9A35C"/>
+    <Variant id="noyer_velours" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="armchair_cocon" seat="0.42" back="-0.16" actions="sit" serves="facing" category="living" name="Fauteuil cocon" price="120000" w="1" d="1" color="#E7C9A9" description="Tout en rondeur, bas et profond.">
+    <Variant id="bouclette_ecru" color="#EDE6D4"/>
+    <Variant id="bouclette_gris" color="#A8A6A0"/>
+    <Variant id="velours_ocre" color="#C78C40"/>
+  </Furniture>
+  <Furniture id="armchair_oreilles" seat="0.47" back="-0.25" actions="sit" serves="facing" category="living" name="Fauteuil à oreilles" price="130000" w="1" d="1" color="#E7C9A9" description="Haut dossier à joues et accoudoirs roulés.">
+    <Variant id="velours_vert" color="#4D6B55"/>
+    <Variant id="velours_bleu" color="#2E3C5E"/>
+    <Variant id="lin_gris" color="#B3B3B1"/>
+  </Furniture>
+  <Furniture id="armchair_club" seat="0.47" back="-0.18" actions="sit" serves="facing" category="living" name="Fauteuil club" price="160000" w="1" d="1" color="#E7C9A9" description="Gros accoudoirs roulés et cuir patiné.">
+    <Variant id="cuir_cognac" color="#8A5532"/>
+    <Variant id="cuir_noir" color="#26221F"/>
+    <Variant id="velours_vert" color="#4D6B55"/>
+  </Furniture>
+  <Furniture id="armchair_relax" seat="0.49" back="-0.2" actions="sit" serves="facing" category="living" name="Fauteuil relax" price="180000" w="1" d="1" color="#E7C9A9" description="Grand fauteuil rembourré, repose-pieds intégré.">
+    <Variant id="cuir_cognac" color="#8A5532"/>
+    <Variant id="velours_gris" color="#8C8C8E"/>
+    <Variant id="lin_sable" color="#D4C2A3"/>
+  </Furniture>
+  <Furniture id="armchair_lounge" seat="0.43" back="-0.13" actions="sit" serves="facing" category="living" name="Fauteuil lounge" price="250000" w="1" d="1" color="#E7C9A9" description="Bois courbé et cuir, sur un pied pivotant.">
+    <Variant id="noyer_noir" color="#26221F"/>
+    <Variant id="chene_cognac" color="#8A5532"/>
+    <Variant id="frene_blanc" color="#F0EEE9"/>
+  </Furniture>
+  <Furniture id="tv_basique" screen="0.510 1.046 0.476 0.335" actions="watch_tv" category="living" name="Télé compacte 43 pouces" price="90000" w="2" d="1" color="#F8F6F2" description="Un petit meuble bas à niches et son écran.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="gris_perle" color="#C2C2C0"/>
+    <Variant id="sauge" color="#9DB29D"/>
+  </Furniture>
+  <Furniture id="tv_scandinave" screen="0.680 1.303 0.553 0.355" actions="watch_tv" category="living" name="Télé scandinave 50 pouces" price="150000" w="2" d="1" color="#F8F6F2" description="Bois clair sur pieds compas, portes coulissantes.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="chene_blanchi" color="#E2D3BC"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="tv_industriel" screen="0.630 1.315 0.609 0.365" actions="watch_tv" category="living" name="Télé industrielle 55 pouces" price="170000" w="2" d="1" color="#F8F6F2" description="Acier noir et plateaux de bois, tout ouvert.">
+    <Variant id="noir_chene" color="#C69C6D"/>
+    <Variant id="noir_noyer" color="#5B4232"/>
+    <Variant id="blanc_frene" color="#ECEBE6"/>
+  </Furniture>
+  <Furniture id="tv_rotin" screen="0.680 1.303 0.553 0.355" actions="watch_tv" category="living" name="Télé bohème 50 pouces" price="180000" w="2" d="1" color="#F8F6F2" description="Portes en cannage, angles arrondis.">
+    <Variant id="teck" color="#9B6B43"/>
+    <Variant id="chene_blanchi" color="#E2D3BC"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="tv_flottant" screen="0.860 1.545 0.609 0.405" actions="watch_tv" category="living" name="Télé murale 55 pouces" price="190000" w="2" d="1" color="#F8F6F2" description="Caisson suspendu et écran accroché au mur.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="bleu_nuit" color="#22304A"/>
+    <Variant id="terracotta" color="#B86B52"/>
+  </Furniture>
+  <Furniture id="tv_vintage" screen="0.720 1.343 0.553 0.355" actions="watch_tv" category="living" name="Télé années 60, 50 pouces" price="200000" w="2" d="1" color="#F8F6F2" description="Bois sur haut piètement, portes à lattes.">
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="teck" color="#9B6B43"/>
+    <Variant id="merisier" color="#9A5B3C"/>
+  </Furniture>
+  <Furniture id="tv_cannele" screen="0.620 1.429 0.719 0.345" actions="watch_tv" category="living" name="Télé cannelée 65 pouces" price="260000" w="2" d="1" color="#F8F6F2" description="Façade à cannelures, plateau débordant.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="tv_marbre" screen="0.640 1.449 0.719 0.345" actions="watch_tv" category="living" name="Télé laque et marbre 65 pouces" price="300000" w="2" d="1" color="#F8F6F2" description="Laque sans poignées, plateau de marbre, pieds en laiton.">
+    <Variant id="marbre_blanc" color="#F1EFEA"/>
+    <Variant id="marbre_noir" color="#1C1C1D"/>
+    <Variant id="marbre_vert" color="#2A4538"/>
+  </Furniture>
+  <Furniture id="tv_mur" screen="0.820 1.754 0.830 0.375" actions="watch_tv" category="living" name="Mur télé 75 pouces" price="450000" w="2" d="1" color="#F8F6F2" description="Panneau de lames de bois et grand écran accroché.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="chene_noir" color="#2B2622"/>
+  </Furniture>
+  <Furniture id="tv_cinema" screen="0.600 1.559 0.852 0.355" actions="watch_tv" category="living" name="Home cinéma 77 pouces" price="600000" w="2" d="1" color="#F8F6F2" description="Écran OLED, barre de son, enceintes et bande lumineuse.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="bleu_nuit" color="#22304A"/>
+  </Furniture>
+  <Furniture id="fridge_mini" actions="take_meal eat_snack drink store_parcel" category="kitchen" name="Mini-frigo" price="30000" w="1" d="1" color="#BFD7F5" description="Un petit frigo sous le plan de travail.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="rouge" color="#BC2929"/>
+  </Furniture>
+  <Furniture id="fridge_top" actions="take_meal eat_snack drink store_parcel" category="kitchen" name="Frigo compact" price="45000" w="1" d="1" color="#BFD7F5" description="Congélateur en haut, parfait pour un studio.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="gris_perle" color="#C2C2C0"/>
+    <Variant id="bleu_ciel" color="#9EC7E0"/>
+  </Furniture>
+  <Furniture id="fridge_inox" actions="take_meal eat_snack drink store_parcel" category="kitchen" name="Combiné inox" price="190000" w="1" d="1" color="#BFD7F5" description="Congélateur en bas, longues poignées.">
+    <Variant id="inox" color="#ADB0B5"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="anthracite" color="#333537"/>
+  </Furniture>
+  <Furniture id="fridge_retro" actions="take_meal eat_snack drink store_parcel" category="kitchen" name="Frigo rétro" price="220000" w="1" d="1" color="#BFD7F5" description="Angles arrondis et poignées chromées des années 50.">
+    <Variant id="creme" color="#F0E3C2"/>
+    <Variant id="menthe" color="#A8D6C2"/>
+    <Variant id="rouge" color="#BC2929"/>
+  </Furniture>
+  <Furniture id="fridge_vitre" actions="take_meal eat_snack drink store_parcel" category="kitchen" name="Vitrine à boissons" price="240000" w="1" d="1" color="#BFD7F5" description="Porte vitrée et casiers à bouteilles éclairés.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="inox" color="#ADB0B5"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="fridge_noir" actions="take_meal eat_snack drink store_parcel" category="kitchen" name="Frigo connecté" price="320000" w="1" d="1" color="#BFD7F5" description="Portes affleurantes et écran tactile.">
+    <Variant id="noir_mat_inox" color="#1C1C1D"/>
+    <Variant id="inox" color="#ADB0B5"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="fridge_encastre" actions="take_meal eat_snack drink store_parcel" category="kitchen" name="Frigo intégré" price="350000" w="1" d="1" color="#BFD7F5" description="Une colonne habillée comme la cuisine, jusqu'au plafond.">
+    <Variant id="chene_blanc" color="#C69C6D"/>
+    <Variant id="noyer_anthracite" color="#5B4232"/>
+    <Variant id="sauge_laiton" color="#9DB29D"/>
+  </Furniture>
+  <Furniture id="fridge_americain" actions="take_meal eat_snack drink store_parcel" category="kitchen" name="Frigo américain" price="400000" w="1" d="1" color="#BFD7F5" description="Deux portes côte à côte, distributeur d'eau et de glaçons.">
+    <Variant id="inox" color="#ADB0B5"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="fridge_french" actions="take_meal eat_snack drink store_parcel" category="kitchen" name="Frigo portes françaises" price="450000" w="1" d="1" color="#BFD7F5" description="Deux portes en haut et un grand tiroir congélateur.">
+    <Variant id="inox" color="#ADB0B5"/>
+    <Variant id="anthracite" color="#333537"/>
+    <Variant id="cuivre" color="#B8734C"/>
+  </Furniture>
+  <Furniture id="fridge_pro" actions="take_meal eat_snack drink store_parcel" category="kitchen" name="Frigo professionnel" price="550000" w="1" d="1" color="#BFD7F5" description="Grande colonne inox, poignée tubulaire, tiroirs de congélation.">
+    <Variant id="inox" color="#ADB0B5"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="stove_compacte" stand="0.24" actions="cook" category="kitchen" name="Cuisinière compacte" price="35000" w="1" d="1" color="#F8F6F2" description="56 cm émaillés : quatre feux, couvercle en verre et petit four. Au gaz : on cuisine même pendant une coupure.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="creme" color="#F0E3C2"/>
+    <Variant id="anthracite" color="#333537"/>
+  </Furniture>
+  <Furniture id="stove_classique" stand="0.24" actions="cook" category="kitchen" name="Cuisinière classique" price="60000" w="1" d="1" color="#F8F6F2" description="Quatre feux sur grilles en fonte, grand four vitré, tiroir. Au gaz : on cuisine même pendant une coupure.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="inox" color="#ADB0B5"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="stove_inox" stand="0.24" actions="cook" category="kitchen" name="Cuisinière inox" price="95000" w="1" d="1" color="#F8F6F2" description="Façade brossée, porte de four en verre noir, dosseret à horloge. Au gaz : on cuisine même pendant une coupure.">
+    <Variant id="inox" color="#ADB0B5"/>
+    <Variant id="noir_mat_inox" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="stove_vitro" stand="0.24" actions="cook" category="kitchen" name="Cuisinière gaz sous verre" price="140000" w="1" d="1" color="#F8F6F2" description="Table de verre noir, boutons sur le dessus, four encastré dans le meuble. Au gaz : on cuisine même pendant une coupure.">
+    <Variant id="blanc_laque" color="#EEEDE9"/>
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="anthracite" color="#333537"/>
+  </Furniture>
+  <Furniture id="stove_double" stand="0.24" actions="cook" category="kitchen" name="Cuisinière double four" price="150000" w="1" d="1" color="#F8F6F2" description="Un four-gril en haut, le grand four dessous, émail coloré. Au gaz : on cuisine même pendant une coupure.">
+    <Variant id="anthracite" color="#333537"/>
+    <Variant id="creme" color="#F0E3C2"/>
+    <Variant id="bleu_nuit" color="#24324F"/>
+  </Furniture>
+  <Furniture id="stove_retro" stand="0.24" actions="cook" category="kitchen" name="Cuisinière rétro" price="180000" w="1" d="1" color="#F8F6F2" description="Angles arrondis, pieds chromés et horloge des années 50. Au gaz : on cuisine même pendant une coupure.">
+    <Variant id="creme" color="#F0E3C2"/>
+    <Variant id="menthe" color="#A8D6C2"/>
+    <Variant id="rouge" color="#BC2929"/>
+  </Furniture>
+  <Furniture id="stove_design" stand="0.24" actions="cook" category="kitchen" name="Cuisinière design" price="260000" w="1" d="1" color="#F8F6F2" description="Façade sans poignée, four tout verre, dosseret de verre noir. Au gaz : on cuisine même pendant une coupure.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="inox" color="#ADB0B5"/>
+  </Furniture>
+  <Furniture id="stove_pro" stand="0.24" actions="cook" category="kitchen" name="Cuisinière professionnelle" price="380000" w="1" d="1" color="#F8F6F2" description="90 cm inox : plancha, quatre feux, wok, deux fours. Au gaz : on cuisine même pendant une coupure.">
+    <Variant id="inox" color="#ADB0B5"/>
+    <Variant id="noir_mat_inox" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="stove_piano" stand="0.24" actions="cook" category="kitchen" name="Piano de cuisson" price="450000" w="1" d="1" color="#F8F6F2" description="Émail profond et laiton : coup de feu, quatre feux, wok, deux fours. Au gaz : on cuisine même pendant une coupure.">
+    <Variant id="bleu_laiton" color="#24324F"/>
+    <Variant id="vert_laiton" color="#2F4A39"/>
+    <Variant id="creme_laiton" color="#F0E3C2"/>
+    <Variant id="noir_laiton" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="stove_fonte" stand="0.24" actions="cook" category="kitchen" name="Fourneau en fonte émaillée" price="550000" w="1" d="1" color="#F8F6F2" description="Quatre portes de four, couvercles bombés chromés, une pièce pour la vie. Au gaz : on cuisine même pendant une coupure.">
+    <Variant id="creme" color="#F0E3C2"/>
+    <Variant id="bordeaux" color="#6B1420"/>
+    <Variant id="vert_foret" color="#2F4A39"/>
+    <Variant id="bleu_nuit" color="#24324F"/>
+  </Furniture>
+  <Furniture id="table_bistrot" actions="eat do_homework" category="kitchen" name="Table bistrot" price="25000" w="1" d="1" color="#B9835A" description="Ronde, 70 cm, sur pied de fonte : deux couverts.">
+    <Variant id="marbre_fonte" color="#E7E4DE"/>
+    <Variant id="marbre_gris_fonte" color="#55565A"/>
+    <Variant id="chene_noir_pied" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="table_cuisine" actions="eat do_homework" category="kitchen" name="Table de cuisine" price="18000" w="1" d="1" color="#B9835A" description="Carrée 80 cm, plateau stratifié, pieds tubes.">
+    <Variant id="blanc_chrome" color="#F1EFEA"/>
+    <Variant id="chene_noir_pied" color="#C69C6D"/>
+    <Variant id="sauge_chrome" color="#9DB29D"/>
+  </Furniture>
+  <Furniture id="table_pin" actions="eat do_homework" category="kitchen" name="Table simple" price="30000" w="2" d="1" color="#B9835A" description="140 × 80 cm, bois massif : quatre couverts.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="chene_blanchi" color="#DCCDB5"/>
+    <Variant id="merisier" color="#9A5B3B"/>
+  </Furniture>
+  <Furniture id="table_scandinave" actions="eat do_homework" category="kitchen" name="Table scandinave" price="65000" w="2" d="1" color="#B9835A" description="Ovale 160 × 90 cm, pieds fuselés écartés.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="chene_blanc" color="#EEEDE9"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="table_industrielle" actions="eat do_homework" category="kitchen" name="Table industrielle" price="90000" w="2" d="1" color="#B9835A" description="Planches épaisses sur piètement d'acier, 170 × 85 cm.">
+    <Variant id="noir_chene" color="#C69C6D"/>
+    <Variant id="noir_noyer" color="#5B4232"/>
+    <Variant id="chene_noir" color="#2A2522"/>
+  </Furniture>
+  <Furniture id="table_verre" actions="eat do_homework" category="kitchen" name="Table en verre" price="110000" w="2" d="1" color="#B9835A" description="Plateau de verre 160 × 90 cm sur piètements luge.">
+    <Variant id="verre_chrome" color="#D5E3E8"/>
+    <Variant id="verre_noir" color="#2B2B2E"/>
+    <Variant id="verre_laiton" color="#D4B278"/>
+  </Furniture>
+  <Furniture id="table_ferme" actions="eat do_homework" category="kitchen" name="Table de ferme" price="120000" w="2" d="1" color="#B9835A" description="190 × 90 cm, plateau de 6 cm, pieds tournés : six à huit couverts.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="merisier" color="#9A5B3B"/>
+    <Variant id="chene_blanc" color="#EEEDE9"/>
+  </Furniture>
+  <Furniture id="table_ronde" actions="eat do_homework" category="kitchen" name="Table ronde tulipe" price="140000" w="2" d="2" color="#B9835A" description="Ronde Ø 130 cm sur pied tulipe laqué.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="pierre_blanche" color="#E7E4DE"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="table_banquet" actions="eat do_homework" category="kitchen" name="Table de banquet" price="280000" w="3" d="1" color="#B9835A" description="260 × 100 cm en noyer massif sur tréteaux : dix couverts.">
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="teck" color="#8E6038"/>
+  </Furniture>
+  <Furniture id="table_marbre" actions="eat do_homework" category="kitchen" name="Table en marbre" price="320000" w="2" d="1" color="#B9835A" description="Plateau de marbre en piste 180 × 95 cm, pieds cannelés.">
+    <Variant id="pierre_blanche" color="#E7E4DE"/>
+    <Variant id="pierre_verte" color="#5E7A69"/>
+    <Variant id="pierre_grise" color="#55565A"/>
+  </Furniture>
+  <Furniture id="coffee_pin" actions="" category="living" name="Table basse simple" price="12000" w="2" d="1" color="#B9835A" description="100 × 55 cm en bois, tablette dessous.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="chene_blanchi" color="#DCCDB5"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="coffee_gigogne" actions="" category="living" name="Tables gigognes" price="35000" w="1" d="1" color="#B9835A" description="Deux plateaux ronds à rebord, fins pieds de métal.">
+    <Variant id="noir_chene" color="#C69C6D"/>
+    <Variant id="laiton" color="#D4B278"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="coffee_scandinave" actions="" category="living" name="Table basse scandinave" price="30000" w="2" d="1" color="#B9835A" description="Ovale 120 × 60 cm, pieds fuselés.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="chene_blanc" color="#EEEDE9"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="coffee_industrielle" actions="" category="living" name="Table basse industrielle" price="40000" w="2" d="1" color="#B9835A" description="Planches et cornières d'acier, deux niveaux.">
+    <Variant id="noir_chene" color="#C69C6D"/>
+    <Variant id="noir_noyer" color="#5B4232"/>
+    <Variant id="chene_noir" color="#2A2522"/>
+  </Furniture>
+  <Furniture id="coffee_verre" actions="" category="living" name="Table basse en verre" price="45000" w="2" d="1" color="#B9835A" description="Plateau et tablette de verre sur cadre fin.">
+    <Variant id="verre_chrome" color="#D5E3E8"/>
+    <Variant id="verre_noir" color="#2B2B2E"/>
+    <Variant id="verre_laiton" color="#D4B278"/>
+  </Furniture>
+  <Furniture id="coffee_rotin" actions="" category="living" name="Table basse en rotin" price="50000" w="2" d="1" color="#B9835A" description="Coffre tressé aux angles arrondis, plateau de bois.">
+    <Variant id="osier_naturel" color="#C7A370"/>
+    <Variant id="osier_blanc" color="#EAE6DA"/>
+    <Variant id="osier_gris" color="#9C9A94"/>
+  </Furniture>
+  <Furniture id="coffee_malle" actions="" category="living" name="Malle table basse" price="60000" w="2" d="1" color="#B9835A" description="Malle de voyage en bois, coins et sangles de métal.">
+    <Variant id="noyer_laiton" color="#5B4232"/>
+    <Variant id="chene_noir_pied" color="#C69C6D"/>
+    <Variant id="merisier" color="#9A5B3B"/>
+  </Furniture>
+  <Furniture id="coffee_laque" actions="" category="living" name="Table basse laquée" price="80000" w="2" d="1" color="#B9835A" description="Basse, deux tiroirs à gorge, filet de laiton.">
+    <Variant id="laque_noire" color="#1C1C1D"/>
+    <Variant id="blanc_laque" color="#EEEDE9"/>
+    <Variant id="terracotta" color="#B86B52"/>
+  </Furniture>
+  <Furniture id="coffee_marbre" actions="" category="living" name="Table basse en marbre" price="140000" w="1" d="1" color="#B9835A" description="Tambour de marbre Ø 80 cm.">
+    <Variant id="pierre_blanche" color="#E7E4DE"/>
+    <Variant id="pierre_verte" color="#5E7A69"/>
+    <Variant id="pierre_grise" color="#55565A"/>
+  </Furniture>
+  <Furniture id="coffee_travertin" actions="" category="living" name="Table basse en pierre" price="180000" w="2" d="1" color="#B9835A" description="Plateau épais de 6 cm sur deux pieds pleins.">
+    <Variant id="pierre_beige" color="#D8C7AE"/>
+    <Variant id="pierre_blanche" color="#E7E4DE"/>
+    <Variant id="pierre_grise" color="#55565A"/>
+  </Furniture>
+  <Furniture id="sofa_clicclac" seat="0.44" back="-0.14" places="-0.45 0.45" actions="sit" serves="facing" category="living" name="Banquette clic-clac" price="30000" w="2" d="1" color="#C9B3E6" description="Deux places sur un matelas épais, structure métal.">
+    <Variant id="lin_gris" color="#B3B3B1"/>
+    <Variant id="lin_bleu_gris" color="#8899A6"/>
+    <Variant id="lin_terracotta" color="#B86B52"/>
+  </Furniture>
+  <Furniture id="sofa_compact" seat="0.45" back="-0.1" places="-0.37 0.37" actions="sit" serves="facing" category="living" name="Canapé compact" price="60000" w="2" d="1" color="#C9B3E6" description="Deux places aux lignes droites, pieds de métal fins.">
+    <Variant id="lin_gris" color="#B3B3B1"/>
+    <Variant id="lin_petrole" color="#2D5C66"/>
+    <Variant id="lin_moutarde" color="#C99E42"/>
+  </Furniture>
+  <Furniture id="sofa_rotin" seat="0.45" back="-0.23" places="-0.34 0.34" actions="sit" serves="facing" category="living" name="Canapé en rotin" price="110000" w="2" d="1" color="#C9B3E6" description="Deux places, caisse tressée et coussins de lin.">
+    <Variant id="osier_naturel" color="#C7A370"/>
+    <Variant id="osier_blanc" color="#EAE6DA"/>
+    <Variant id="osier_gris" color="#99968F"/>
+  </Furniture>
+  <Furniture id="sofa_scandinave" seat="0.46" back="-0.23" places="-0.7 0 0.7" actions="sit" serves="facing" category="living" name="Canapé scandinave" price="120000" w="3" d="1" color="#C9B3E6" description="Trois places, cadre en bois massif et pieds fuselés.">
+    <Variant id="chene_lin" color="#C69C6D"/>
+    <Variant id="noyer_lin" color="#5B4232"/>
+    <Variant id="blanchi_lin" color="#DCCDB5"/>
+  </Furniture>
+  <Furniture id="sofa_velours" seat="0.46" back="-0.24" places="-0.38 0.38" actions="sit" serves="facing" category="living" name="Canapé velours rétro" price="160000" w="2" d="1" color="#C9B3E6" description="Deux places, dossier arrondi à côtes, pieds de laiton.">
+    <Variant id="velours_vert" color="#4D6B55"/>
+    <Variant id="velours_rose" color="#D9A09B"/>
+    <Variant id="velours_moutarde" color="#C99A3A"/>
+  </Furniture>
+  <Furniture id="sofa_lin" seat="0.46" back="-0.08" places="-0.67 0 0.67" actions="sit" serves="facing" category="living" name="Canapé housse en lin" price="180000" w="3" d="1" color="#C9B3E6" description="Trois places généreuses, accoudoirs ronds, housse jusqu'au sol.">
+    <Variant id="lin_ecru" color="#E8E1D2"/>
+    <Variant id="lin_sable" color="#D4C2A3"/>
+    <Variant id="lin_sauge" color="#9DB29D"/>
+  </Furniture>
+  <Furniture id="sofa_modulable" seat="0.43" back="-0.06" places="-0.7 0 0.7" actions="sit" serves="facing" category="living" name="Canapé modulable" price="220000" w="3" d="1" color="#C9B3E6" description="Trois places très profondes et basses, gros coussins.">
+    <Variant id="bouclette_ecru" color="#EDE6D4"/>
+    <Variant id="bouclette_gris" color="#A8A6A0"/>
+    <Variant id="velours_terracotta" color="#B8613F"/>
+  </Furniture>
+  <Furniture id="sofa_cuir" seat="0.44" back="-0.15" places="-0.7 0 0.7" actions="sit" serves="facing" category="living" name="Canapé cuir moderne" price="260000" w="3" d="1" color="#C9B3E6" description="Trois places sur piètement chromé, cuir piqué.">
+    <Variant id="cuir_cognac" color="#8A5532"/>
+    <Variant id="cuir_noir" color="#26221F"/>
+    <Variant id="cuir_blanc" color="#EDEBE6"/>
+  </Furniture>
+  <Furniture id="sofa_chesterfield" seat="0.46" back="-0.24" places="-0.62 0 0.62" actions="sit" serves="facing" category="living" name="Chesterfield" price="320000" w="3" d="1" color="#C9B3E6" description="Trois places capitonnées, accoudoirs roulés, cuir patiné.">
+    <Variant id="cuir_cognac" color="#8A5532"/>
+    <Variant id="cuir_noir" color="#26221F"/>
+    <Variant id="velours_vert" color="#4D6B55"/>
+  </Furniture>
+  <Furniture id="sofa_courbe" seat="0.42" back="-0.03" places="-0.7 0 0.7" actions="sit" serves="facing" category="living" name="Canapé courbe" price="380000" w="3" d="1" color="#C9B3E6" description="Trois places en arc de cercle, bouclette, sans pieds visibles.">
+    <Variant id="bouclette_ecru" color="#EDE6D4"/>
+    <Variant id="velours_bordeaux" color="#6B1F28"/>
+    <Variant id="velours_bleu" color="#2E3C5E"/>
+  </Furniture>
+  <Furniture id="chair_pliante" seat="0.46" seat_z="0.1" back="-0.18" serves="adjacent" actions="sit" category="kitchen" name="Chaise pliante" price="6000" w="1" d="1" color="#F6D776" description="Tube et lattes de bois : on la range en un geste.">
+    <Variant id="metal_hetre" color="#C9A57A"/>
+    <Variant id="noir_chene" color="#C69C6D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="chair_ecole" seat="0.46" seat_z="0.1" back="-0.17" serves="adjacent" actions="sit" category="kitchen" name="Chaise d'écolier" price="9000" w="1" d="1" color="#F6D776" description="Tube d'acier et contreplaqué moulé.">
+    <Variant id="metal_hetre" color="#C9A57A"/>
+    <Variant id="jaune_ecole" color="#E6B333"/>
+    <Variant id="bleu_ecole" color="#9EC7E0"/>
+  </Furniture>
+  <Furniture id="chair_atelier" seat="0.45" seat_z="0.1" back="-0.24" serves="adjacent" actions="sit" category="kitchen" name="Chaise d'atelier" price="14000" w="1" d="1" color="#F6D776" description="Tôle d'acier peinte, dossier percé.">
+    <Variant id="rouge_atelier" color="#9E2420"/>
+    <Variant id="vert_atelier" color="#33543F"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="chair_scandinave" seat="0.46" seat_z="0.1" back="-0.2" serves="adjacent" actions="sit" category="kitchen" name="Chaise scandinave" price="15000" w="1" d="1" color="#F6D776" description="Barreaux tournés, assise sculptée, pieds écartés.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="chair_coque" seat="0.45" seat_z="0.1" back="-0.17" serves="adjacent" actions="sit" category="kitchen" name="Chaise coque" price="16000" w="1" d="1" color="#F6D776" description="Coque moulée d'une pièce, pieds en bois.">
+    <Variant id="coque_blanche" color="#F1EFEA"/>
+    <Variant id="coque_noire" color="#1C1C1D"/>
+    <Variant id="coque_sauge" color="#9DB29D"/>
+  </Furniture>
+  <Furniture id="chair_paille" seat="0.46" seat_z="0.1" back="-0.17" serves="adjacent" actions="sit" category="kitchen" name="Chaise paillée" price="20000" w="1" d="1" color="#F6D776" description="Pieds ronds, assise en paille, dossier à barrettes.">
+    <Variant id="chene_paille" color="#C69C6D"/>
+    <Variant id="noyer_paille" color="#5B4232"/>
+    <Variant id="blanc_paille" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="chair_bistrot" seat="0.46" seat_z="0.1" back="-0.2" serves="adjacent" actions="sit" category="kitchen" name="Chaise bistrot" price="24000" w="1" d="1" color="#F6D776" description="Bois courbé, assise ronde cannée, dossier en boucle.">
+    <Variant id="noyer_cannage" color="#5B4232"/>
+    <Variant id="noir_cannage" color="#1C1C1D"/>
+    <Variant id="chene_cannage" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="chair_cannage" seat="0.47" seat_z="0.1" back="-0.19" serves="adjacent" actions="sit" category="kitchen" name="Chaise cannée" price="28000" w="1" d="1" color="#F6D776" description="Cadre en bois, assise rembourrée, dossier en cannage.">
+    <Variant id="chene_cannage" color="#C69C6D"/>
+    <Variant id="noyer_cannage" color="#5B4232"/>
+    <Variant id="noir_cannage" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="chair_velours" seat="0.48" seat_z="0.1" back="-0.18" serves="adjacent" actions="sit" category="kitchen" name="Chaise velours" price="32000" w="1" d="1" color="#F6D776" description="Assise et dossier cintré rembourrés, pieds fins.">
+    <Variant id="velours_vert" color="#4D6B55"/>
+    <Variant id="velours_rose" color="#D9A09B"/>
+    <Variant id="velours_bleu" color="#2E3C5E"/>
+  </Furniture>
+  <Furniture id="chair_cuir" seat="0.47" seat_z="0.1" back="-0.19" serves="adjacent" actions="sit" category="kitchen" name="Chaise porte-à-faux" price="38000" w="1" d="1" color="#F6D776" description="Un tube chromé plié, cuir tendu.">
+    <Variant id="chrome_cognac" color="#8A5532"/>
+    <Variant id="chrome_noir" color="#26221F"/>
+    <Variant id="noir_cognac" color="#1E1E20"/>
+  </Furniture>
+  <Furniture id="toilet_eco" seat="0.46" seat_z="0.16" back="-0.12" actions="use_toilet" category="bathroom" name="WC classique" price="25000" w="1" d="1" color="#F8F6F2" description="Au sol, réservoir attenant.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="blanc_chene" color="#C69C6D"/>
+    <Variant id="blanc_noir" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="toilet_compact" seat="0.46" seat_z="0.16" back="-0.12" actions="use_toilet" category="bathroom" name="WC compact" price="40000" w="1" d="1" color="#F8F6F2" description="Arrondi, réservoir bas et bombé.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="blanc_chene" color="#C69C6D"/>
+    <Variant id="blanc_chrome" color="#D5D7DA"/>
+  </Furniture>
+  <Furniture id="toilet_couleur" seat="0.46" seat_z="0.16" back="-0.12" actions="use_toilet" category="bathroom" name="WC pastel" price="70000" w="1" d="1" color="#F8F6F2" description="Céramique de couleur, abattant assorti.">
+    <Variant id="rose" color="#E5C2BD"/>
+    <Variant id="bleu" color="#A8C7DB"/>
+    <Variant id="sauge_ceramique" color="#A8BDA8"/>
+  </Furniture>
+  <Furniture id="toilet_suspendu" seat="0.46" seat_z="0.16" back="-0.12" actions="use_toilet" category="bathroom" name="WC suspendu" price="80000" w="1" d="1" color="#F8F6F2" description="Fixé au mur, bâti caché, grande plaque de commande.">
+    <Variant id="blanc_chrome" color="#F1EFEA"/>
+    <Variant id="blanc_noir" color="#1C1C1D"/>
+    <Variant id="blanc_laiton" color="#D4B278"/>
+  </Furniture>
+  <Furniture id="toilet_carre" seat="0.46" seat_z="0.16" back="-0.12" actions="use_toilet" category="bathroom" name="WC design carré" price="90000" w="1" d="1" color="#F8F6F2" description="Lignes droites, réservoir intégré.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="blanc_noir" color="#1C1C1D"/>
+    <Variant id="beton" color="#9C9B95"/>
+  </Furniture>
+  <Furniture id="toilet_bois" seat="0.46" seat_z="0.16" back="-0.12" actions="use_toilet" category="bathroom" name="WC habillé de bois" price="110000" w="1" d="1" color="#F8F6F2" description="Coffrage en bois qui cache le réservoir, tablette.">
+    <Variant id="blanc_chene" color="#C69C6D"/>
+    <Variant id="noyer_laiton" color="#5B4232"/>
+    <Variant id="teck_noir" color="#8E6038"/>
+  </Furniture>
+  <Furniture id="toilet_retro" seat="0.46" seat_z="0.16" back="-0.12" actions="use_toilet" category="bathroom" name="WC rétro à chaîne" price="120000" w="1" d="1" color="#F8F6F2" description="Réservoir haut, tuyau et chaîne, abattant en bois.">
+    <Variant id="chrome_noyer" color="#C9A57A"/>
+    <Variant id="chene_laiton" color="#D4B278"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="toilet_noir" seat="0.46" seat_z="0.16" back="-0.12" actions="use_toilet" category="bathroom" name="WC noir mat" price="150000" w="1" d="1" color="#F8F6F2" description="Suspendu, céramique noire, plaque assortie.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="noir_laiton" color="#D4B278"/>
+    <Variant id="noir_chrome" color="#C9CBCF"/>
+  </Furniture>
+  <Furniture id="toilet_lavant" seat="0.46" seat_z="0.16" back="-0.12" actions="use_toilet" category="bathroom" name="WC lavant" price="250000" w="1" d="1" color="#F8F6F2" description="Abattant chauffant, douchette et séchage, commande latérale.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="blanc_brillant" color="#FFFFFF"/>
+  </Furniture>
+  <Furniture id="toilet_luxe" seat="0.46" seat_z="0.16" back="-0.12" actions="use_toilet" category="bathroom" name="WC marbre et laiton" price="300000" w="1" d="1" color="#F8F6F2" description="Suspendu dans un coffrage de marbre.">
+    <Variant id="marbre_laiton" color="#E7E4DE"/>
+    <Variant id="marbre_chrome" color="#D5D7DA"/>
+    <Variant id="marbre_noir_or" color="#55565A"/>
+  </Furniture>
+  <Furniture id="sink_mural" stand="0.18" actions="wash_hands brush_teeth" category="bathroom" name="Lave-mains mural" price="15000" w="1" d="1" color="#F8F6F2" description="Petite vasque suspendue, robinet au mur.">
+    <Variant id="blanc_chrome" color="#F1EFEA"/>
+    <Variant id="blanc_noir" color="#1C1C1D"/>
+    <Variant id="blanc_laiton" color="#D4B278"/>
+  </Furniture>
+  <Furniture id="sink_colonne" stand="0.18" actions="wash_hands brush_teeth" category="bathroom" name="Lavabo sur colonne" price="20000" w="1" d="1" color="#F8F6F2" description="Vasque large sur colonne galbée.">
+    <Variant id="blanc_chrome" color="#F1EFEA"/>
+    <Variant id="rose" color="#E5C2BD"/>
+    <Variant id="bleu" color="#A8C7DB"/>
+  </Furniture>
+  <Furniture id="sink_bois" stand="0.18" actions="wash_hands brush_teeth" category="bathroom" name="Meuble vasque en bois" price="60000" w="1" d="1" color="#F8F6F2" description="Deux tiroirs, vasque posée ronde.">
+    <Variant id="chene_chrome" color="#C69C6D"/>
+    <Variant id="noyer_laiton" color="#5B4232"/>
+    <Variant id="teck_noir" color="#8E6038"/>
+  </Furniture>
+  <Furniture id="sink_suspendu" stand="0.18" actions="wash_hands brush_teeth" category="bathroom" name="Meuble suspendu laqué" price="80000" w="1" d="1" color="#F8F6F2" description="Tiroirs sans poignée, vasque encastrée, miroir éclairé.">
+    <Variant id="blanc_brillant" color="#FFFFFF"/>
+    <Variant id="sauge_ceramique" color="#9DB29D"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="sink_beton" stand="0.18" actions="wash_hands brush_teeth" category="bathroom" name="Lavabo monolithe" price="90000" w="1" d="1" color="#F8F6F2" description="Un bloc façon béton, vasque creusée.">
+    <Variant id="beton" color="#9C9B95"/>
+    <Variant id="blanc_chrome" color="#F1EFEA"/>
+    <Variant id="noir_laiton" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="sink_retro" stand="0.18" actions="wash_hands brush_teeth" category="bathroom" name="Console rétro" price="100000" w="1" d="1" color="#F8F6F2" description="Plan en céramique sur pieds chromés, miroir arche.">
+    <Variant id="blanc_chrome" color="#F1EFEA"/>
+    <Variant id="blanc_laiton" color="#D4B278"/>
+    <Variant id="noir_chrome" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="sink_rotin" stand="0.18" actions="wash_hands brush_teeth" category="bathroom" name="Meuble vasque canné" price="110000" w="1" d="1" color="#F8F6F2" description="Portes en cannage, vasque ovale, miroir en rotin.">
+    <Variant id="chene_chrome" color="#C69C6D"/>
+    <Variant id="blanc_chene" color="#F1EFEA"/>
+    <Variant id="noyer_laiton" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="sink_noir" stand="0.18" actions="wash_hands brush_teeth" category="bathroom" name="Meuble vasque noir" price="130000" w="1" d="1" color="#F8F6F2" description="Portes à poignées, vasque rectangulaire posée.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="noir_laiton" color="#D4B278"/>
+    <Variant id="noir_chrome" color="#C9CBCF"/>
+  </Furniture>
+  <Furniture id="sink_marbre" stand="0.18" actions="wash_hands brush_teeth" category="bathroom" name="Console en marbre" price="220000" w="1" d="1" color="#F8F6F2" description="Plan de marbre sur console de laiton, vasque posée.">
+    <Variant id="marbre_laiton" color="#E7E4DE"/>
+    <Variant id="marbre_chrome" color="#D5D7DA"/>
+    <Variant id="marbre_noir_or" color="#55565A"/>
+  </Furniture>
+  <Furniture id="sink_luxe" stand="0.18" actions="wash_hands brush_teeth" category="bathroom" name="Meuble noyer cannelé" price="280000" w="1" d="1" color="#F8F6F2" description="Façade cannelée, plan de marbre, miroir rond rétroéclairé.">
+    <Variant id="noyer_laiton" color="#5B4232"/>
+    <Variant id="chene_chrome" color="#C69C6D"/>
+    <Variant id="noir_laiton" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="shower_rideau" actions="shower" category="bathroom" name="Douche à rideau" price="30000" w="1" d="1" color="#F8F6F2" description="Receveur, tringle et rideau.">
+    <Variant id="rideau_blanc" color="#F1EFEA"/>
+    <Variant id="rideau_bleu" color="#9EBCCC"/>
+    <Variant id="rideau_sauge" color="#9DB29D"/>
+  </Furniture>
+  <Furniture id="shower_basique" actions="shower" category="bathroom" name="Douche vitrée" price="60000" w="1" d="1" color="#F8F6F2" description="Receveur, paroi fixe et porte pivotante.">
+    <Variant id="blanc_chrome" color="#F1EFEA"/>
+    <Variant id="gris_carreau" color="#B5B6B8"/>
+    <Variant id="blanc_noir" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="shower_cabine" actions="shower" category="bathroom" name="Cabine de douche" price="90000" w="1" d="1" color="#F8F6F2" description="Parois à profils, barre et douchette, tablette.">
+    <Variant id="blanc_chrome" color="#F1EFEA"/>
+    <Variant id="gris_carreau" color="#B5B6B8"/>
+    <Variant id="blanc_laiton" color="#D4B278"/>
+  </Furniture>
+  <Furniture id="shower_zellige" actions="shower" category="bathroom" name="Douche zellige" price="120000" w="1" d="1" color="#F8F6F2" description="Carreaux émaillés colorés du sol au plafond.">
+    <Variant id="zellige_vert" color="#3D735F"/>
+    <Variant id="zellige_bleu" color="#335585"/>
+    <Variant id="zellige_rose" color="#DB998F"/>
+  </Furniture>
+  <Furniture id="shower_italienne" actions="shower" category="bathroom" name="Douche à l'italienne" price="150000" w="1" d="1" color="#F8F6F2" description="De plain-pied, caniveau, une seule paroi de verre.">
+    <Variant id="gris_carreau" color="#B5B6B8"/>
+    <Variant id="beton" color="#9C9B95"/>
+    <Variant id="blanc_laiton" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="shower_bois" actions="shower" category="bathroom" name="Douche en bois" price="160000" w="1" d="1" color="#F8F6F2" description="Caillebotis de teck, lames de bois au mur.">
+    <Variant id="teck_noir" color="#8E6038"/>
+    <Variant id="chene_chrome" color="#C69C6D"/>
+    <Variant id="noyer_laiton" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="shower_verriere" actions="shower" category="bathroom" name="Douche verrière" price="180000" w="1" d="1" color="#F8F6F2" description="Parois à petits carreaux et profils noirs.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="noir_laiton" color="#D4B278"/>
+    <Variant id="gris_carreau" color="#B5B6B8"/>
+  </Furniture>
+  <Furniture id="shower_laiton" actions="shower" category="bathroom" name="Douche rétro laiton" price="200000" w="1" d="1" color="#F8F6F2" description="Colonne apparente, pommeau arrosoir, croisillons.">
+    <Variant id="laiton_brosse" color="#D4B278"/>
+    <Variant id="chrome" color="#C9CBCF"/>
+    <Variant id="cuivre_brosse" color="#B8734C"/>
+  </Furniture>
+  <Furniture id="shower_pluie" actions="shower" category="bathroom" name="Douche ciel de pluie" price="250000" w="1" d="1" color="#F8F6F2" description="Grand pommeau au plafond, mur de pierre, niche.">
+    <Variant id="marbre_chrome" color="#E7E4DE"/>
+    <Variant id="marbre_noir_or" color="#55565A"/>
+    <Variant id="marbre_laiton" color="#D8C7AE"/>
+  </Furniture>
+  <Furniture id="shower_hammam" actions="shower" category="bathroom" name="Douche hammam" price="350000" w="1" d="1" color="#F8F6F2" description="Cabine carrelée à banquette et bouche de vapeur.">
+    <Variant id="zellige_bleu" color="#335585"/>
+    <Variant id="marbre_laiton" color="#E7E4DE"/>
+    <Variant id="zellige_vert" color="#3D735F"/>
+  </Furniture>
+  <Furniture id="bath_encastree" bed="0.3" actions="bath" category="bathroom" name="Baignoire encastrée" price="40000" w="2" d="1" color="#F8F6F2" description="À tablier, robinetterie au mur.">
+    <Variant id="blanc_chrome" color="#F1EFEA"/>
+    <Variant id="blanc_chene" color="#C69C6D"/>
+    <Variant id="blanc_noir" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="bath_carrelee" bed="0.3" actions="bath" category="bathroom" name="Baignoire carrelée" price="120000" w="2" d="1" color="#F8F6F2" description="Coffrage en zellige et large rebord.">
+    <Variant id="zellige_vert" color="#3D735F"/>
+    <Variant id="zellige_bleu" color="#335585"/>
+    <Variant id="zellige_rose" color="#DB998F"/>
+  </Furniture>
+  <Furniture id="bath_moderne" bed="0.3" actions="bath" category="bathroom" name="Baignoire îlot" price="200000" w="2" d="1" color="#F8F6F2" description="Ovale, posée au milieu de la pièce, robinet sur colonne.">
+    <Variant id="blanc_chrome" color="#F1EFEA"/>
+    <Variant id="blanc_noir" color="#1C1C1D"/>
+    <Variant id="sauge_ceramique" color="#9DB29D"/>
+  </Furniture>
+  <Furniture id="bath_pattes" bed="0.3" actions="bath" category="bathroom" name="Baignoire à pattes" price="240000" w="2" d="1" color="#F8F6F2" description="Rebord roulé et pieds de lion, robinet sur colonne.">
+    <Variant id="pieds_chrome" color="#F1EFEA"/>
+    <Variant id="pieds_laiton" color="#D4B278"/>
+    <Variant id="pieds_noirs" color="#1C1C1D"/>
+  </Furniture>
+  <Furniture id="bath_balneo" bed="0.3" actions="bath" category="bathroom" name="Baignoire balnéo" price="300000" w="2" d="1" color="#F8F6F2" description="Buses de massage, appuie-tête, commande.">
+    <Variant id="blanc_chrome" color="#F1EFEA"/>
+    <Variant id="gris_carreau" color="#B5B6B8"/>
+    <Variant id="blanc_chene" color="#C69C6D"/>
+  </Furniture>
+  <Furniture id="bath_bois" bed="0.3" actions="bath" category="bathroom" name="Baignoire en bois" price="350000" w="2" d="1" color="#F8F6F2" description="Lames de bois cerclées de métal, marchepied.">
+    <Variant id="teck_noir" color="#8E6038"/>
+    <Variant id="chene_chrome" color="#C69C6D"/>
+    <Variant id="noyer_laiton" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="bath_marbre" bed="0.3" actions="bath" category="bathroom" name="Baignoire en marbre" price="400000" w="2" d="1" color="#F8F6F2" description="Grande cuve dans un bloc de marbre, robinetterie laiton.">
+    <Variant id="marbre_laiton" color="#E7E4DE"/>
+    <Variant id="marbre_chrome" color="#D5D7DA"/>
+    <Variant id="marbre_noir_or" color="#55565A"/>
+  </Furniture>
+  <Furniture id="bath_cuivre" bed="0.3" actions="bath" category="bathroom" name="Baignoire en cuivre" price="450000" w="2" d="1" color="#F8F6F2" description="Îlot en cuivre aux bouts relevés.">
+    <Variant id="cuivre_brosse" color="#B8734C"/>
+    <Variant id="cuivre_blanc" color="#E9D6C5"/>
+    <Variant id="laiton_brosse" color="#D4B278"/>
+  </Furniture>
+  <Furniture id="bath_noire" bed="0.3" actions="bath" category="bathroom" name="Baignoire noire mate" price="260000" w="2" d="1" color="#F8F6F2" description="Îlot ovale noir, robinet sur colonne.">
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="noir_laiton" color="#D4B278"/>
+    <Variant id="noir_chrome" color="#C9CBCF"/>
+  </Furniture>
+  <Furniture id="bath_pastel" bed="0.3" actions="bath" category="bathroom" name="Baignoire pastel à pattes" price="220000" w="2" d="1" color="#F8F6F2" description="Pieds de lion, émail de couleur.">
+    <Variant id="rose" color="#E5C2BD"/>
+    <Variant id="bleu" color="#A8C7DB"/>
+    <Variant id="sauge_ceramique" color="#A8BDA8"/>
+  </Furniture>
+  <Furniture id="pc_etudiant" actions="study" category="office" name="Bureau d'étudiant et portable" price="20000" w="2" d="1" color="#B9835A" description="Petit plateau, lampe d'architecte et ordinateur portable.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="noir_chene" color="#C69C6D"/>
+    <Variant id="bleu_ciel" color="#9EC7E0"/>
+  </Furniture>
+  <Furniture id="pc_scandinave" actions="study" category="office" name="Bureau scandinave et portable" price="45000" w="2" d="1" color="#B9835A" description="Bois et pieds fuselés, portable sur support, clavier.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="blanc_chene_pieds" color="#F1EFEA"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="pc_fixe" actions="study" category="office" name="Bureau et ordinateur fixe" price="90000" w="2" d="1" color="#B9835A" description="Unité centrale, écran 24 pouces, caisson à tiroirs.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="noir_chene" color="#C69C6D"/>
+    <Variant id="anthracite" color="#333537"/>
+  </Furniture>
+  <Furniture id="pc_secretaire" actions="study" category="office" name="Secrétaire et portable" price="110000" w="2" d="1" color="#B9835A" description="Bureau en bois à gradin, casiers et petits tiroirs.">
+    <Variant id="merisier" color="#9A5B3B"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+    <Variant id="blanc" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="pc_tout_en_un" actions="study" category="office" name="Bureau et tout-en-un" price="130000" w="2" d="1" color="#B9835A" description="Ordinateur tout-en-un en aluminium, caisson à tiroirs.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="noir_chene" color="#C69C6D"/>
+    <Variant id="sauge" color="#9DB29D"/>
+  </Furniture>
+  <Furniture id="pc_double" actions="study" category="office" name="Poste à deux écrans" price="160000" w="2" d="1" color="#B9835A" description="Grand bureau industriel, deux écrans, unité centrale, enceinte.">
+    <Variant id="noir_chene" color="#C69C6D"/>
+    <Variant id="noir_noyer" color="#5B4232"/>
+    <Variant id="blanc_frene" color="#F1EFEA"/>
+  </Furniture>
+  <Furniture id="pc_assis_debout" actions="study" category="office" name="Bureau assis-debout" price="180000" w="2" d="1" color="#B9835A" description="Piètement motorisé, écran sur bras, portable sur support.">
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="noir_mat" color="#1C1C1D"/>
+    <Variant id="noyer_fume" color="#5B4232"/>
+  </Furniture>
+  <Furniture id="pc_creatif" actions="study" category="office" name="Atelier créatif" price="220000" w="2" d="1" color="#B9835A" description="Très grand écran, tablette graphique, enceintes, tiroirs.">
+    <Variant id="blanc" color="#F1EFEA"/>
+    <Variant id="chene" color="#C69C6D"/>
+    <Variant id="gris_perle" color="#C2C2C0"/>
+  </Furniture>
+  <Furniture id="pc_gamer" actions="study" category="office" name="Poste de jeu" price="250000" w="2" d="1" color="#B9835A" description="Écran incurvé, unité centrale vitrée éclairée, bandeau lumineux.">
+    <Variant id="rgb_violet" color="#9C4DF2"/>
+    <Variant id="rgb_cyan" color="#33D9F2"/>
+    <Variant id="rgb_rouge" color="#F23840"/>
+  </Furniture>
+  <Furniture id="pc_direction" actions="study" category="office" name="Bureau de direction" price="350000" w="2" d="1" color="#B9835A" description="Noyer massif, sous-main de cuir, caissons, lampe de banquier.">
+    <Variant id="noyer_cuir_vert" color="#5B4232"/>
+    <Variant id="noyer_cuir_noir" color="#3A2A20"/>
+    <Variant id="chene_cuir_cognac" color="#C69C6D"/>
+  </Furniture>
+  <!-- fin des gammes de meubles -->
+  <Furniture id="nightstand" category="bedroom" name="Table de chevet" price="25000" w="1" d="1" color="#F6D776"
+             actions="" description="Une petite table et sa lampe, à côté du lit."/>
+  <Furniture id="wardrobe" category="bedroom" name="Armoire" price="140000" w="2" d="1" color="#E4D6F2"
+             actions="change_outfit" description="De la place pour toute la garde-robe."/>
+  <Furniture id="dresser" category="bedroom" name="Commode" price="75000" w="1" d="1" color="#A9DCC4"
+             actions="change_outfit" description="Trois tiroirs bien rangés."/>
+
+  <!-- salon -->
+  <Furniture id="sofa" seat="0.45" seat_z="0.24" back="-0.16" places="-0.84 0 0.84" serves="facing" category="living" name="Canapé trois places" price="250000" w="3" d="1" color="#C9B3E6"
+             actions="sit" description="Un grand canapé moelleux pour toute la famille."/>
+  <Furniture id="armchair" seat="0.50" seat_z="0.24" back="-0.14" serves="facing" category="living" name="Fauteuil" price="95000" w="1" d="1" color="#F4A58C"
+             actions="sit" description="Le fauteuil préféré pour lire."/>
+  <Furniture id="coffee_table" category="living" name="Table basse" price="45000" w="2" d="1" color="#B9835A"
+             actions="" description="Une table basse en bois clair."/>
+  <Furniture id="tv_stand" screen="0.69 1.30 0.57 0.263" category="living" name="Meuble télé et télévision" price="220000" w="2" d="1" color="#F8F6F2"
+             actions="watch_tv" description="Un écran plat sur son meuble."/>
+  <Furniture id="bookshelf" category="living" name="Bibliothèque" price="60000" w="1" d="1" color="#B9835A"
+             actions="read" description="Des étagères pleines de livres."/>
+  <Furniture id="floor_lamp" category="living" name="Lampadaire" price="30000" w="1" d="1" color="#F6D776"
+             actions="" description="Une lumière douce pour le soir."/>
+  <Furniture id="plant" category="living" name="Plante en pot" price="12000" w="1" d="1" color="#F4A58C"
+             actions="water" description="Un peu de verdure dans la maison."/>
+
+  <!-- cuisine et salle à manger -->
+  <!-- éléments de la maison (fixture) : posés par le plan, dessinés par le modèle Blender, jamais vendus ni déplacés -->
+  <Furniture id="pool" fixture="true" category="living" name="Piscine" price="0" w="1" d="1" color="#3BB4D8"
+             actions="swim" description="La piscine de la maison."/>
+  <Furniture id="slide_tower" fixture="true" category="living" name="Tour et toboggan" price="0" w="1" d="1" color="#C8A374"
+             ages="child" actions="play_slide" description="Une tour en bois et son toboggan."/>
+  <Furniture id="playhouse" fixture="true" category="living" name="Maisonnette" price="0" w="1" d="1" color="#4F8FC9"
+             ages="child" actions="play_house" description="Une petite maison en bois au toit bleu."/>
+  <Furniture id="play_boat" fixture="true" category="living" name="Bateau de bois" price="0" w="1" d="1" color="#9C7A52"
+             ages="child" actions="play_pirate" description="Un bateau en bois pour jouer aux marins."/>
+  <Furniture id="swing_set" fixture="true" seat="0.42" places="-0.55 0.55" category="living" name="Balançoires" price="0" w="1" d="1"
+             color="#D9584A" ages="child" actions="swing" description="Deux balançoires sous un portique de bois."/>
+  <Furniture id="sandbox" fixture="true" category="living" name="Bac à sable" price="0" w="1" d="1" color="#EBD9A6"
+             ages="child" actions="play_sand" description="Un bac à sable avec seau et pelle."/>
+  <Furniture id="park_bench" fixture="true" seat="0.47" seat_z="0.05" back="-0.19" places="-0.4 0.4" category="living" name="Banc" price="0" w="1" d="1"
+             color="#C8A374" actions="sit" description="Un banc de bois pour regarder les enfants jouer."/>
+  <Furniture id="sport_field" fixture="true" walkable="true" category="living" name="Terrain de foot" price="0" w="1" d="1"
+             color="#6DAE4F" actions="play_ball penalty_kick" description="Le terrain de foot du centre aéré."/>
+  <Furniture id="wading_pool" fixture="true" category="living" name="Pataugeoire" price="0" w="1" d="1" color="#7FD3E8"
+             ages="child" actions="swim" description="Le petit bassin, pour les enfants."/>
+  <!-- éléments fixes des lieux publics (posés par <lieu>.fixtures.json, dessinés par le modèle du lieu) -->
+  <!-- Toilettes publiques des lieux : élément fixe (fixtures.json, comme les douches), ni vendu ni déplacé. -->
+  <Furniture id="public_toilet" fixture="true" seat="0.46" seat_z="0.16" back="-0.12" category="bathroom" name="Toilettes" price="0" w="1" d="1" color="#F8F6F2"
+             actions="use_toilet" description="Les toilettes du lieu."/>
+  <Furniture id="public_shower" fixture="true" category="bathroom" name="Douches" price="0" w="1" d="1" color="#BFD7F5"
+             actions="pool_shower" description="Les douches des vestiaires de la piscine."/>
+  <Furniture id="book_shelf" fixture="true" category="living" name="Étagères de livres" price="0" w="1" d="1" color="#B98552"
+             actions="browse_books" description="Les étagères de la librairie."/>
+  <Furniture id="book_table" fixture="true" category="living" name="Table de nouveautés" price="0" w="1" d="1" color="#B98552"
+             actions="browse_books" description="Les nouveautés de la librairie."/>
+  <Furniture id="electronics_display" fixture="true" category="living" name="Présentoir d'appareils" price="0" w="1" d="1" color="#E4E6E8"
+             actions="try_gadgets" description="Des télés, des téléphones et des ordinateurs à essayer."/>
+  <Furniture id="showroom_display" fixture="true" category="living" name="Vignette d'exposition" price="0" w="1" d="1" color="#ECE8E1"
+             actions="browse_furniture" description="Un coin meublé du magasin de meubles."/>
+  <Furniture id="cocktail_bar" fixture="true" category="living" name="Comptoir du bar" price="0" w="1" d="1" color="#2E2622"
+             actions="order_cocktail" description="Le comptoir du bar à cocktails."/>
+  <Furniture id="clothes_rack" fixture="true" category="living" name="Portant de vêtements" price="0" w="1" d="1" color="#A9744A"
+             actions="browse_clothes" description="Des vêtements à regarder et à essayer."/>
+  <Furniture id="clothes_table" fixture="true" category="living" name="Table de vêtements" price="0" w="1" d="1" color="#A9744A"
+             actions="browse_clothes" description="Des vêtements pliés, nouvelle collection."/>
+  <Furniture id="fitting_room" fixture="true" category="living" name="Cabines d'essayage" price="0" w="1" d="1" color="#B8A07A"
+             actions="change_outfit" description="Les cabines d'essayage : on s'y change."/>
+  <Furniture id="grocery_shelf" fixture="true" category="living" name="Rayon" price="0" w="1" d="1" color="#F2F2EE"
+             actions="" description="Un rayon du supermarché."/>
+  <Furniture id="club_speaker" fixture="true" category="living" name="Enceinte" price="0" w="1" d="1" color="#26232C"
+             actions="dance" description="Une enceinte : la musique y est forte, on danse devant."/>
+  <Furniture id="dance_floor" fixture="true" walkable="true" category="living" name="Piste de danse" price="0" w="1" d="1" color="#7E5BD6"
+             actions="dance" description="La piste de danse lumineuse."/>
+  <Furniture id="market_stall" fixture="true" category="living" name="Étal" price="0" w="1" d="1" color="#C99A68"
+             actions="browse_stall" description="Un étal du marché."/>
+  <Furniture id="town_counter" fixture="true" category="living" name="Guichets" price="0" w="1" d="1" color="#8A5A3A"
+             actions="admin_task" description="Les guichets de l'état civil."/>
+  <Furniture id="restaurant_counter" fixture="true" category="living" name="Comptoir" price="0" w="1" d="1" color="#B9835A"
+             actions="order_meal order_drink" description="Le comptoir du restaurant : on y commande son repas ou une boisson."/>
+  <Furniture id="buffet" fixture="true" category="living" name="Buffet" price="0" w="1" d="1" color="#F7F7F2"
+             actions="eat_buffet" description="Le buffet de la terrasse."/>
+  <Furniture id="zoo_enclosure" fixture="true" category="living" name="Enclos" price="0" w="1" d="1" color="#8FBF67"
+             actions="watch_animals" description="Un enclos du zoo et ses animaux."/>
+  <Furniture id="museum_exhibit" fixture="true" category="living" name="Œuvre exposée" price="0" w="1" d="1" color="#C9C2B6"
+             actions="admire_art" description="Une œuvre de la collection du musée."/>
+  <!-- inside_y : dessus de la bande (0,2 m, build_modern_furniture.gym_treadmill) ; inside_back : le coureur au milieu
+       de la bande, en retrait du capot moteur. -->
+  <Furniture id="gym_treadmill" fixture="true" category="living" name="Tapis de course" price="0" w="1" d="2" color="#3A3D42"
+             inside_y="0.205" inside_back="0.15" actions="treadmill" description="Un tapis de course de la salle de gym."/>
+  <Furniture id="gym_mat" fixture="true" category="living" name="Tapis de sol" price="0" w="1" d="2" color="#E8893A"
+             actions="push_ups" description="Un tapis pour les exercices au sol."/>
+  <Furniture id="gym_squat_rack" fixture="true" category="living" name="Cage à squat" price="0" w="2" d="2" color="#1E1E22"
+             actions="squats" description="Une cage à squat et sa barre chargée."/>
+  <Furniture id="kitchen_counter" stand="0.24" category="kitchen" name="Plan de travail" price="55000" w="1" d="1" color="#A9DCC4"
+             actions="prepare_food" description="Un meuble de cuisine avec son plan de travail."/>
+  <Furniture id="kitchen_sink" stand="0.22" category="kitchen" name="Évier" price="85000" w="1" d="1" color="#A9DCC4"
+             actions="wash_hands" description="Un évier et son robinet."/>
+  <Furniture id="stove" stand="0.24" category="kitchen" name="Cuisinière" price="160000" w="1" d="1" color="#F8F6F2"
+             actions="cook" description="Quatre feux au gaz et un four : on cuisine même pendant une coupure de courant."/>
+  <Furniture id="fridge" category="kitchen" name="Réfrigérateur" price="280000" w="1" d="1" color="#BFD7F5"
+             actions="take_meal eat_snack drink store_parcel" description="Pour garder les courses au frais."/>
+  <!-- Colis livré (appli Livraison) : posé par le livreur juste derrière le grand portail ; ni vendu ni déplacé, dessiné
+       par le mode vie (sac en papier). Récupérer le colis : on le prend, puis on va le ranger au frigo. -->
+  <Furniture id="delivery_bag" fixture="true" category="kitchen" name="Colis livré" price="0" w="1" d="1" color="#C9A27A"
+             actions="collect_parcel" description="Le sac du livreur, à ranger au frigo."/>
+  <Furniture id="dining_table" category="kitchen" name="Table à manger" price="90000" w="2" d="1" color="#B9835A"
+             actions="eat do_homework" description="Une table pour les repas en famille."/>
+  <Furniture id="chair" seat="0.47" seat_z="0.1" back="-0.13" serves="adjacent" category="kitchen" name="Chaise" price="18000" w="1" d="1" color="#F6D776"
+             actions="sit" description="Une chaise en bois, assise colorée."/>
+
+  <!-- salle de bain -->
+  <Furniture id="toilet" seat="0.46" seat_z="0.16" back="-0.12" category="bathroom" name="Toilettes" price="75000" w="1" d="1" color="#F8F6F2"
+             actions="use_toilet" description="Indispensable."/>
+  <Furniture id="bathroom_sink" stand="0.18" category="bathroom" name="Lavabo et miroir" price="55000" w="1" d="1" color="#F8F6F2"
+             actions="wash_hands brush_teeth" description="Un lavabo sur colonne, avec son miroir."/>
+  <Furniture id="shower" category="bathroom" name="Douche" price="130000" w="1" d="1" color="#BFD7F5"
+             actions="shower" description="Une cabine de douche vitrée."/>
+  <Furniture id="bathtub" bed="0.3" category="bathroom" name="Baignoire" price="190000" w="2" d="1" color="#F8F6F2"
+             actions="bath" description="Pour un long bain relaxant."/>
+
+  <!-- bureau -->
+  <Furniture id="desk" category="office" name="Bureau" price="70000" w="2" d="1" color="#B9835A"
+             actions="study" description="Un bureau et un ordinateur portable."/>
+  <Furniture id="office_chair" seat="0.5" seat_z="0.12" back="-0.185" serves="adjacent" category="office" name="Chaise de bureau" price="40000" w="1" d="1" color="#C9B3E6"
+             actions="sit" description="Une chaise à roulettes, réglable."/>
+</BuildCatalog>

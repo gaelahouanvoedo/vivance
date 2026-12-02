@@ -1,0 +1,76 @@
+{
+ "fixtures": [
+  {
+   "id": "gym_treadmill",
+   "rotation": 2,
+   "x0": 7.0,
+   "z0": -0.85,
+   "x1": 8.2,
+   "z1": 1.25,
+   "model": "gym_fx0.glb"
+  },
+  {
+   "id": "gym_treadmill",
+   "rotation": 2,
+   "x0": 5.7,
+   "z0": -0.85,
+   "x1": 6.9,
+   "z1": 1.25,
+   "model": "gym_fx1.glb"
+  },
+  {
+   "id": "gym_treadmill",
+   "rotation": 2,
+   "x0": 4.4,
+   "z0": -0.85,
+   "x1": 5.6,
+   "z1": 1.25,
+   "model": "gym_fx2.glb"
+  },
+  {
+   "id": "gym_treadmill",
+   "rotation": 2,
+   "x0": 3.1,
+   "z0": -0.85,
+   "x1": 4.3,
+   "z1": 1.25,
+   "model": "gym_fx3.glb"
+  },
+  {
+   "id": "gym_mat",
+   "rotation": 2,
+   "x0": -2.8,
+   "z0": 1.15,
+   "x1": -1.6,
+   "z1": 3.25,
+   "model": "gym_fx4.glb"
+  },
+  {
+   "id": "gym_mat",
+   "rotation": 2,
+   "x0": -4.1,
+   "z0": 1.15,
+   "x1": -2.9,
+   "z1": 3.25,
+   "model": "gym_fx5.glb"
+  },
+  {
+   "id": "gym_mat",
+   "rotation": 2,
+   "x0": -5.4,
+   "z0": 1.15,
+   "x1": -4.2,
+   "z1": 3.25,
+   "model": "gym_fx6.glb"
+  },
+  {
+   "id": "gym_squat_rack",
+   "rotation": 2,
+   "x0": -7.65,
+   "z0": 3.65,
+   "x1": -5.55,
+   "z1": 5.75,
+   "model": "gym_fx7.glb"
+  }
+ ]
+}

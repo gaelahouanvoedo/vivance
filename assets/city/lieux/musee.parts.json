@@ -1,0 +1,39 @@
+{
+ "parts": [
+  {
+   "file": "musee_toit.glb",
+   "side": "roof",
+   "level": 0
+  },
+  {
+   "file": "musee_porte_1.glb",
+   "side": "decor",
+   "level": 0,
+   "hinge": [
+    -5.054,
+    -1.47
+   ],
+   "swing": 1.45,
+   "near": [
+    5.946,
+    11.0
+   ],
+   "radius": 2.4
+  },
+  {
+   "file": "musee_porte_2.glb",
+   "side": "decor",
+   "level": 0,
+   "hinge": [
+    -5.197,
+    1.47
+   ],
+   "swing": -1.45,
+   "near": [
+    5.803,
+    11.0
+   ],
+   "radius": 2.4
+  }
+ ]
+}

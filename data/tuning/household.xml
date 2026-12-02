@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Vie du foyer (logique : sim/Household).
+  - Staff    : personnel de maison (appli Services). weekly : salaire par semaine (centièmes d'ance) ; la première semaine se paie
+               à l'embauche, puis chaque samedi à 9 h (payeur des factures) ; sans argent, l'employé s'en va.
+               from / to : heures de présence ; perk : ce qu'il apporte :
+               clean (maison tenue : humeur « Maison impeccable » chaque matin), cook (3 portions d'un plat au frigo
+               chaque jour à midi), nanny (enfants et bébés gardés : humeur « Bien gardé » chaque matin pour eux),
+               garden (jardin soigné : humeur « Jardin soigné »), driver (trajets du travail gratuits).
+               Textes : staff.<id>.name, staff.<id>.desc, staff.<id>.perk.
+  - Cars     : modèles inventés (aucune marque réelle) : car.<id>.name. price (centièmes d'ance), seats, consumption (litres aux
+               100 km), insurance (par mois, le 1er) ; fuel_price : prix du litre ; resale : part du prix à la revente
+               dès l'achat ; yearly_loss : décote par an. La voiture active remplace le taxi : seul le carburant se paie.
+  - Delivery : appli Livraison. fee : frais de livraison par commande. Item : kind meal (plat chaud, portions rangées
+               au frigo de la maison), grocery (panier de courses : autant de recettes cuisinées sans racheter les
+               ingrédients) ; place : restaurant qui prépare ; minutes : délai ; dish : plat rangé (food.xml), par défaut l'identifiant.
+-->
+<Household>
+  <Staff>
+    <Role id="menage"     icon="e5d4" weekly="15000" from="8"  to="14" perk="clean"/>
+    <Role id="cuisinier"  icon="e764" weekly="25000" from="10" to="15" perk="cook"/>
+    <Role id="nounou"     icon="e774" weekly="20000" from="7"  to="18" perk="nanny"/>
+    <Role id="jardinier"  icon="ebae" weekly="10000" from="7"  to="11" perk="garden"/>
+    <Role id="chauffeur"  icon="e112" weekly="30000" from="6"  to="20" perk="driver"/>
+  </Staff>
+  <Cars fuel_price="140" resale="0.8" yearly_loss="0.15">
+    <!-- Les voitures de la ville (celles qui roulent dans les rues : LotScreen trafficModels_), et elles seules
+         (décision du joueur, 1er décembre 2026). Modèles : assets/city/vehicules/voiture_<id>.glb. -->
+    <Car id="corail"  category="city"     color="#8C1A1F" icon="e112" price="2700000"  seats="4" consumption="5.0" insurance="9000"/>
+    <Car id="creme"   category="city"     color="#B7A687" icon="e112" price="3000000"  seats="4" consumption="5.0" insurance="9500"/>
+    <Car id="ciel"    category="sedan"    color="#A9AEB4" icon="e112" price="5400000"  seats="5" consumption="6.5" insurance="17000"/>
+    <Car id="sahel"   category="pickup"   color="#B7A687" icon="e4b4" price="7200000"  seats="5" consumption="9.0" insurance="21000"/>
+    <Car id="soleil"  category="electric" color="#EEEDE8" icon="e2de" price="8400000"  seats="5" consumption="1.0" insurance="23000"/>
+    <Car id="kora"    category="luxury"   color="#C9B48E" icon="e614" price="27000000" seats="5" consumption="11"  insurance="72000"/>
+  </Cars>
+  <Delivery fee="600" kitchen_open="10" kitchen_close="23">
+    <Item id="pizza"                kind="meal" place="resto-plage"    price="2400" portions="2" minutes="35"/>
+    <Item id="burger"               kind="meal" place="resto-plage"    price="2100" portions="2" minutes="30"/>
+    <Item id="attieke_poisson"      kind="meal" place="resto-plage"    price="2100" portions="2" minutes="40"/>
+    <Item id="mafe"                 kind="meal" place="resto-jardin"   price="1800" portions="2" minutes="40"/>
+    <Item id="riz_cantonais"        kind="meal" place="resto-jardin"   price="1800" portions="2" minutes="35"/>
+    <Item id="curry_poulet"         kind="meal" place="resto-jardin"   price="2100" portions="2" minutes="45"/>
+    <Item id="spaghetti_bolognaise" kind="meal" place="resto-terrasse" price="2100" portions="2" minutes="40"/>
+    <Item id="lasagnes"             kind="meal" place="resto-terrasse" price="2700" portions="2" minutes="50"/>
+    <Item id="salade_cesar"         kind="meal" place="resto-terrasse" price="1800" portions="2" minutes="30"/>
+    <Item id="plateau_famille"      kind="meal" dish="poulet_roti" place="resto-plage" price="7200" portions="6" minutes="60"/>
+    <Item id="panier_3"        kind="grocery" icon="e41e" price="4500"  portions="3" minutes="60"/>
+    <Item id="panier_7"        kind="grocery" icon="e41e" price="9600" portions="7" minutes="90"/>
+  </Delivery>
+</Household>

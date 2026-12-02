@@ -1,0 +1,76 @@
+{
+ "fixtures": [
+  {
+   "id": "park_bench",
+   "rotation": 1,
+   "x0": 6.2,
+   "z0": 2.05,
+   "x1": 6.8,
+   "z1": 3.95,
+   "model": "parc_fx0.glb"
+  },
+  {
+   "id": "park_bench",
+   "rotation": 2,
+   "x0": 2.05,
+   "z0": 6.2,
+   "x1": 3.95,
+   "z1": 6.8,
+   "model": "parc_fx1.glb"
+  },
+  {
+   "id": "park_bench",
+   "rotation": 2,
+   "x0": -3.95,
+   "z0": 6.2,
+   "x1": -2.05,
+   "z1": 6.8,
+   "model": "parc_fx2.glb"
+  },
+  {
+   "id": "park_bench",
+   "rotation": 3,
+   "x0": -6.8,
+   "z0": 2.05,
+   "x1": -6.2,
+   "z1": 3.95,
+   "model": "parc_fx3.glb"
+  },
+  {
+   "id": "park_bench",
+   "rotation": 3,
+   "x0": -6.8,
+   "z0": -3.95,
+   "x1": -6.2,
+   "z1": -2.05,
+   "model": "parc_fx4.glb"
+  },
+  {
+   "id": "park_bench",
+   "rotation": 0,
+   "x0": -3.95,
+   "z0": -6.8,
+   "x1": -2.05,
+   "z1": -6.2,
+   "model": "parc_fx5.glb"
+  },
+  {
+   "id": "park_bench",
+   "rotation": 0,
+   "x0": 2.05,
+   "z0": -6.8,
+   "x1": 3.95,
+   "z1": -6.2,
+   "model": "parc_fx6.glb"
+  },
+  {
+   "id": "park_bench",
+   "rotation": 1,
+   "x0": 6.2,
+   "z0": -3.95,
+   "x1": 6.8,
+   "z1": -2.05,
+   "model": "parc_fx7.glb"
+  }
+ ]
+}

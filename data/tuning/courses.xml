@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Formations (appli Cours de Lilas) : cours courts de l'université, ouverts aux ados et aux adultes.
+  Appli Campus de l'Université Atlantique : la voie rapide (quelques jours) et moyennement chère ; les cours du soir
+  (school.xml) sont la voie longue qui donne un diplôme de formation. Prix par leçon selon le salaire du métier visé.
+  - per_day : leçons par jour au plus ; minutes : durée d'une leçon (action « Suivre un cours en ligne ») ;
+  - skill_gain : compétence gagnée par leçon réussie (sur 10 ; 5 leçons = 2,5) ;
+  - quiz : questions par leçon, tirées dans la réserve du cours ; pass : bonnes réponses pour valider la leçon ;
+  - Course : lessons (leçons pour le certificat), price (centièmes d'ance par leçon), skill (compétence qui monte de 1 par
+    leçon réussie de skill_gain, sur 10), career (métier : le certificat fait commencer au 2e échelon, ou donne +20 de
+    performance si l'on y travaille déjà), questions (réserve : course.<id>.q<n>.q, .a1 juste ... .a4).
+  Textes : course.<id>.name, course.<id>.kind, course.<id>.notes.
+-->
+<Courses per_day="2" quiz="7" pass="5" minutes="45" skill_gain="0.5">
+  <Course id="bureau" icon="e0ee" skill="office" career="employe_bureau" lessons="5" price="12000" questions="10"/>
+  <Course id="enseignant" icon="e600" skill="teaching" career="enseignant" lessons="5" price="8000" questions="10"/>
+  <Course id="commerce" icon="e470" skill="trade" career="vendeur_marche" lessons="5" price="5000" questions="10"/>
+  <Course id="restauration" icon="e262" skill="service" career="serveur" lessons="5" price="5000" questions="10"/>
+  <Course id="technique" icon="e1e0" skill="tech" career="technicien" lessons="5" price="12000" questions="10"/>
+  <Course id="cuisine" icon="e764" skill="cooking" career="" lessons="5" price="5000" questions="10"/>
+  <Course id="finances" icon="e588" skill="finance" career="" lessons="5" price="8000" questions="10"/>
+  <Course id="gestion" icon="e0ee" skill="management" career="" lessons="5" price="10000" questions="10"/>
+  <Course id="culture" icon="e6c8" skill="culture" career="" lessons="5" price="6000" questions="10"/>
+  <Course id="sante" icon="e2a8" skill="health" career="" lessons="5" price="9000" questions="10"/>
+  <Course id="ecriture" icon="e3ae" skill="writing" career="" lessons="5" price="6000" questions="10"/>
+  <Course id="charisme" icon="e8ba" skill="charisma" career="" lessons="5" price="6000" questions="10"/>
+  <Course id="musique" icon="e33c" skill="music" career="" lessons="5" price="6000" questions="10"/>
+  <Course id="programmation" icon="e560" skill="programming" career="" lessons="5" price="12000" questions="10"/>
+  <Course id="forme" icon="e0b6" skill="fitness" career="" lessons="5" price="6000" questions="10"/>
+</Courses>

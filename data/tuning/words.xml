@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Mots mêlés (appli Jeux) : grille de size x size, words mots par partie, tirés d'un thème au hasard.
+  Mots en français (fr) et en anglais (en), séparés par des espaces (sans accents dans la grille : ils sont retirés).
+  Thèmes du quotidien, connus des joueurs du monde entier.
+-->
+<Words size="10" words="8">
+  <Theme id="food" fr="pomme banane fraise cerise tomate carotte salade fromage pain citron poire oignon"
+                   en="apple banana strawberry cherry tomato carrot salad cheese bread lemon pear onion"/>
+  <Theme id="city" fr="marche plage mairie ecole musee taxi parc banque gare port route quartier"
+                   en="market beach townhall school museum taxi park bank station port road district"/>
+  <Theme id="nature" fr="foret riviere montagne desert lac colline palmier ocean vallee prairie volcan ile"
+                     en="forest river mountain desert lake hill palm ocean valley meadow volcano island"/>
+  <Theme id="music" fr="piano trompette batterie guitare chant danse rythme tambour concert orchestre flute violon"
+                    en="piano trumpet drums guitar song dance rhythm drum concert orchestra flute violin"/>
+  <Theme id="home" fr="cuisine salon chambre fenetre porte jardin cour toit lampe table chaise armoire"
+                   en="kitchen lounge bedroom window door garden yard roof lamp table chair wardrobe"/>
+  <Theme id="jobs" fr="medecin pilote juge maire avocat chef coach tailleur infirmier ingenieur artiste fermier"
+                   en="doctor pilot judge mayor lawyer chef coach tailor nurse engineer artist farmer"/>
+</Words>

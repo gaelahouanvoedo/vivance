@@ -1,0 +1,19 @@
+{
+  "parts": [
+    {
+      "name": "door",
+      "model": "fridge_encastre_door.glb",
+      "hinge": [
+        -0.31,
+        0.0,
+        0.14500000000000002
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "open": -105.0
+    }
+  ]
+}

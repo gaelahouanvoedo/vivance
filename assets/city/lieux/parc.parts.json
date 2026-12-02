@@ -1,0 +1,276 @@
+{
+ "parts": [
+  {
+   "file": "parc_jet_0.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    3.9,
+    0.4,
+    0.0
+   ],
+   "amp": [
+    0.12,
+    0.3,
+    0.12
+   ],
+   "period": 1.1,
+   "phase": 0.0
+  },
+  {
+   "file": "parc_rides_0.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    3.9,
+    0.4,
+    0.0
+   ],
+   "amp": [
+    0.35,
+    0.0,
+    0.35
+   ],
+   "period": 1.1,
+   "phase": 1.2
+  },
+  {
+   "file": "parc_jet_1.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    2.758,
+    0.4,
+    2.758
+   ],
+   "amp": [
+    0.12,
+    0.3,
+    0.12
+   ],
+   "period": 1.2000000000000002,
+   "phase": 0.9
+  },
+  {
+   "file": "parc_rides_1.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    2.758,
+    0.4,
+    2.758
+   ],
+   "amp": [
+    0.35,
+    0.0,
+    0.35
+   ],
+   "period": 1.2000000000000002,
+   "phase": 2.1
+  },
+  {
+   "file": "parc_jet_2.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    0.0,
+    0.4,
+    3.9
+   ],
+   "amp": [
+    0.12,
+    0.3,
+    0.12
+   ],
+   "period": 1.3,
+   "phase": 1.8
+  },
+  {
+   "file": "parc_rides_2.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    0.0,
+    0.4,
+    3.9
+   ],
+   "amp": [
+    0.35,
+    0.0,
+    0.35
+   ],
+   "period": 1.3,
+   "phase": 3.0
+  },
+  {
+   "file": "parc_jet_3.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    -2.758,
+    0.4,
+    2.758
+   ],
+   "amp": [
+    0.12,
+    0.3,
+    0.12
+   ],
+   "period": 1.1,
+   "phase": 2.7
+  },
+  {
+   "file": "parc_rides_3.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    -2.758,
+    0.4,
+    2.758
+   ],
+   "amp": [
+    0.35,
+    0.0,
+    0.35
+   ],
+   "period": 1.1,
+   "phase": 3.9
+  },
+  {
+   "file": "parc_jet_4.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    -3.9,
+    0.4,
+    0.0
+   ],
+   "amp": [
+    0.12,
+    0.3,
+    0.12
+   ],
+   "period": 1.2000000000000002,
+   "phase": 3.6
+  },
+  {
+   "file": "parc_rides_4.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    -3.9,
+    0.4,
+    0.0
+   ],
+   "amp": [
+    0.35,
+    0.0,
+    0.35
+   ],
+   "period": 1.2000000000000002,
+   "phase": 4.8
+  },
+  {
+   "file": "parc_jet_5.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    -2.758,
+    0.4,
+    -2.758
+   ],
+   "amp": [
+    0.12,
+    0.3,
+    0.12
+   ],
+   "period": 1.3,
+   "phase": 4.5
+  },
+  {
+   "file": "parc_rides_5.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    -2.758,
+    0.4,
+    -2.758
+   ],
+   "amp": [
+    0.35,
+    0.0,
+    0.35
+   ],
+   "period": 1.3,
+   "phase": 5.7
+  },
+  {
+   "file": "parc_jet_6.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    -0.0,
+    0.4,
+    -3.9
+   ],
+   "amp": [
+    0.12,
+    0.3,
+    0.12
+   ],
+   "period": 1.1,
+   "phase": 5.4
+  },
+  {
+   "file": "parc_rides_6.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    -0.0,
+    0.4,
+    -3.9
+   ],
+   "amp": [
+    0.35,
+    0.0,
+    0.35
+   ],
+   "period": 1.1,
+   "phase": 6.6
+  },
+  {
+   "file": "parc_jet_7.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    2.758,
+    0.4,
+    -2.758
+   ],
+   "amp": [
+    0.12,
+    0.3,
+    0.12
+   ],
+   "period": 1.2000000000000002,
+   "phase": 6.3
+  },
+  {
+   "file": "parc_rides_7.glb",
+   "side": "decor",
+   "level": 0,
+   "pulse": [
+    2.758,
+    0.4,
+    -2.758
+   ],
+   "amp": [
+    0.35,
+    0.0,
+    0.35
+   ],
+   "period": 1.2000000000000002,
+   "phase": 7.5
+  }
+ ]
+}

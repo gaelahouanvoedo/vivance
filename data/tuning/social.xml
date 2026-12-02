@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Discussions entre personnages (cliquer sur une personne en mode vie). Voir game/src/sim/Social.hpp.
+  Paliers : amitié de -100 à 100, romance de 0 à 100 (textes : social.level.<id>).
+  Interaction :
+  - category : chitchat (bavarder), know (faire connaissance), humor (humour), affection, romance, conflict.
+  - tone     : friendly (amical), awkward (gênant), hostile.
+  - success  : chance de base (%) ; s'y ajoutent l'amitié (x0,2), la romance pour les gestes romantiques (x0,2),
+               l'humeur des deux, 6 % par trait de caractère en commun ; -35 % sous too_early (trop tôt).
+  - friendship / romance : gagnés si ça réussit ; fail_friendship / fail_romance : en cas d'échec.
+  - min_friendship / min_romance : en dessous, l'interaction est proposée mais verrouillée.
+  - romantic : réservée à un homme et une femme adultes qui ne sont pas de la même famille (règle du jeu).
+  - reveals  : ce qu'on apprend de l'autre si ça réussit : trait, aspiration, like (ce qu'il aime), dislike.
+  - needs    : effets sur les besoins des deux pendant la discussion (points par heure).
+  - autonomous : un personnage libre et de bonne humeur peut la lancer seul (apprendre à se connaître).
+  - activity : activité pour la personnalité (traits : chat par défaut, joke, comfort, argue, deep_talk).
+  - cooldown : seule, minutes de jeu avant de la refaire (se saluer : une fois par demi-journée).
+  - moodlet / fail_moodlet : modificateurs d'humeur (emotions.xml), pour les deux.
+  Textes : social.<id> (nom), social.category.<id>, social.tone.<tone>.
+-->
+<Social>
+  <!-- Hygiène de celui qui parle : sous smelly, la discussion a smelly_penalty points de chance en moins et rapporte
+       gain_scale fois l'amitié prévue ; sous filthy, filthy_penalty points en moins, et les habitants refusent de lui parler. -->
+  <!-- Ennui de celui qui parle : divertissement sous bored, bored_penalty points de chance en moins (grincheux). -->
+  <Boredom bored="10" bored_penalty="10" lonely="2" lonely_penalty="10"/>
+  <!-- Liens négligés : sans contact depuis after_days jours, l'amitié baisse de per_day par jour (family_per_day en
+       famille), jamais sous floor fois son plus haut niveau. -->
+  <!-- Brouille (relations.xml Grudge) : l'autre en veut à celui qui parle : réussite - penalty (sauf les excuses). -->
+  <Grudge penalty="35"/>
+  <!-- Relations à plusieurs dimensions. Confiance et respect : selon le ton de chaque discussion (amical +1,5 / +0,5,
+       gênant +0,5 / 0, hostile -4 / -3 ; échecs : hostile -2 / -1, gênant 0 / -2, amical 0 / -0,5), ou attributs
+       trust, respect, fail_trust, fail_respect d'une interaction. -->
+  <Jealousy romance="30" gain="25" trust_loss="8" decay="5" penalty="0.4"/>
+  <Familiarity per_minute="0.25" max_per_talk="4" decay="0.5"/>
+  <Fade after_days="7" per_day="1" family_per_day="0.3" floor="0.5"/>
+  <Hygiene smelly="15" smelly_penalty="20" filthy="5" filthy_penalty="40" gain_scale="0.5"/>
+  <Friendship>
+    <Level id="enemy" min="-100"/>
+    <Level id="dislike" min="-60"/>
+    <Level id="stranger" min="-20"/>
+    <Level id="acquaintance" min="10"/>
+    <Level id="friend" min="35"/>
+    <Level id="good_friend" min="60"/>
+    <Level id="best_friend" min="85"/>
+  </Friendship>
+  <Romance>
+    <Level id="crush" min="10"/>
+    <Level id="in_love" min="40"/>
+    <Level id="soulmate" min="80"/>
+  </Romance>
+  <Categories>
+    <Category id="chitchat" icon="e16e"/>
+    <Category id="know" icon="e2dc"/>
+    <Category id="humor" icon="e436"/>
+    <Category id="affection" icon="e2a8"/>
+    <Category id="romance" icon="e2aa"/>
+    <Category id="conflict" icon="e2de"/>
+  </Categories>
+
+  <!-- Bavarder -->
+  <Interaction id="greet" category="chitchat" tone="friendly" anim="ShakeHands" minutes="2" success="92" friendship="2" fail_friendship="-1" cooldown="720" needs="social:300 fun:30" autonomous="true"/>
+  <!-- Avec un bébé (baby="true" : les seules possibles avec lui ; un bébé n'en lance jamais). -->
+  <Interaction id="baby_talk" category="affection" tone="friendly" anim="Talk" minutes="10" success="95" friendship="4" fail_friendship="0" baby="true" needs="social:90 fun:20" moodlet="good_chat" autonomous="true" cooldown="120"/>
+  <Interaction id="tickle" category="humor" tone="friendly" anim="Point" minutes="5" success="90" friendship="5" fail_friendship="-1" baby="true" needs="social:80 fun:60" moodlet="good_chat" autonomous="true" cooldown="120"/>
+  <Interaction id="small_talk" category="chitchat" tone="friendly" anim="Talk" minutes="15" success="80" friendship="4" fail_friendship="-2" cooldown="120" needs="social:90 fun:15" autonomous="true" moodlet="good_chat"/>
+  <Interaction id="talk_weather" category="chitchat" tone="friendly" anim="Talk_2" minutes="10" success="85" friendship="3" fail_friendship="-1" cooldown="360" needs="social:80 fun:10" autonomous="true"/>
+  <Interaction id="talk_day" category="chitchat" tone="friendly" anim="Talk" minutes="15" success="75" friendship="5" fail_friendship="-2" min_friendship="-20" needs="social:90 fun:10" moodlet="good_chat"/>
+  <!-- Faire connaissance : on découvre l'autre ; trop tôt, les questions personnelles gênent. -->
+  <Interaction id="get_to_know" category="know" tone="friendly" anim="Talk" minutes="15" success="78" friendship="5" fail_friendship="-2" reveals="trait" cooldown="120" needs="social:90 fun:12" autonomous="true" moodlet="got_to_know"/>
+  <Interaction id="ask_likes" category="know" tone="friendly" anim="Talk_2" minutes="15" success="72" friendship="5" fail_friendship="-3" reveals="like" too_early="5" cooldown="180" needs="social:90 fun:15" autonomous="true" moodlet="got_to_know"/>
+  <Interaction id="ask_dislikes" category="know" tone="awkward" anim="Shrug" minutes="10" success="62" friendship="4" fail_friendship="-4" reveals="dislike" too_early="15" needs="social:70"/>
+  <Interaction id="talk_dreams" activity="deep_talk" category="know" tone="friendly" anim="Talk" minutes="20" success="65" friendship="7" fail_friendship="-5" reveals="aspiration" too_early="25" needs="social:90 fun:10" moodlet="got_to_know"/>
+  <!-- Humour -->
+  <Interaction id="tell_joke" activity="joke" category="humor" tone="friendly" anim="Talk_2" minutes="8" success="62" friendship="6" fail_friendship="-3" needs="social:80 fun:60" moodlet="good_chat" fail_moodlet="awkward_chat"/>
+  <Interaction id="tease" activity="joke" category="humor" tone="awkward" anim="Point" minutes="5" success="48" friendship="5" fail_friendship="-6" min_friendship="10" needs="social:60 fun:50" fail_moodlet="awkward_chat"/>
+  <!-- Affection -->
+  <!-- École : réservées aux adultes avec un enfant ou un ado (target_flag : devoirs à faire, bulletin de la semaine). -->
+  <Interaction id="help_homework" category="affection" tone="friendly" anim="Talk" minutes="40" success="92" friendship="6" fail_friendship="0" actor_ages="teen young_adult adult elder" target_ages="child teen" target_flag="homework" activity="deep_talk" moodlet="homework_help" needs="social:40 fun:-4" trust="3" respect="4"/>
+  <Interaction id="praise_report" category="affection" tone="friendly" anim="Talk_2" minutes="5" success="95" friendship="5" fail_friendship="0" actor_ages="young_adult adult elder" target_ages="child teen young_adult" target_flag="report_good" moodlet="praised" needs="social:60" respect="3"/>
+  <Interaction id="scold_report" category="conflict" tone="hostile" anim="Point" minutes="5" success="85" friendship="-3" fail_friendship="-6" actor_ages="young_adult adult elder" target_ages="child teen young_adult" target_flag="report_bad" moodlet="scolded" needs="social:20"/>
+  <Interaction id="compliment" category="affection" tone="friendly" anim="Talk" minutes="5" success="80" friendship="6" fail_friendship="-2" min_friendship="0" needs="social:90 fun:10" moodlet="good_chat"/>
+  <Interaction id="comfort" activity="comfort" category="affection" tone="friendly" anim="Talk_2" minutes="15" success="75" friendship="8" fail_friendship="-3" min_friendship="35" needs="social:100" trust="4"/>
+  <!-- S'excuser : seulement quand l'autre lui en veut (brouille, sim/Relations) ; réussie, la brouille est finie. -->
+  <Interaction id="apologize" activity="comfort" category="affection" tone="friendly" anim="Talk_2" minutes="15" success="55" friendship="6" fail_friendship="-2" target_flag="grudge" needs="social:60" trust="8" respect="2"/>
+  <!-- Romance (homme et femme adultes, hors famille) -->
+  <Interaction id="flirt" category="romance" tone="friendly" anim="Talk" minutes="10" success="55" friendship="2" romance="7" fail_friendship="-3" fail_romance="-3" min_friendship="15" romantic="true" needs="social:90 fun:20" moodlet="flirty" fail_moodlet="awkward_chat"/>
+  <Interaction id="blow_kiss" category="romance" tone="friendly" anim="BlowKiss" minutes="3" success="60" friendship="1" romance="8" fail_romance="-4" min_friendship="25" min_romance="15" romantic="true" needs="social:60 fun:30" moodlet="flirty" fail_moodlet="awkward_chat"/>
+  <Interaction id="declare_love" category="romance" tone="friendly" anim="Talk_2" minutes="10" success="45" friendship="4" romance="20" fail_friendship="-6" fail_romance="-12" min_friendship="45" min_romance="40" romantic="true" needs="social:120" moodlet="in_love" fail_moodlet="heartbroken"/>
+  <!-- Conflit -->
+  <Interaction id="complain" activity="argue" category="conflict" tone="hostile" anim="Disappointed" minutes="10" success="70" friendship="-6" fail_friendship="-3" needs="social:30 fun:-10" fail_moodlet="insulted"/>
+  <Interaction id="insult" activity="argue" category="conflict" tone="hostile" anim="Point" minutes="5" success="80" friendship="-12" fail_friendship="-6" needs="social:20" moodlet="insulted" respect="-8"/>
+  <Interaction id="argue" activity="argue" category="conflict" tone="hostile" anim="Talk_2" minutes="15" success="75" friendship="-15" fail_friendship="-8" needs="social:20 fun:-20" moodlet="insulted"/>
+</Social>

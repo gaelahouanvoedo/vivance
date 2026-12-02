@@ -1,0 +1,309 @@
+/* Interface en jeu (mode vie et construction) : panneaux flottants en pilule, translucides, autour de la scène.
+   Haut : le lieu et l'argent (centre), Vie / Construction et outils (droite). Bas : l'horloge (gauche), le personnage
+   choisi et ses raccourcis (centre), ses besoins (droite), la famille (tout à droite). */
+
+.pill {
+    display: flex; flex-direction: row; align-items: center; gap: 8dp;
+    background-color: #FFFCF8EE; border: 1dp #E9DEEF; border-radius: 24dp;
+}
+.pill-sep { width: 1dp; height: 22dp; background-color: #E4D8EC; }
+.pill-sep.tall { height: 54dp; margin: 0dp 4dp; }
+
+/* ---------------------------------------------------------------- haut, au centre : lieu et argent */
+#banner {
+    position: absolute; left: 50%; top: 10dp; width: 220dp; margin-left: -110dp; height: 40dp; padding: 0dp 18dp 0dp 6dp;
+    z-index: 5; animation: 0.35s cubic-out slide-in-down;
+}
+#banner.build { width: 320dp; margin-left: -160dp; }  /* en construction : l'argent aussi */
+.pill-home {
+    width: 28dp; height: 28dp; line-height: 28dp; border-radius: 14dp; text-align: center; font-size: 14dp;
+    color: #FFFFFF; background-color: #A77BC4;
+}
+.banner-title { flex: 1 1 auto; font-size: 14.5dp; font-weight: 900; color: #392C43; }
+.pill-coins { font-size: 15dp; color: #E9B04A; }
+.funds { font-size: 13dp; font-weight: 800; color: #392C43; }
+
+/* ---------------------------------------------------------------- haut, à droite : modes et outils */
+#tools-top {
+    position: absolute; right: 12dp; top: 10dp; height: 40dp; padding: 0dp 6dp; gap: 4dp; z-index: 20;
+    animation: 0.35s cubic-out slide-in-down;
+}
+#tools-top .mode-switch { margin-right: 0dp; padding: 0dp; border-width: 0dp; background-color: transparent; gap: 4dp; }
+#tools-top .mode { height: 30dp; line-height: 30dp; padding: 0dp 14dp; border-radius: 15dp; font-size: 12dp; }
+#tools-top .tool { width: 32dp; height: 32dp; line-height: 32dp; border-width: 0dp; background-color: transparent; color: #5B4A63; }
+#tools-top .tool .ic { font-size: 17dp; }
+#tools-top .tool:hover { background-color: #F1E8F7; }
+/* bouton des murs : pictogramme du mur, rogné par le haut selon le mode (hauts : entier, découpés : moitié, bas : base) */
+.wall-icon { position: relative; width: 32dp; height: 32dp; }
+.wall-clip { position: absolute; left: 0dp; right: 0dp; bottom: 7dp; height: 18dp; overflow: hidden; }
+.wall-clip.cutaway { height: 10dp; }
+.wall-clip.down { height: 5dp; }
+.wall-clip .ic {
+    position: absolute; left: 0dp; right: 0dp; bottom: 0dp; height: 18dp; line-height: 18dp;
+    font-size: 17dp; text-align: center; color: #5B4A63;
+}
+#tools-top .tool-tip { left: auto; right: -10dp; }
+
+/* ---------------------------------------------------------------- bas, à gauche : l'horloge */
+#clock {
+    position: absolute; left: 12dp; bottom: 12dp; height: 54dp; padding: 0dp 10dp 0dp 14dp; gap: 10dp; z-index: 5;
+    animation: 0.35s cubic-out slide-in-up;
+}
+.clock-icon { font-size: 20dp; color: #A77BC4; }
+.clock-time { font-size: 21dp; font-weight: 900; color: #392C43; }
+.clock-face { min-width: 96dp; }
+.clock-date { font-size: 11dp; font-weight: 800; color: #392C43; }
+.clock-weather { font-size: 8.67dp; font-weight: 700; color: #75687F; }
+.clock-weather .ic { font-size: 9dp; color: #F2B84B; }
+/* tout le monde dort : le temps file */
+.clock-boost { font-size: 8.67dp; font-weight: 800; color: #8A5FAE; animation: 1.6s cubic-in-out infinite alternate boost-pulse; }
+.clock-boost .ic { font-size: 9dp; }
+@keyframes boost-pulse { from { opacity: 0.55; } to { opacity: 1; } }
+.speeds { display: flex; flex-direction: row; gap: 5dp; }
+.speed {
+    position: relative; width: 30dp; height: 30dp; line-height: 30dp; border-radius: 15dp; text-align: center;
+    font-size: 12dp; color: #5B4A63; background-color: #F3ECF7; cursor: pointer;
+    transition: background-color transform 0.15s cubic-out;
+}
+.speed:hover { background-color: #EADDF3; transform: scale(1.08); }
+.speed.active { background-color: #A77BC4; color: #FFFFFF; }
+.speed-tip {
+    display: none; position: absolute; left: -28dp; bottom: 36dp; width: 86dp; height: 18dp; line-height: 18dp; z-index: 20;
+    background-color: #392C43; color: #FFFFFF; border-radius: 6dp; font-size: 8dp; font-weight: 800;
+}
+.speed:hover .speed-tip { display: block; }
+
+/* ---------------------------------------------------------------- bas, au centre : le personnage choisi */
+#simcard {
+    position: absolute; left: 50%; width: 330dp; margin-left: -165dp; bottom: 12dp; height: 78dp; padding: 0dp 12dp 0dp 7dp; gap: 7dp; z-index: 6;
+    animation: 0.35s cubic-out slide-in-up;
+}
+.sim { display: flex; flex-direction: row; align-items: center; gap: 10dp; width: 178dp; }  /* largeur fixe : les boutons ne bougent pas */
+.sim-photo { width: 62dp; height: 66dp; border-radius: 16dp; background-color: #F1E8F7; }
+.sim-photo.blank { line-height: 66dp; text-align: center; color: #A77BC4; font-size: 24dp; }
+.sim-name { font-size: 14dp; font-weight: 900; color: #392C43; margin-bottom: 4dp; }
+.sim-mood {
+    display: inline-block; padding: 3dp 10dp 3dp 6dp; border-radius: 12dp; background-color: #FBF0D6;
+    font-size: 11dp; font-weight: 800; color: #392C43;
+}
+.sim-mood .ic { font-size: 15dp; }
+.hud-button {
+    position: relative; width: 36dp; height: 36dp; line-height: 36dp; border-radius: 18dp; text-align: center;
+    font-size: 16dp; color: #5B4A63; background-color: #F3ECF7; cursor: pointer;
+    transition: background-color transform 0.15s cubic-out;
+}
+.hud-button:hover { background-color: #EADDF3; transform: translateY(-2dp); }
+.hud-button.active { background-color: #A77BC4; color: #FFFFFF; }
+.hud-button .tool-tip { top: auto; bottom: 44dp; left: -34dp; }
+.hud-button:hover .tool-tip { display: block; }
+
+/* file d'actions, au-dessus de la carte du personnage : l'action en cours plus grande */
+#queue {
+    position: absolute; left: 50%; margin-left: -165dp; bottom: 96dp; display: flex; flex-direction: row; align-items: center; gap: 5dp;
+    padding: 4dp 6dp; border-radius: 30dp; background-color: #FFFCF8CC; z-index: 6; animation: 0.25s cubic-out pop-in;
+}
+.queue-item {
+    position: relative; width: 26dp; height: 26dp; line-height: 26dp; border-radius: 13dp; text-align: center; font-size: 12dp;
+    color: #8A5FAE; background-color: #FFFCF8; border: 2dp #DFD0E6; cursor: pointer;
+    transition: background-color 0.15s cubic-out, transform 0.15s cubic-out;
+}
+.queue-item.current { width: 34dp; height: 34dp; line-height: 34dp; border-radius: 17dp; font-size: 15dp; color: #FFFFFF; background-color: #A77BC4; border-color: #A77BC4; }
+.queue-item:hover { transform: scale(1.08); }
+.queue-cancel {
+    display: none; position: absolute; right: -5dp; top: -5dp; width: 14dp; height: 14dp; line-height: 14dp; border-radius: 7dp;
+    font-size: 8dp; color: #FFFFFF; background-color: #C9544F;
+}
+.queue-item:hover .queue-cancel { display: block; }
+.queue-bar { position: absolute; left: 5dp; right: 5dp; bottom: -6dp; height: 3dp; border-radius: 2dp; background-color: #EFE4F7; }
+.queue-fill { height: 3dp; border-radius: 2dp; background-color: #8A5FAE; }
+.queue-item .tool-tip { top: -22dp; left: 50%; margin-left: -52dp; width: 104dp; line-height: 12dp; }
+.queue-item:hover .tool-tip { display: block; }
+
+/* ---------------------------------------------------------------- bas, à droite : les besoins */
+#needs {
+    position: absolute; right: 80dp; bottom: 12dp; width: 300dp; padding: 12dp 16dp 12dp 16dp; z-index: 6;
+    display: block; border-radius: 20dp; animation: 0.35s cubic-out slide-in-up;
+}
+.needs-toggle {
+    position: absolute; right: 8dp; top: -11dp; width: 22dp; height: 22dp; line-height: 21dp; border-radius: 11dp;
+    text-align: center; font-size: 14dp; font-weight: 900; color: #5B4A63; background-color: #FFFCF8; border: 1dp #E9DEEF;
+    cursor: pointer;
+}
+.needs-toggle:hover { background-color: #F1E8F7; }
+.needs-detail { margin-bottom: 8dp; padding-bottom: 8dp; border-bottom: 1dp #EFE4F7; }
+.mood-head { display: flex; flex-direction: row; align-items: center; gap: 7dp; }
+.mood-dot { width: 14dp; height: 14dp; border-radius: 7dp; border: 2dp #FFFFFF; }
+.mood-name { font-size: 13dp; font-weight: 900; color: #392C43; }
+.moodlets { display: flex; flex-direction: row; flex-wrap: wrap; gap: 4dp; margin-top: 5dp; }
+.moodlet { padding: 2dp 7dp; border-radius: 9dp; background-color: #F1E8F7; font-size: 8.67dp; font-weight: 800; color: #6B4E85; }
+.need-grid { display: flex; flex-direction: row; flex-wrap: wrap; gap: 9dp 14dp; }
+.need { width: 80dp; }
+.need-label { font-size: 9.6dp; font-weight: 800; color: #392C43; margin-bottom: 3dp; white-space: nowrap; }
+.need-track { height: 6dp; border-radius: 3dp; background-color: #E8E1EC; }
+.need-fill { height: 6dp; border-radius: 3dp; transition: width 0.6s cubic-out; }
+.need-fill.good { background-color: #5DBB7E; }
+.need-fill.ok { background-color: #B8CF5A; }
+.need-fill.low { background-color: #F4A858; }
+.need-fill.critical { background-color: #E8665F; }
+.need-trend { font-weight: 900; color: #3FA66B; }
+.need-trend.down { color: #D9534F; }
+
+/* ---------------------------------------------------------------- tout à droite : la famille */
+#family {
+    position: absolute; right: 12dp; bottom: 12dp; display: flex; flex-direction: column-reverse; gap: 8dp; z-index: 6;
+    animation: 0.4s cubic-out slide-in-right;
+}
+.family-member {
+    position: relative; width: 52dp; height: 54dp; border-radius: 14dp; padding: 2dp; background-color: #FFFCF8EE;
+    border: 2dp #E9DEEF; cursor: pointer; transition: transform 0.15s cubic-out, border-color 0.15s cubic-out;
+}
+.family-member:hover { transform: scale(1.05); }
+.family-member.selected { border-color: #A77BC4; background-color: #EADDF3; }
+.family-member img { width: 52dp; height: 54dp; border-radius: 11dp; }
+.family-blank { width: 52dp; height: 54dp; line-height: 54dp; text-align: center; font-size: 22dp; color: #A77BC4; }
+.family-member .tool-tip { top: 14dp; left: auto; right: 60dp; width: 130dp; }
+.family-member:hover .tool-tip { display: block; }
+
+/* ---------------------------------------------------------------- discussion (clic sur une personne) */
+#social { position: absolute; margin-left: 12dp; margin-top: -10dp; width: 230dp; padding: 10dp; z-index: 30; animation: 0.18s cubic-out pop-in; }
+.social-head { margin-bottom: 8dp; }
+.social-name { font-size: 13dp; font-weight: 900; color: #392C43; }
+.social-sub { font-size: 9.33dp; font-weight: 800; color: #8A5FAE; }
+.social-tabs { display: flex; flex-direction: row; gap: 4dp; margin-bottom: 8dp; }
+.social-tab {
+    position: relative; flex: 1 1 0; height: 28dp; line-height: 28dp; border-radius: 9dp; text-align: center;
+    font-size: 14dp; color: #8A5FAE; background-color: #F7F1FB; cursor: pointer; transition: background-color 0.15s cubic-out;
+}
+.social-tab:hover { background-color: #EFE4F7; }
+.social-tab.active { background-color: #A77BC4; color: #FFFFFF; }
+.social-tab .tab-tip {
+    display: none; position: absolute; left: -24dp; top: 32dp; width: 100dp; height: 18dp; line-height: 18dp; z-index: 20;
+    background-color: #392C43; color: #FFFFFF; border-radius: 6dp; font-size: 8dp; font-weight: 800;
+}
+.social-tab:hover .tab-tip { display: block; }
+.social-item {
+    display: flex; flex-direction: row; align-items: center; gap: 8dp; padding: 6dp 8dp; border-radius: 10dp; cursor: pointer;
+    transition: background-color 0.15s cubic-out;
+}
+.social-item:hover { background-color: #F1E8F7; }
+.social-item.locked { cursor: default; opacity: 0.5; }
+.social-item.locked:hover { background-color: transparent; }
+.tone { width: 10dp; height: 10dp; border-radius: 5dp; background-color: #C9BFD0; }
+.tone.friendly { background-color: #5DBB7E; }
+.tone.awkward { background-color: #F2B84B; }
+.tone.hostile { background-color: #E8665F; }
+.social-label { font-size: 11dp; font-weight: 800; color: #392C43; }
+.social-reason { font-size: 8.67dp; font-weight: 700; color: #8A5FAE; }
+
+/* notes de musique (cabine du DJ) */
+.music-note {
+    position: absolute; width: 30dp; height: 30dp; margin-left: -15dp; margin-top: -15dp; line-height: 30dp; text-align: center;
+    color: #F2E9FF; font-effect: glow(2dp 4dp 0dp 0dp #A77BC4CC); z-index: 3;
+}
+
+/* bulles au-dessus des têtes */
+.bubble {
+    position: absolute; width: 34dp; height: 30dp; margin-left: -17dp; margin-top: -30dp; line-height: 30dp; text-align: center;
+    border-radius: 15dp; background-color: #FFFCF8E6; border: 1dp #E9DEEF; font-size: 15dp; color: #A77BC4; z-index: 4;
+    opacity: 0.55; transition: opacity 0.2s cubic-out, transform 0.2s cubic-out;
+}
+.bubble.speaking { opacity: 1; transform: scale(1.12); }
+
+/* ---------------------------------------------------------------- fenêtres Relations et Travail */
+.modal {
+    position: absolute; left: 50%; top: 50%; width: 520dp; margin-left: -260dp; margin-top: -230dp; max-height: 440dp;
+    padding: 16dp 18dp; z-index: 41; overflow-y: auto; animation: 0.22s cubic-out pop-in;
+}
+/* grille des relations : vignettes alignées (photo, prénom nom), un clic ouvre la fiche */
+.relation-grid { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10dp; }
+.relation-tile { width: 108dp; padding: 8dp 6dp 9dp 6dp; border-radius: 16dp; background-color: #FFFCF8; border: 1dp #EFE4F7;
+                 text-align: center; cursor: pointer; transition: background-color border-color 0.15s cubic-out; }
+.relation-tile:hover { background-color: #F6EEFB; border-color: #D9C4E8; }
+.relation-tile-photo { display: block; width: 84dp; height: 90dp; margin: 0dp auto 6dp auto; border-radius: 14dp; background-color: #F1E8F7; }
+.relation-tile-photo.blank { line-height: 90dp; text-align: center; color: #A77BC4; font-size: 28dp; }
+.relation-tile-name { font-size: 11dp; font-weight: 900; color: #392C43; line-height: 14dp; height: 28dp; overflow: hidden; }
+.relation-sheet { }
+.relation-back { display: inline-block; font-size: 10dp; font-weight: 800; color: #A77BC4; cursor: pointer; margin-bottom: 10dp; }
+.relation-back:hover { color: #7D5299; }
+.relation-head { display: flex; flex-direction: row; gap: 14dp; margin-bottom: 12dp; }
+.relation-big-photo { width: 110dp; height: 118dp; border-radius: 18dp; background-color: #F1E8F7; }
+.relation-big-photo.blank { line-height: 118dp; text-align: center; color: #A77BC4; font-size: 34dp; }
+.relation-name.big { font-size: 17dp; margin-bottom: 5dp; }
+.relation-tags { margin-bottom: 6dp; }
+.relation-info { font-size: 10dp; font-weight: 700; color: #5B4A63; margin-top: 3dp; }
+.relation-info .ic { color: #A77BC4; }
+.relations-empty { font-size: 11dp; color: #75687F; padding: 10dp 0dp; }
+.relation { display: flex; flex-direction: row; gap: 12dp; padding: 10dp; margin-bottom: 8dp; border-radius: 16dp; background-color: #FFFCF8; border: 1dp #EFE4F7; }
+.relation-photo { width: 56dp; height: 60dp; border-radius: 14dp; background-color: #F1E8F7; }
+.relation-photo.blank { line-height: 60dp; text-align: center; color: #A77BC4; font-size: 22dp; }
+.relation-text { flex: 1 1 auto; }
+.relation-name { font-size: 13dp; font-weight: 900; color: #392C43; margin-bottom: 4dp; }
+.relation-family { font-size: 9.33dp; font-weight: 800; color: #FFFFFF; background-color: #A77BC4; padding: 1dp 7dp; border-radius: 8dp; }
+.relation-row { display: flex; flex-direction: row; align-items: center; gap: 8dp; margin-bottom: 4dp; }
+.relation-level { width: 110dp; font-size: 9.6dp; font-weight: 800; color: #5B4A63; }
+.relation-level.romance { color: #D9608A; }
+.relation-track { position: relative; flex: 1 1 auto; height: 7dp; border-radius: 4dp; background-color: #E8E1EC; }
+.relation-mid { position: absolute; left: 50%; top: -2dp; width: 1dp; height: 11dp; background-color: #C9BFD0; }
+.relation-fill { height: 7dp; border-radius: 4dp; background-color: #5DBB7E; }
+.relation-fill.negative { background-color: #E8665F; }
+.relation-fill.romance { background-color: #F08AB0; }
+.relation-dims { display: flex; flex-direction: row; flex-wrap: wrap; gap: 4dp 10dp; margin: 2dp 0dp 4dp 0dp; }
+.relation-dim { display: flex; flex-direction: row; align-items: center; gap: 5dp; width: 46%; }
+.relation-dim-label { width: 62dp; font-size: 8.5dp; font-weight: 800; color: #75687F; }
+.relation-track.small { height: 5dp; }
+.relation-track.small .relation-fill { height: 5dp; }
+.relation-track.small .relation-mid { top: -2dp; height: 9dp; }
+.relation-fill.trust { background-color: #5B9BD5; }
+.relation-fill.respect { background-color: #A77BC4; }
+.relation-fill.familiarity { background-color: #E0B054; }
+.relation-fill.jealousy { background-color: #E8665F; }
+.relation-fill.trust.negative, .relation-fill.respect.negative { background-color: #E8665F; }
+.relation-facts { font-size: 9.33dp; font-weight: 700; color: #6B4E85; margin-top: 2dp; }
+.relation-memories { font-size: 9.33dp; font-weight: 600; color: #6B5A76; margin-top: 2dp; }
+.relation-date { font-size: 9.33dp; font-weight: 800; color: #A77BC4; margin-top: 1dp; }
+.relation-badge { font-size: 8dp; font-weight: 800; padding: 1dp 5dp; border-radius: 6dp; margin-left: 4dp; }
+.relation-badge.angry { color: #FFFFFF; background-color: #D9534F; }
+.relation-unknown { font-size: 8.67dp; font-weight: 700; color: #A79BB0; margin-top: 2dp; }
+.jobs-status { font-size: 11dp; font-weight: 800; color: #8A5FAE; margin-bottom: 10dp; }
+.job { display: flex; flex-direction: row; align-items: center; gap: 10dp; padding: 10dp; margin-bottom: 8dp; border-radius: 16dp; background-color: #FFFCF8; border: 1dp #EFE4F7; }
+.job.current { border-color: #A77BC4; background-color: #F7F1FB; }
+.job-icon { width: 36dp; height: 36dp; line-height: 36dp; border-radius: 18dp; text-align: center; font-size: 16dp; color: #FFFFFF; background-color: #E88A9A; }
+.job-text { flex: 1 1 auto; }
+.job-name { font-size: 12dp; font-weight: 900; color: #392C43; }
+.job-detail { font-size: 9.33dp; font-weight: 700; color: #75687F; }
+.job-pay { font-size: 11dp; font-weight: 900; color: #3FA66B; margin-right: 6dp; white-space: nowrap; }
+.btn.small { height: 28dp; line-height: 28dp; padding: 0dp 12dp; font-size: 10.5dp; border-radius: 14dp; }
+
+/* ---------------------------------------------------------------- F3 : débogage de l'autonomie */
+#debug {
+    position: absolute; left: 12dp; top: 66dp; width: 470dp; max-height: 420dp; overflow-y: auto; padding: 10dp 12dp;
+    border-radius: 12dp; background-color: #392C43E6; z-index: 50; font-family: Nunito;
+}
+.debug-title { font-size: 9.33dp; font-weight: 900; color: #CDB6D2; margin-bottom: 4dp; letter-spacing: 0.6dp; }
+.debug-line { font-size: 8.67dp; font-weight: 700; color: #FFFCF8; white-space: pre; }
+
+/* ---------------------------------------------------------------- travail sur place : les demandes du service */
+#shift {
+    position: absolute; left: 16dp; bottom: 104dp; width: 270dp; max-height: 60%; overflow-y: auto; padding: 12dp 14dp; z-index: 6;
+    display: block; border-radius: 20dp; animation: 0.35s cubic-out slide-in-up;
+}
+.shift-head { font-size: 13dp; font-weight: 900; color: #392C43; }
+.shift-head .ic { color: #A77BC4; }
+.shift-stats { margin: 3dp 0dp 8dp 0dp; font-size: 10dp; font-weight: 700; color: #7A6A82; }
+.shift-empty { padding: 6dp 0dp; font-size: 11dp; color: #7A6A82; }
+.shift-row {
+    display: flex; flex-direction: row; align-items: center; gap: 8dp; margin-top: 5dp; padding: 6dp 8dp;
+    border-radius: 12dp; background-color: #F6EFF9; animation: 0.25s cubic-out pop-in;
+}
+.shift-row.urgent { background-color: #FBE3DF; }
+.shift-icon { width: 18dp; font-size: 14dp; color: #8A5FAE; }
+.shift-row.urgent .shift-icon { color: #C9544F; }
+.shift-text { flex: 1; font-size: 11dp; font-weight: 800; color: #392C43; }
+.shift-left { font-size: 9dp; font-weight: 700; color: #7A6A82; }
+.shift-row.urgent .shift-left { color: #C9544F; }
+.shift-go {
+    padding: 4dp 10dp; border-radius: 10dp; font-size: 10dp; font-weight: 900; color: #FFFFFF; background-color: #A77BC4;
+    cursor: pointer; transition: background-color 0.15s cubic-out;
+}
+.shift-go:hover { background-color: #8A5FAE; }
+.shift-going { font-size: 10dp; font-weight: 800; color: #8A5FAE; }

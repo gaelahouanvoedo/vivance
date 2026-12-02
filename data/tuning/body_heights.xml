@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tailles autorisées (en cm) par tranche d'âge et par sexe, pour le curseur « Taille » du créateur.
+     Le curseur va du minimum (à gauche) au maximum (à droite) ; au centre, la taille de base du modèle.
+     Bébé et enfant, enfant et ado ne se chevauchent jamais. -->
+<BodyHeights>
+  <Height age="baby"        sex="F" min="58"  max="76"  />
+  <Height age="baby"        sex="M" min="60"  max="78"  />
+  <Height age="child"       sex="F" min="95"  max="125" />
+  <Height age="child"       sex="M" min="98"  max="130" />
+  <Height age="teen"        sex="F" min="135" max="165" />
+  <Height age="teen"        sex="M" min="140" max="175" />
+  <Height age="young_adult" sex="F" min="150" max="178" />
+  <Height age="young_adult" sex="M" min="160" max="192" />
+  <Height age="adult"       sex="F" min="150" max="178" />
+  <Height age="adult"       sex="M" min="160" max="192" />
+  <Height age="elder"       sex="F" min="145" max="172" />
+  <Height age="elder"       sex="M" min="155" max="186" />
+</BodyHeights>

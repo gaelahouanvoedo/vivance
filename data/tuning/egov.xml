@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  eGov, le portail des démarches de Lilas-sur-Mer (logique : game/src/sim/EGov.* ; appli eGov du téléphone, ex-Comptoir).
+  Sur le modèle d'un vrai portail de service public : un catalogue de démarches par thème, une demande en ligne qui
+  reçoit un numéro de dossier (prefix-000001), des frais payés au dépôt, un délai de traitement, puis le document délivré.
+  Procedure :
+  - theme : etat_civil, identite, residence, justice, entreprise ; icon : icône Phosphor ;
+  - doc : document délivré ; fee : frais (centièmes d'ance) ; hours : délai de traitement (heures de jeu) ;
+  - ages : âges qui peuvent la demander ; needs_doc : document exigé avant ; requires : home (avoir un logement),
+    married (être marié) ; valid_days : validité du document (0 : sans limite).
+  Usages : carte d'identité (id_card) exigée pour un crédit Monéo (bank.xml document), pour ouvrir un compte Blink, pour
+  immatriculer une entreprise et pour un crédit immobilier Logéo.
+-->
+<EGov prefix="LSM">
+  <Procedure id="acte_naissance" theme="etat_civil" icon="e1b8" doc="birth_certificate" fee="1000" hours="6"
+             ages="child teen young_adult adult elder"/>
+  <Procedure id="acte_mariage" theme="etat_civil" icon="e2a8" doc="marriage_certificate" fee="1500" hours="12"
+             ages="young_adult adult elder" requires="married"/>
+  <Procedure id="carte_identite" theme="identite" icon="e1e8" doc="id_card" fee="5000" hours="48"
+             ages="teen young_adult adult elder" needs_doc="birth_certificate" valid_days="70"/>
+  <Procedure id="certificat_residence" theme="residence" icon="e2c2" doc="residence" fee="3000" hours="24"
+             ages="young_adult adult elder" requires="home" valid_days="21"/>
+  <Procedure id="casier_judiciaire" theme="justice" icon="e0e6" doc="criminal_record" fee="2000" hours="24"
+             ages="young_adult adult elder" needs_doc="id_card" valid_days="21"/>
+</EGov>

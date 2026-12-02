@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+saves/
+
+# Build C++
+build/
+
+# Assets lourds gardés hors du dépôt (sauvegarde à part)
+assets/cas/
+assets/source/library/
+
+# Rapports des contrôles et journaux générés par le jeu
+/audit-*.txt
+/controle-*.json
+/controle-*.txt
+/lieux_log.txt
+*.log
+
+# Claude Code : fichiers locaux
+.claude/settings.local.json
+.claude/scheduled_tasks.lock

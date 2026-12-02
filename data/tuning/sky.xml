@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lumière du jour blanc chaud et neutre (décision du joueur, 24 novembre 2026) : les couleurs des maisons et des meubles
+  s'affichent telles qu'elles sont modélisées ; seuls l'aube, le crépuscule et la nuit sont teintés.
+  Ciel, soleil, lune et cycle jour / nuit de la ville.
+  Le soleil suit la course réelle à la latitude de la ville (île Maurice, 20,2° sud : le jour dure environ 11 h en juin et 13 h en décembre ; le soleil de midi passe au nord en hiver austral).
+  La lune suit son cycle de phases ; la nuit, c'est elle qui éclaire (lumière bleutée, douce).
+  Clés horaires interpolées (heure de jeu, 0 – 24) :
+    sun / sun_intensity : couleur et force de la lumière principale (soleil le jour, lune la nuit)
+    ambient             : lumière d'ambiance (les ombres ne sont jamais noires : style illustré)
+    sky_top / horizon   : dégradé du ciel ; sea : teinte de la mer
+    lamps               : éclairage public (0 éteint, 1 allumé) ; emission : verres des lampes et fenêtres
+  Couleurs pastel, cohérentes avec l'interface (jamais de nuit noire : un bleu lavande profond).
+-->
+<Sky>
+  <Sun latitude="-20.2" axial_tilt="23.44" disc_size="2.2" color="#FFF4DC" glow="#FFE2B8"/>
+  <Moon cycle_days="29.53" disc_size="1.6" color="#F4F1FF" glow="#C9C3F0" light="#AFB8E8"/>
+  <Stars count="900" color="#FFFFFF" fade_in="19.5" fade_out="5.8"/>
+  <Clouds coverage="0.25" speed="2.0" color="#FFFFFF" shadow="#E3DAEE"/>
+
+  <Key hour="0"    sun="#AFB8E8" sun_intensity="0.18" ambient="#4B4775" sky_top="#24204A" horizon="#4A4280" sea="#3F5C8A" lamps="1" emission="1"/>
+  <Key hour="5.5"  sun="#C3B8E6" sun_intensity="0.20" ambient="#5A5285" sky_top="#3A3170" horizon="#8F7BB8" sea="#58709E" lamps="1" emission="1"/>
+  <Key hour="6.5"  sun="#FFB98A" sun_intensity="0.55" ambient="#B49AC0" sky_top="#8FA6DA" horizon="#F7C1A8" sea="#8FB2D6" lamps="0.6" emission="0.6"/>
+  <Key hour="7.5"  sun="#FFE0B8" sun_intensity="0.85" ambient="#E6DED3" sky_top="#9CC8EC" horizon="#F8E3CF" sea="#8EC9E8" lamps="0" emission="0"/>
+  <Key hour="12"   sun="#FFF8EC" sun_intensity="1.00" ambient="#EFEBE4" sky_top="#8EC6EE" horizon="#DDF0FA" sea="#8EC9E8" lamps="0" emission="0"/>
+  <Key hour="17"   sun="#FFE7C4" sun_intensity="0.90" ambient="#ECE3D7" sky_top="#94C2EA" horizon="#F6E2CC" sea="#8EC9E8" lamps="0" emission="0"/>
+  <Key hour="18.6" sun="#FFAE85" sun_intensity="0.60" ambient="#C6A3C4" sky_top="#9A9CD8" horizon="#F6B39A" sea="#9AAFD8" lamps="0.7" emission="0.7"/>
+  <Key hour="19.5" sun="#D49AC0" sun_intensity="0.32" ambient="#7C6A9E" sky_top="#4E4588" horizon="#B98AB8" sea="#6A78AE" lamps="1" emission="1"/>
+  <Key hour="21"   sun="#AFB8E8" sun_intensity="0.18" ambient="#4B4775" sky_top="#24204A" horizon="#4A4280" sea="#3F5C8A" lamps="1" emission="1"/>
+</Sky>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Le temps du jeu : une seule horloge pour toute la simulation (personnages, emplois, commerces, loyers, lumière).
+  - start_hour     : heure de départ d'une nouvelle partie (jour 1, un lundi).
+  - days_per_month : calendrier du jeu : un mois = 7 journées de jeu (un an = 12 mois = 84 jours), à l'échelle d'une vie
+                     (une centaine de jours, aging.xml). Loyer le 1er à minuit, salaire le dernier jour à 18 h, factures,
+                     banque, école et saisons (weather.xml days_per_month, à garder égal) suivent ce même calendrier.
+  - Speeds         : normal_minutes_per_second = minutes de jeu par seconde réelle à vitesse normale (1 : une
+                     journée dure 24 minutes réelles) ; fast et ultra : multiples de la vitesse normale.
+  - sleep          : quand tout le foyer dort, le temps file à ce multiple de la vitesse normale (une nuit de 8 h en
+                     une vingtaine de secondes), jusqu'au réveil du premier ; la pause reste la pause.
+  - max_minutes_per_frame : au plus N minutes de jeu par image (une saccade ne fait pas sauter la journée).
+  Raccourcis : 0 pause, 1 normale, 2 rapide, 3 ultra-rapide, Espace pause / reprise.
+-->
+<Time start_hour="8" days_per_month="7">
+  <Speeds normal_minutes_per_second="1" normal="1" fast="3" ultra="8" sleep="25"/>
+  <Limits max_minutes_per_frame="60"/>
+</Time>

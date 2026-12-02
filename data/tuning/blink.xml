@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Blink, la néobanque (appli à installer depuis le Store ; logique : game/src/sim/Blink.*). Concurrente de Monéo :
+  - avantages : intérêts sur le solde versés chaque jour (interest : taux annuel, réparti sur une année de jeu de
+    12 mois), virements depuis Monéo gratuits, cryptomonnaies ;
+  - inconvénients : on ne paie rien en ville avec Blink (il faut renvoyer l'argent sur Monéo), retrait vers Monéo
+    payant (withdraw_fee, au moins fee_min), pas de crédit ni de papiers, cryptos volatiles (crypto_fee à l'achat
+    comme à la vente).
+  Montants en centièmes d'ance ; amounts : montants proposés (virements, achats) ; history : clôtures gardées (jours).
+  Crypto : cryptomonnaie inventée (aucune vraie) ; price : cours de départ ; volatility : écart-type quotidien ;
+  drift : tendance quotidienne. Les cours bougent chaque heure de jeu (tirages déterministes), clôture à minuit.
+-->
+<Blink interest="0.04" withdraw_fee="0.005" crypto_fee="0.015" fee_min="100" amounts="10000 50000 250000 1000000" history="30">
+  <Crypto id="lilacoin" ticker="LIL" color="#B48CF0" price="2500000" volatility="0.045" drift="0.002"/>
+  <Crypto id="ecume"    ticker="ECU" color="#5FD3E6" price="50"      volatility="0.16"  drift="0.0"/>
+  <Crypto id="ancestable" ticker="A₳S" color="#C6FF3D" price="100" volatility="0.002" drift="0.0"/>
+</Blink>

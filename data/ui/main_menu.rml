@@ -1,0 +1,67 @@
+<rml>
+<head>
+    <title>[[menu.window_title]]</title>
+    <link type="text/rcss" href="design.rcss"/>
+    <link type="text/rcss" href="menu.rcss"/>
+</head>
+<!-- Menu principal : le personnage au centre sur son estrade, le foyer et le menu à gauche,
+     les nouveautés à droite. Thème pastel du jeu (design.rcss). -->
+<body data-model="menu">
+    <div id="brand">
+        <img src="../../assets/ui/branding/logo-dark.png"/>
+        <div id="tagline">[[menu.tagline]]</div>
+    </div>
+
+    <div id="tabs" class="seg">
+        <div class="seg-item active">[[menu.tab.home]]</div>
+        <div class="seg-item disabled">[[menu.tab.gallery]] <span class="soon">[[common.soon]]</span></div>
+    </div>
+
+    <div id="household" class="card" data-if="has_save">
+        <div class="eyebrow">[[menu.current_household]]</div>
+        <div class="family-name">[[household.title|family={{family}}]]</div>
+        <div class="summary">{{summary}}</div>
+    </div>
+    <div id="household" class="card" data-if="!has_save">
+        <div class="family-name">[[menu.welcome]]</div>
+        <div class="summary">[[menu.welcome_text]]</div>
+    </div>
+
+    <div id="menu">
+        <div class="menu-item hero" data-if="has_save" data-event-click="continue">[[menu.continue]]</div>
+        <div class="menu-item" data-class-disabled="!has_save" data-event-click="load">[[menu.load]]</div>
+        <div class="menu-item" data-class-hero="!has_save" data-event-click="new_game">[[menu.new_game]]</div>
+        <div class="menu-sep"></div>
+        <div class="menu-item small" data-event-click="options"><span class="ic">&#xe270;</span> [[common.options]]</div>
+        <div class="menu-item small" data-event-click="quit"><span class="ic">&#xe4f6;</span> [[common.quit]]</div>
+    </div>
+
+    <div id="featured">
+        <div class="eyebrow">[[menu.featured]]</div>
+        <div class="feature card">
+            <div class="thumb lavender"><span class="tag">[[menu.tag.new]]</span><span class="ic thumb-ic">&#xe3a8;</span></div>
+            <div class="feature-body">
+                <div class="feature-title">[[menu.feature.create.title]]</div>
+                <div class="feature-text">[[menu.feature.create.text]]</div>
+                <div class="btn primary small" data-event-click="new_game">[[common.start]]</div>
+            </div>
+        </div>
+        <div class="feature card">
+            <div class="thumb peach"><span class="tag">[[menu.tag.new]]</span><span class="ic thumb-ic">&#xe2c4;</span></div>
+            <div class="feature-body">
+                <div class="feature-title">[[menu.feature.build.title]]</div>
+                <div class="feature-text">[[menu.feature.build.text]]</div>
+            </div>
+        </div>
+        <div class="feature card">
+            <div class="thumb mint"><span class="tag">[[menu.tag.update]]</span><span class="ic thumb-ic">&#xe472;</span></div>
+            <div class="feature-body">
+                <div class="feature-title">[[menu.feature.version.title|version={{version}}]]</div>
+                <div class="feature-text">[[menu.feature.version.text]]</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="version">Vivance v{{version}}</div>
+</body>
+</rml>

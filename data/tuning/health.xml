@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Appli Santé (logique : sim/LifeApps). Montants en centièmes d'ance.
+  - consult : téléconsultation sans assurance ; consult_insured : avec l'assurance santé ; insurance : par mois, le 1er
+    (impayée : l'assurance s'arrête) ;
+  - sport_goal : minutes de sport visées par semaine (humeur « En forme » quand on l'atteint) ;
+  - Sport : actions du mode vie qui comptent comme du sport, et leurs minutes ;
+  - Incident : humeurs qui signalent un malaise (besoin tombé à zéro) : soignées par une consultation.
+-->
+<Health consult="10000" consult_insured="2000" insurance="5000" sport_goal="150">
+  <Sport action="treadmill" minutes="30"/>
+  <Sport action="push_ups" minutes="20"/>
+  <Sport action="squats" minutes="20"/>
+  <Sport action="swim" minutes="30"/>
+  <Sport action="penalty_kick" minutes="15"/>
+  <Sport action="play_ball" minutes="20"/>
+  <Sport action="dance" minutes="25"/>
+  <Incident moodlet="fainted"/>
+  <Incident moodlet="passed_out"/>
+  <Incident moodlet="accident"/>
+</Health>

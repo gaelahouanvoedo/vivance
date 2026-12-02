@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Familles de Lilas-sur-Mer (docs/familles.md, validées par le joueur le 1er décembre 2026) : les habitants de la ville
+  ne sont plus tirés au hasard ; ce sont ces personnes, avec leur histoire, installées au début de la partie
+  (sim::ensureFamilies, une fois par version : world["families_version"]). Elles remplacent les habitants générés.
+
+  - Family : id, name (nom de famille affiché), home (parcelle de neighborhoods.xml), unit (logement d'un immeuble).
+  - Person : uid (identifiant stable), first / last, sex (M / F), age (baby, child, teen, young_adult, adult, elder),
+    job (métier de world_life.xml <Job> ; sans job : retraité, élève, enfant selon l'âge), traits (traits.xml),
+    aspiration (aspirations.xml), likes (goûts des sorties de world_life.xml : swim, sport, dancing, eat, museum,
+    reading, hiking ; poids -40 à 40 : ce qu'il aime faire de son temps libre), prefs (preferences.xml, découverts en
+    discutant), couple (married / couple) + partner, parents (uid des parents).
+  - Owner : l'habitant propriétaire d'une entreprise cotée (stocks.xml), qui en garde la part owner_share.
+  - Bond : relation de départ entre deux personnes (enregistrée dans le graphe social, pas seulement l'histoire) :
+    friendship (-100 à 100), romance (0 à 100), trust et respect (-100 à 100), familiarity (0 à 100) ; why : pourquoi.
+    Les liens de famille (parents, enfants, frères et sœurs, couples) sont posés automatiquement (Family bonds).
+-->
+<Families version="5">
+  <FamilyBonds spouse="friendship:80 romance:85 trust:70 respect:60 familiarity:95"
+               partner="friendship:70 romance:75 trust:55 respect:50 familiarity:90"
+               parent="friendship:75 trust:60 respect:55 familiarity:95"
+               sibling="friendship:55 trust:45 respect:35 familiarity:95"
+               grandparent="friendship:65 trust:55 respect:50 familiarity:85"/>
+
+  <!-- Les Beaumanoir : la famille du maire, une image parfaite en façade. -->
+  <Family id="beaumanoir" name="Beaumanoir" home="lilas">
+    <Person uid="fam-edouard" car="ciel" first="Édouard" last="Beaumanoir" sex="M" age="adult" job="mayor"
+            traits="charismatic ambitious serious" aspiration="community" likes="museum:25 eat:20 reading:10"
+            prefs="classical gardening" couple="married" partner="fam-victoire"/>
+    <Person uid="fam-victoire" first="Victoire" last="Beaumanoir" sex="F" age="adult" job="homemaker"
+            traits="artistic selfish music_lover" aspiration="art" likes="museum:35 eat:20 dancing:5"
+            prefs="painting jazz" couple="married" partner="fam-edouard"/>
+    <Person uid="fam-gabriel" first="Gabriel" last="Beaumanoir" sex="M" age="teen"
+            traits="party_animal night_owl charismatic" aspiration="music" likes="dancing:40 swim:10 reading:-10"
+            prefs="electro hiphop" parents="fam-edouard fam-victoire"/>
+  </Family>
+
+  <!-- Les Marinier : patrons du Restaurant de la Plage, une famille de pêcheurs. -->
+  <Family id="marinier" name="Marinier" home="pivoine">
+    <Person uid="fam-bruno" car="sahel" first="Bruno" last="Marinier" sex="M" age="adult" job="restaurateur"
+            traits="early_bird kind hot_headed" aspiration="chef" likes="swim:35 eat:10 museum:-15"
+            prefs="cooking afrobeats" couple="married" partner="fam-sandrine" money="2500000"/>
+    <Person uid="fam-sandrine" first="Sandrine" last="Marinier" sex="F" age="adult" job="restaurateur"
+            traits="outgoing neat thrifty" aspiration="fortune" likes="hiking:20 eat:15 swim:10"
+            prefs="cleaning pop" couple="married" partner="fam-bruno"/>
+    <Person uid="fam-theo" first="Théo" last="Marinier" sex="M" age="teen"
+            traits="active carefree funny" aspiration="sport" likes="sport:35 swim:35 reading:-20"
+            prefs="fitness hiphop" parents="fam-bruno fam-sandrine"/>
+    <Person uid="fam-lina" first="Lina" last="Marinier" sex="F" age="child"
+            traits="nature_lover cheerful chatty" aspiration="explorer" likes="swim:35 hiking:30"
+            prefs="hiking photography" parents="fam-bruno fam-sandrine"/>
+  </Family>
+
+  <!-- Les Gourmand : patrons du Jardin, la cuisine gastronomique et la pression. -->
+  <Family id="gourmand" name="Gourmand" home="belvedere" unit="e2">
+    <Person uid="fam-antoine" car="ciel" first="Antoine" last="Gourmand" sex="M" age="adult" job="restaurateur"
+            traits="gourmet ambitious anxious" aspiration="chef" likes="eat:35 museum:10 dancing:-20"
+            prefs="cooking classical" couple="married" partner="fam-claire" money="3000000"/>
+    <Person uid="fam-claire" first="Claire" last="Gourmand" sex="F" age="adult" job="sommelier"
+            traits="zen loyal outgoing" aspiration="family" likes="hiking:25 museum:15 swim:10"
+            prefs="gardening jazz" couple="married" partner="fam-antoine"/>
+    <Person uid="fam-jade" first="Jade" last="Gourmand" sex="F" age="young_adult" job="cook"
+            traits="dancer sensitive passionate" aspiration="music" likes="dancing:40 sport:10 eat:-10"
+            prefs="dancing rnb" parents="fam-antoine fam-claire"/>
+  </Family>
+
+  <!-- Les Bonvivant : patrons de La Terrasse, une maison pleine et bruyante. -->
+  <Family id="bonvivant" name="Bonvivant" home="citron">
+    <Person uid="fam-marc" car="creme" first="Marc" last="Bonvivant" sex="M" age="adult" job="restaurateur"
+            traits="cheerful party_animal spender" aspiration="community" likes="eat:30 dancing:25 swim:10"
+            prefs="cooking afrobeats" couple="married" partner="fam-nadia" money="2500000"/>
+    <Person uid="fam-nadia" first="Nadia" last="Bonvivant" sex="F" age="adult" job="nurse"
+            traits="kind serious early_bird" aspiration="family" likes="hiking:25 swim:15 dancing:-10"
+            prefs="gardening pop" couple="married" partner="fam-marc" money="7000000"/>
+    <Person uid="fam-hugo" first="Hugo" last="Bonvivant" sex="M" age="teen"
+            traits="bookworm ambitious shy" aspiration="mind" likes="reading:40 museum:20 dancing:-20"
+            prefs="reading programming" parents="fam-marc fam-nadia"/>
+    <Person uid="fam-lea" first="Léa" last="Bonvivant" sex="F" age="child"
+            traits="artistic messy cheerful" aspiration="art" likes="hiking:25 museum:25 swim:15"
+            prefs="painting colors" parents="fam-marc fam-nadia"/>
+    <Person uid="fam-jean" first="Jean" last="Bonvivant" sex="M" age="elder"
+            traits="chatty grudge homebody" aspiration="family" likes="eat:30 hiking:15 dancing:-30"
+            prefs="cooking jazz" grandchildren="fam-hugo fam-lea" children="fam-marc"/>
+  </Family>
+
+  <!-- Max Lenoir et Inès Morel : le roi de la nuit et sa compagne. -->
+  <Family id="lenoir" name="Lenoir" home="saules">
+    <Person uid="fam-max" car="kora" first="Max" last="Lenoir" sex="M" age="adult" job="club_owner"
+            traits="night_owl charismatic selfish" aspiration="fortune" likes="dancing:30 eat:20 hiking:-20"
+            prefs="electro amapiano" couple="couple" partner="fam-ines" money="4000000"/>
+    <Person uid="fam-ines" first="Inès" last="Morel" sex="F" age="young_adult" job="dj"
+            traits="music_lover passionate hot_headed" aspiration="love" likes="dancing:40 swim:15"
+            prefs="playing_music amapiano" couple="couple" partner="fam-max"/>
+  </Family>
+
+  <!-- Les Dorval : retraités aisés et deux grands enfants qui ne partent pas. -->
+  <Family id="dorval" name="Dorval" home="glycine">
+    <Person uid="fam-henri" first="Henri" last="Dorval" sex="M" age="elder"
+            traits="thrifty serious grudge" aspiration="fortune" likes="reading:30 eat:15 dancing:-30"
+            prefs="reading classical" couple="married" partner="fam-monique" money="20000000"/>
+    <Person uid="fam-monique" first="Monique" last="Dorval" sex="F" age="elder"
+            traits="nature_lover kind chatty" aspiration="family" likes="hiking:40 museum:15"
+            prefs="gardening pop" couple="married" partner="fam-henri"/>
+    <Person uid="fam-julien" car="corail" first="Julien" last="Dorval" sex="M" age="adult" job="developer"
+            traits="geek lazy funny" aspiration="mind" likes="reading:20 eat:20 sport:-25"
+            prefs="video_games programming" parents="fam-henri fam-monique"/>
+    <Person uid="fam-camille" first="Camille" last="Dorval" sex="F" age="young_adult" job="teacher"
+            traits="kind shy bookworm" aspiration="love" likes="swim:40 reading:30"
+            prefs="reading jazz" parents="fam-henri fam-monique"/>
+  </Family>
+
+  <!-- Kevin Fortin : le coach de la salle de gym. -->
+  <Family id="fortin" name="Fortin" home="duplex-droite">
+    <Person uid="fam-kevin" first="Kevin" last="Fortin" sex="M" age="young_adult" job="coach"
+            traits="active outgoing optimistic" aspiration="sport" likes="sport:40 swim:20 dancing:15 reading:-20"
+            prefs="fitness hiphop"/>
+  </Family>
+
+  <!-- Sacha Delonde : le maître-nageur de la piscine publique. -->
+  <Family id="delonde" name="Delonde" home="belvedere" unit="rdc">
+    <Person uid="fam-sacha" first="Sacha" last="Delonde" sex="M" age="young_adult" job="lifeguard"
+            traits="loner active gloomy" aspiration="sport" likes="swim:40 hiking:15 dancing:-25"
+            prefs="fitness jazz"/>
+  </Family>
+
+  <!-- Étienne Vasseur : le bibliothécaire, locataire aux Tamarins. -->
+  <Family id="vasseur" name="Vasseur" home="tamarins" unit="rdc-g">
+    <Person uid="fam-etienne" first="Étienne" last="Vasseur" sex="M" age="adult" job="librarian"
+            traits="bookworm shy kind" aspiration="mind" likes="reading:40 museum:30 hiking:10 dancing:-30"
+            prefs="reading classical"/>
+  </Family>
+
+  <!-- ===================== Les patrons (1er décembre 2026) : finance, tech, réseaux, transport, médias, santé et
+       éducation, immobilier, salle de gym. -->
+
+  <!-- Les Valmont : la vieille finance (Monéo, la Bourse, Fortunes). -->
+  <Family id="valmont" name="Valmont" home="jasmin">
+    <Person uid="fam-henri" car="kora" first="Henri" last="Valmont" sex="M" age="adult" job="banker"
+            traits="serious ambitious thrifty" aspiration="fortune" likes="museum:25 eat:20 hiking:10 dancing:-20"
+            prefs="classical reading" couple="married" partner="fam-helene"/>
+    <Person uid="fam-helene" car="soleil" first="Hélène" last="Valmont" sex="F" age="adult" job="investor"
+            traits="charismatic neat ambitious" aspiration="fortune" likes="eat:25 museum:20 swim:10"
+            prefs="jazz luxury" couple="married" partner="fam-henri" money="12000000"/>
+    <Person uid="fam-margaux" car="creme" first="Margaux" last="Valmont" sex="F" age="young_adult" job="banker"
+            traits="ambitious anxious night_owl" aspiration="fortune" likes="dancing:20 eat:15 sport:15"
+            prefs="electro fitness" parents="fam-henri fam-helene"/>
+  </Family>
+
+  <!-- Nathan Roussel : le jeune prodige de la tech (Blink, Jobly). -->
+  <Family id="roussel" name="Roussel" home="orchidee">
+    <Person uid="fam-nathan" car="soleil" first="Nathan" last="Roussel" sex="M" age="young_adult" job="entrepreneur"
+            traits="geek ambitious night_owl" aspiration="mind" likes="reading:20 swim:15 dancing:10 hiking:-10"
+            prefs="programming electro" money="8000000"/>
+  </Family>
+
+  <!-- Les Fabre : le couple des réseaux (Palabre, Crushy). -->
+  <Family id="fabre" name="Fabre" home="hibiscus">
+    <Person uid="fam-chloe" car="ciel" first="Chloé" last="Fabre" sex="F" age="adult" job="entrepreneur"
+            traits="outgoing chatty ambitious" aspiration="community" likes="dancing:25 eat:20 swim:10"
+            prefs="photography pop" couple="married" partner="fam-yanis" money="6000000"/>
+    <Person uid="fam-yanis" first="Yanis" last="Fabre" sex="M" age="adult" job="entrepreneur"
+            traits="charismatic funny passionate" aspiration="love" likes="dancing:30 eat:15 sport:10"
+            prefs="rnb romantic" couple="married" partner="fam-chloe" money="4000000"/>
+    <Person uid="fam-mila" first="Mila" last="Fabre" sex="F" age="baby" parents="fam-chloe fam-yanis"/>
+  </Family>
+
+  <!-- Les Garnier : la famille du transport (Cab, Dlivr, AutoRent). -->
+  <Family id="garnier" name="Garnier" home="frangipanier">
+    <Person uid="fam-patrick" car="kora" first="Patrick" last="Garnier" sex="M" age="adult" job="entrepreneur"
+            traits="hot_headed ambitious handy" aspiration="fortune" likes="sport:20 swim:20 eat:10 museum:-15"
+            prefs="cleaning hiphop" couple="married" partner="fam-sophie" money="10000000"/>
+    <Person uid="fam-sophie" car="ciel" first="Sophie" last="Garnier" sex="F" age="adult" job="accountant"
+            traits="neat serious loyal" aspiration="family" likes="hiking:25 reading:20 swim:10"
+            prefs="gardening classical" couple="married" partner="fam-patrick"/>
+    <Person uid="fam-lucas" first="Lucas" last="Garnier" sex="M" age="teen"
+            traits="geek carefree loner" aspiration="mind" likes="swim:20 reading:10 sport:-10"
+            prefs="video_games electro" parents="fam-patrick fam-sophie"/>
+  </Family>
+
+  <!-- Les Leclerc : les médias (Agora). -->
+  <Family id="leclerc" name="Leclerc" home="bougainvillier">
+    <Person uid="fam-isabelle" car="corail" first="Isabelle" last="Leclerc" sex="F" age="adult" job="entrepreneur"
+            traits="serious chatty ambitious" aspiration="community" likes="museum:25 reading:25 eat:10"
+            prefs="reading jazz" couple="married" partner="fam-thomas" money="3000000"/>
+    <Person uid="fam-thomas" car="sahel" first="Thomas" last="Leclerc" sex="M" age="adult" job="craftsman"
+            traits="artistic carefree nature_lover" aspiration="art" likes="hiking:30 swim:15 museum:15"
+            prefs="photography afrobeats" couple="married" partner="fam-isabelle"/>
+    <Person uid="fam-jules" first="Jules" last="Leclerc" sex="M" age="child"
+            traits="chatty cheerful explorer_soul" aspiration="explorer" likes="swim:30 hiking:20"
+            prefs="hiking video_games" parents="fam-isabelle fam-thomas"/>
+  </Family>
+
+  <!-- Les Girard : le médecin et l'enseignante (Vitalis, Aprentoo). -->
+  <Family id="girard" name="Girard" home="mimosa">
+    <Person uid="fam-benoit" car="ciel" first="Benoît" last="Girard" sex="M" age="adult" job="doctor"
+            traits="kind serious early_bird" aspiration="community" likes="hiking:20 reading:20 swim:15"
+            prefs="fitness classical" couple="married" partner="fam-amelie" money="5000000"/>
+    <Person uid="fam-amelie" first="Amélie" last="Girard" sex="F" age="adult" job="teacher"
+            traits="cheerful kind artistic" aspiration="family" likes="reading:25 museum:20 hiking:10"
+            prefs="painting pop" couple="married" partner="fam-benoit" money="3000000"/>
+    <Person uid="fam-emma" first="Emma" last="Girard" sex="F" age="child"
+            traits="bookworm shy kind" aspiration="mind" likes="reading:35 swim:10"
+            prefs="reading painting" parents="fam-benoit fam-amelie"/>
+    <Person uid="fam-noah" first="Noah" last="Girard" sex="M" age="child"
+            traits="active funny messy" aspiration="sport" likes="sport:30 swim:30 reading:-20"
+            prefs="fitness hiphop" parents="fam-benoit fam-amelie"/>
+  </Family>
+
+  <!-- Les Perrin : l'immobilier (Nomad). -->
+  <Family id="perrin" name="Perrin" home="corail">
+    <Person uid="fam-nadia" car="soleil" first="Nadia" last="Perrin" sex="F" age="adult" job="entrepreneur"
+            traits="charismatic ambitious spender" aspiration="fortune" likes="eat:25 dancing:15 swim:15"
+            prefs="luxury rnb" couple="married" partner="fam-olivier"/>
+    <Person uid="fam-olivier" car="ciel" first="Olivier" last="Perrin" sex="M" age="adult" job="lawyer"
+            traits="zen homebody gourmet" aspiration="chef" likes="eat:30 hiking:15 dancing:-15"
+            prefs="cooking jazz" couple="married" partner="fam-nadia"/>
+  </Family>
+
+  <!-- Romain Lefort : le patron de la salle de gym. -->
+  <Family id="lefort" name="Lefort" home="bel-air" unit="e2-g">
+    <Person uid="fam-romain" first="Romain" last="Lefort" sex="M" age="adult" job="entrepreneur"
+            traits="active outgoing hot_headed" aspiration="sport" likes="sport:40 swim:20 eat:10 reading:-25"
+            prefs="fitness hiphop" money="2000000"/>
+  </Family>
+
+
+  <!-- Parts des entreprises (docs/fortunes-depart.md, validées par le joueur) : share = part des actions ; main="false" :
+       associé, pas le patron. Le reste est en Bourse. -->
+  <Owner company="moneo" uid="fam-henri" share="0.40"/>
+  <Owner company="moneo" uid="fam-helene" share="0.10" main="false"/>
+  <Owner company="moneo" uid="fam-margaux" share="0.05" main="false"/>
+  <Owner company="bourse" uid="fam-henri" share="0.30"/>
+  <Owner company="fortunes" uid="fam-helene" share="0.70"/>
+  <Owner company="fortunes" uid="fam-henri" share="0.10" main="false"/>
+  <Owner company="nomad" uid="fam-nadia" share="0.75"/>
+  <Owner company="nomad" uid="fam-olivier" share="0.10" main="false"/>
+  <Owner company="palabre" uid="fam-chloe" share="0.50"/>
+  <Owner company="palabre" uid="fam-yanis" share="0.10" main="false"/>
+  <Owner company="palabre" uid="fam-nathan" share="0.10" main="false"/>
+  <Owner company="crushy" uid="fam-yanis" share="0.60"/>
+  <Owner company="crushy" uid="fam-chloe" share="0.15" main="false"/>
+  <Owner company="blink" uid="fam-nathan" share="0.85"/>
+  <Owner company="jobly" uid="fam-nathan" share="0.90"/>
+  <Owner company="cab" uid="fam-patrick" share="0.45"/>
+  <Owner company="cab" uid="fam-henri" share="0.20" main="false"/>
+  <Owner company="cab" uid="fam-sophie" share="0.05" main="false"/>
+  <Owner company="dlivr" uid="fam-patrick" share="0.60"/>
+  <Owner company="dlivr" uid="fam-sophie" share="0.10" main="false"/>
+  <Owner company="autorent" uid="fam-patrick" share="0.70"/>
+  <Owner company="autorent" uid="fam-sophie" share="0.10" main="false"/>
+  <Owner company="agora" uid="fam-isabelle" share="0.55"/>
+  <Owner company="agora" uid="fam-thomas" share="0.10" main="false"/>
+  <Owner company="vitalis" uid="fam-benoit" share="0.55"/>
+  <Owner company="vitalis" uid="fam-amelie" share="0.05" main="false"/>
+  <Owner company="aprentoo" uid="fam-amelie" share="0.70"/>
+  <Owner company="aprentoo" uid="fam-benoit" share="0.10" main="false"/>
+  <Owner company="boite-de-nuit" uid="fam-max" share="0.80"/>
+  <Owner company="boite-de-nuit" uid="fam-ines" share="0.10" main="false"/>
+  <Owner company="resto-jardin" uid="fam-antoine" share="0.60"/>
+  <Owner company="resto-jardin" uid="fam-claire" share="0.20" main="false"/>
+  <Owner company="resto-plage" uid="fam-bruno" share="0.50"/>
+  <Owner company="resto-plage" uid="fam-sandrine" share="0.30" main="false"/>
+  <Owner company="resto-terrasse" uid="fam-marc" share="0.50"/>
+  <Owner company="resto-terrasse" uid="fam-jean" share="0.30" main="false"/>
+  <Owner company="gym" uid="fam-romain" share="0.85"/>
+  <Owner company="gym" uid="fam-kevin" share="0.05" main="false"/>
+
+  <!-- Liens entre familles (docs/familles.md) : de vraies valeurs dès le début. -->
+  <!-- Les trois patrons de restaurant sont rivaux ; Marc veut rester ami avec tout le monde. -->
+  <Bond a="fam-antoine" b="fam-bruno" friendship="-45" trust="-30" respect="-40" familiarity="60" why="rivaux : Antoine méprise sa cuisine « simple »"/>
+  <Bond a="fam-antoine" b="fam-marc" friendship="-20" trust="-10" respect="-15" familiarity="55" why="rivaux"/>
+  <Bond a="fam-bruno" b="fam-marc" friendship="-10" trust="0" respect="15" familiarity="70" why="rivaux, anciens amis"/>
+  <Bond a="fam-sandrine" b="fam-claire" friendship="-15" trust="-10" respect="10" familiarity="45" why="rivalité des restaurants"/>
+  <!-- Max sait que Gabriel sort à L'Orbite et s'en sert auprès du maire. -->
+  <Bond a="fam-max" b="fam-edouard" friendship="-20" trust="-40" respect="5" familiarity="50" why="Max tient un secret sur son fils"/>
+  <Bond a="fam-max" b="fam-gabriel" friendship="15" trust="-15" respect="-10" familiarity="45" why="Gabriel vient en secret à L'Orbite"/>
+  <Bond a="fam-ines" b="fam-gabriel" friendship="25" trust="20" respect="10" familiarity="40" why="un habitué de la boîte"/>
+  <!-- Jade prend des cours de danse en cachette avec Inès. -->
+  <Bond a="fam-jade" b="fam-ines" friendship="60" trust="55" respect="50" familiarity="60" why="cours de danse en cachette"/>
+  <!-- Camille est amoureuse de Sacha, qui ne le voit pas. -->
+  <Bond a="fam-camille" b="fam-sacha" friendship="20" romance="35" trust="15" respect="30" familiarity="40" why="Camille l'aime en secret"/>
+  <!-- Kevin essaie de séduire Jade. -->
+  <Bond a="fam-kevin" b="fam-jade" friendship="20" romance="15" trust="10" respect="0" familiarity="35" why="Kevin la drague"/>
+  <Bond a="fam-kevin" b="fam-sacha" friendship="35" trust="25" respect="40" familiarity="50" why="deux sportifs qui s'entraînent ensemble"/>
+  <!-- Théo et Hugo sont meilleurs amis, comme leurs pères l'étaient. -->
+  <Bond a="fam-theo" b="fam-hugo" friendship="80" trust="70" respect="45" familiarity="85" why="meilleurs amis"/>
+  <!-- Voisins et connaissances. -->
+  <Bond a="fam-edouard" b="fam-henri" friendship="40" trust="35" respect="55" familiarity="60" why="le maire et l'ancien banquier, notables de la ville"/>
+  <Bond a="fam-victoire" b="fam-monique" friendship="30" trust="20" respect="25" familiarity="50" why="galas de charité"/>
+  <Bond a="fam-jean" b="fam-henri" friendship="-25" trust="-20" respect="10" familiarity="70" why="une vieille dispute d'argent, jamais réglée"/>
+  <Bond a="fam-nadia" b="fam-monique" friendship="45" trust="40" respect="40" familiarity="55" why="l'infirmière qui soigne Monique"/>
+  <Bond a="fam-lina" b="fam-lea" friendship="55" trust="45" respect="20" familiarity="60" why="camarades d'école"/>
+  <Bond a="fam-camille" b="fam-lina" friendship="40" trust="35" respect="30" familiarity="55" why="sa maîtresse d'école"/>
+  <Bond a="fam-camille" b="fam-lea" friendship="40" trust="35" respect="30" familiarity="55" why="sa maîtresse d'école"/>
+  <Bond a="fam-julien" b="fam-max" friendship="20" trust="5" respect="5" familiarity="35" why="client de L'Orbite"/>
+  <!-- Les patrons entre eux. -->
+  <Bond a="fam-henri" b="fam-nathan" friendship="-35" trust="-25" respect="-10" familiarity="40" why="Blink lui prend ses jeunes clients"/>
+  <Bond a="fam-chloe" b="fam-isabelle" friendship="-25" trust="-20" respect="20" familiarity="55" why="Palabre et Agora se disputent l'actualité"/>
+  <Bond a="fam-romain" b="fam-kevin" friendship="45" trust="40" respect="30" familiarity="80" why="le patron et son coach"/>
+  <Bond a="fam-patrick" b="fam-henri" friendship="20" trust="35" respect="40" familiarity="60" why="Monéo a financé ses robotaxis"/>
+  <Bond a="fam-margaux" b="fam-nathan" friendship="30" romance="25" trust="10" respect="35" familiarity="35" why="elle le trouve fascinant, son père le déteste"/>
+  <Bond a="fam-benoit" b="fam-edouard" friendship="35" trust="45" respect="50" familiarity="60" why="le médecin de la famille du maire"/>
+  <Bond a="fam-nadia" b="fam-max" friendship="25" trust="15" respect="20" familiarity="50" why="elle lui a vendu la Villa des Saules"/>
+  <Bond a="fam-lucas" b="fam-gabriel" friendship="40" trust="30" respect="20" familiarity="70" why="dans la même classe"/>
+</Families>

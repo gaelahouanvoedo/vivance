@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Palabre</title>
+  <path d="M 56 102 A 72 72 0 1 0 200 102 A 72 72 0 1 0 56 102 Z M 102 102 A 26 26 0 1 0 154 102 A 26 26 0 1 0 102 102 Z" fill="#000" fill-rule="evenodd"/>
+  <path d="M 56 102 H 94 V 178 Q 94 206 52 220 Q 56 204 56 184 Z" fill="#000"/>
+</svg>

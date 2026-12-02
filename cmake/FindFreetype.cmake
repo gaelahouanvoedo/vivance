@@ -1,0 +1,13 @@
+# FreeType est compilé avec le projet (FetchContent) : on expose sa cible au lieu de chercher une installation système.
+if(TARGET freetype)
+    if(NOT TARGET Freetype::Freetype)
+        add_library(Freetype::Freetype ALIAS freetype)
+    endif()
+    set(Freetype_FOUND TRUE)
+    set(FREETYPE_FOUND TRUE)
+    set(FREETYPE_VERSION_STRING "2.15.0")
+    set(FREETYPE_LIBRARIES freetype)
+    get_target_property(FREETYPE_INCLUDE_DIRS freetype INTERFACE_INCLUDE_DIRECTORIES)
+else()
+    set(Freetype_FOUND FALSE)
+endif()

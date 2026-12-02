@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Vie de la ville hors de l'écran (sim/WorldLife) : tout le monde vit tout le temps, avec quatre niveaux de détail.
+  1. Le terrain où l'on joue : la simulation complète (mode vie), rien ici.
+  2. Ailleurs : chaque personne a un emploi du temps « abstrait » : où elle est, ce qu'elle y fait, jusqu'à quand ; ses
+     besoins avancent à grands pas ; elle choisit seule sa prochaine sortie (besoins, goûts, caractère, heure, météo,
+     argent), se déplace par la ville (à pied si c'est près, sinon en Cab payé de son compte : la famille ; en bus :
+     les habitants) et paie ce qu'elle consomme. Concerne les membres de la famille restés sur un autre terrain que celui
+     où l'on joue (liberté totale) et les habitants de la ville (population).
+  3. Les rues autour du terrain : passants anonymes sur les trottoirs et voitures (ambient).
+  4. Mémoire et réputation : chaque habitant se souvient de chacun (liens du graphe social) ; la réputation de chaque
+     membre de la famille (-100 à 100) monte et descend avec ce qu'il fait en public, et donne le ton des premières
+     rencontres.
+
+  WorldLife : tick (minutes de jeu entre deux décisions), population (habitants suivis), materialize (habitants au plus
+  dessinés sur le terrain où l'on joue), catch_up_hours (rattrapage maximal après une longue absence).
+  Travel : à pied jusqu'à walk_km (km/h : walk_speed), au-delà Cab (famille, gamme Éco) ou bus (habitants, bus_speed).
+  Choice : poids du choix (taste : goût de l'activité aimée ; travel : par minute de trajet ; cost : par tranche de
+  1 000 centièmes (10 ₳) rapportée à ce qu'il possède ; stay : rester où il est ; noise : part de hasard, déterministe).
+  Home / Sleep : effets par heure de jeu à la maison le jour, et la nuit (heure du coucher de son âge : needs.xml).
+  Activity : lots (parcelles de neighborhoods.xml), hours (ouverture, « 22-28 » : jusqu'à 4 h du matin), minutes
+  (durée, min-max), cost (centièmes d'ance, min-max, payés en arrivant), kind (catégorie de dépense de la Banque), needs (effet par
+  heure), taste (activité des goûts et traits : interactions.xml activity), outdoor (évitée sous la pluie), ages, appeal
+  (attrait de base : une habitude comme les courses attire même sans goût particulier).
+  Ambient : passants et voitures autour du terrain (divisés par deux au préréglage graphique Faible).
+  use : ce que les habitants y font quand on joue sur ce lieu (interactions.xml : manger à une table, nager, courir sur le
+  tapis...), au meuble qui le propose, entre deux promenades.
+  Job : métiers des habitants qui travaillent (salaire par mois de jeu, payé chaque jour travaillé : un cinquième ;
+  weight : part des habitants qui l'exercent). Wealth : épargne de départ en mois de salaire selon l'âge (min-max),
+  argent de poche des adolescents, pension des anciens sans emploi (par mois). Les habitants paient leurs sorties de leur
+  poche ; leur fortune est dans save["world"]["people"][i]["money"] et compte dans l'appli Capital (Fortunes).
+  Reputation : variations (rencontres réussies ou ratées avec un habitant, accident en public, sale en public, course
+  offerte), et first_meet : part de la réputation qui donne l'amitié d'une première rencontre.
+-->
+<WorldLife tick="10" population="250" materialize="8" catch_up_hours="24">
+  <!-- Maisons habitées par une famille d'habitants dès le début, comme dans Les Sims (un couple marié et leurs enfants) :
+       ni à vendre ni à louer tant qu'ils y vivent ; on peut leur rendre visite (ceux qui sont chez eux sont là). Une
+       maison déjà prise par le joueur (habitée, achetée, louée) reste libre. -->
+  <Households lots=""/>  <!-- familles écrites à la main : data/tuning/families.xml -->
+  <!-- Part de chaque âge dans la ville (sim/WorldLife balanceAges, une fois par partie) : les enfants sont rattachés à un
+       parent habitant (max_children au plus par parent) et ne sortent qu'avec lui, vers un lieu ouvert aux enfants. -->
+  <Ages child="0.15" teen="0.1" young_adult="0.22" adult="0.31" elder="0.22" max_children="3"/>
+  <Travel walk_km="0.8" walk_speed="4.5" bus_speed="18" bus_wait="8"/>
+  <Choice taste="14" travel="0.12" cost="2.5" stay="6" noise="6" urgent="35"/>
+  <Home needs="hunger:45 bladder:80 hygiene:40 energy:6 fun:6 social:4"/>
+  <Sleep needs="energy:22 hunger:-1 bladder:-1"/>
+  <Work hours="8-17" days="1 2 3 4 5" lead="20" needs="fun:-3 social:5 hunger:20 bladder:60"/>
+  <!-- École des enfants et des ados des habitants (hors de la carte) : départ lead minutes avant (Work lead), robotaxi Cab
+       payé par un parent, sinon dans la voiture d'un parent qui part en même temps, sinon à pied. -->
+  <School hours="8-16" days="1 2 3 4 5"/>
+
+  <Activity id="eat_out" use="order_meal eat_buffet order_drink sit" appeal="10" lots="resto-plage resto-jardin resto-terrasse" hours="11-23" minutes="60-120" cost="2500-7000"
+            kind="restaurant" needs="hunger:70 social:15 fun:8 bladder:40" taste="eat" ages="child teen young_adult adult elder"/>
+  <Activity id="clubbing" use="dance order_cocktail" appeal="4" lots="boite-de-nuit" hours="22-29" minutes="120-240" cost="3000-9000" kind="sorties"
+            needs="fun:30 social:25 energy:-12 hygiene:-6" taste="dancing" ages="young_adult adult"/>
+  <Activity id="beach" use="swim relax sit" appeal="8" lots="plage" hours="8-19" minutes="60-180" cost="0" needs="fun:20 social:6 hygiene:-5"
+            taste="swim" outdoor="true"/>
+  <Activity id="pool" use="swim pool_shower relax" appeal="4" lots="piscine" hours="8-20" minutes="60-120" cost="1000-1500" kind="sorties"
+            needs="fun:18 hygiene:10 energy:-8" taste="swim"/>
+  <Activity id="park" use="sit relax" appeal="8" lots="parc" hours="6-21" minutes="30-120" cost="0" needs="fun:12 social:8" taste="hiking"
+            outdoor="true"/>
+  <Activity id="sport" use="treadmill push_ups squats play_ball penalty_kick" appeal="6" lots="gym" hours="6-22" minutes="45-120" cost="0-1000" kind="sorties"
+            needs="fun:14 energy:-10 hygiene:-15" taste="sport" ages="child teen young_adult adult"/>
+  <Activity id="museum" use="admire_art" appeal="4" lots="musee" hours="9-18" minutes="45-120" cost="1000" kind="sorties" needs="fun:14"
+            taste="museum"/>
+  <Activity id="library" use="browse_books read sit" appeal="4" lots="bibliotheque" hours="8-19" minutes="45-150" cost="0" needs="fun:10" taste="reading"/>
+
+  <Job id="trader" monthly="125000" weight="14"/>
+  <Job id="teacher" monthly="160000" weight="8"/>
+  <Job id="nurse" monthly="150000" weight="7"/>
+  <Job id="driver" monthly="90000" weight="9"/>
+  <Job id="craftsman" monthly="100000" weight="9"/>
+  <Job id="hairdresser" monthly="80000" weight="6"/>
+  <Job id="accountant" monthly="275000" weight="5"/>
+  <Job id="engineer" monthly="450000" weight="4"/>
+  <Job id="developer" monthly="400000" weight="4"/>
+  <Job id="doctor" monthly="700000" weight="2"/>
+  <Job id="lawyer" monthly="800000" weight="2"/>
+  <Job id="banker" monthly="600000" weight="3"/>
+  <Job id="civil_servant" monthly="200000" weight="7"/>
+  <Job id="police" monthly="175000" weight="4"/>
+  <Job id="tailor" monthly="85000" weight="5"/>
+  <Job id="cook" monthly="95000" weight="6"/>
+  <Job id="entrepreneur" monthly="1250000" weight="2"/>
+  <Job id="investor" monthly="3000000" weight="1"/>
+  <!-- Métiers des familles de families.xml (weight 0 : jamais tirés au hasard). -->
+  <Job id="mayor" monthly="350000" weight="0"/>
+  <Job id="restaurateur" monthly="300000" weight="0"/>
+  <Job id="club_owner" monthly="450000" weight="0"/>
+  <Job id="sommelier" monthly="130000" weight="0"/>
+  <Job id="dj" monthly="150000" weight="0"/>
+  <Job id="lifeguard" monthly="90000" weight="0"/>
+  <Job id="coach" monthly="100000" weight="0"/>
+  <Job id="homemaker" monthly="0" weight="0"/>
+  <Job id="librarian" monthly="110000" weight="0"/>
+  <Wealth young_adult="1-6" adult="4-30" elder="10-60" teen_pocket="5000-30000" pension="75000"/>
+  <!-- Patrimoine (fortune façon Forbes : tout ce qu'on possède moins les dettes ; valeurs en mois de revenu) : owner / car :
+       part des propriétaires de leur logement et des possesseurs d'une voiture selon l'âge ; business : parts
+       d'entreprise selon le métier ; stocks : part qui place en Bourse ; mortgage : part des propriétaires (hors anciens)
+       qui remboursent encore, mortgage_share : reste dû en part de la valeur du logement. -->
+  <Assets owner="young_adult:0.12 adult:0.45 elder:0.7" home_months="60-160" home_min="12000000"
+          car="young_adult:0.2 adult:0.5 elder:0.35" car_months="4-14" car_min="2500000"
+          business="entrepreneur:24-120 investor:12-80 trader:4-20 craftsman:2-10 hairdresser:2-8 tailor:2-8 cook:1-6 lawyer:6-24 doctor:6-24 owner:24-120 dj:2-10"
+          stocks="0.25" stocks_months="1-24" mortgage="0.5" mortgage_share="0.2-0.7"/>
+  <!-- Économie des habitants et du personnel (sim/CityEconomy), un jour de jeu à la fois ; parts « par mois » = par mois
+       de jeu (7 journées), montants en centièmes d'ance :
+       - living / living_owner : vie courante (loyer ou entretien, nourriture, transport), part du revenu mensuel, prélevée
+         chaque jour ; personne ne s'endette pour vivre : il réduit son train de vie ;
+       - home_growth : les logements prennent de la valeur chaque mois ; car_depreciation : décote des voitures ;
+       - business_drift / business_volatility : résultat moyen et écart des entreprises par mois (part de leur valeur ;
+         négatif : une perte) ; business_payout : part du bénéfice versée au propriétaire (le reste reste dans
+         l'entreprise : sa valeur suit ses résultats) ; business_fail : faillite quand la valeur tombe sous cette part de
+         sa meilleure valeur ;
+       - mortgage_rate : intérêts mensuels du crédit immobilier ; mortgage_payment : mensualité (part du montant emprunté) ;
+         foreclose : mois de retard avant la vente forcée, au prix foreclose_price × la valeur ;
+       - achats, le 1er du mois : buy_home / buy_car (chance par mois, s'il a l'apport down_payment ou le prix, en gardant
+         reserve_months de revenu de côté) ; au-delà de invest_above mois de revenu en liquide, il place la part invest de
+         l'excédent en Bourse (vraies actions de stocks.xml, dividendes chaque trimestre) ;
+       - sous sell_below mois de revenu : il revend ses actions, puis sa voiture (car_resale × sa valeur). -->
+  <Economy living="0.6" living_owner="0.45" home_growth="0.004" car_depreciation="0.015"
+           business_drift="0.01" business_volatility="0.08" business_payout="0.5" business_fail="0.3"
+           mortgage_rate="0.005" mortgage_payment="0.009" foreclose="3" foreclose_price="0.85"
+           reserve_months="3" buy_home="0.12" down_payment="0.1" buy_car="0.15"
+           invest_above="12" invest="0.3" sell_below="0.5" car_resale="0.8"/>
+  <!-- Personnel des lieux (townies.xml) : salaire mensuel par poste, versé chaque jour ; épargne et patrimoine de départ
+       comme les habitants (Wealth, Assets ; business selon le poste). -->
+  <Staff default="100000">
+    <Role id="owner" monthly="1250000"/>
+    <Role id="mayor" monthly="600000"/>
+    <Role id="pilot" monthly="750000"/>
+    <Role id="pilot_f" monthly="750000"/>
+    <Role id="university_head" monthly="550000"/>
+    <Role id="professor" monthly="350000"/>
+    <Role id="professor_f" monthly="350000"/>
+    <Role id="headmaster" monthly="300000"/>
+    <Role id="principal" monthly="300000"/>
+    <Role id="traveler" monthly="250000"/>
+    <Role id="traveler_f" monthly="250000"/>
+    <Role id="flight_attendant" monthly="225000"/>
+    <Role id="flight_attendant_f" monthly="225000"/>
+    <Role id="dj" monthly="200000"/>
+    <Role id="teacher" monthly="160000"/>
+    <Role id="teacher_f" monthly="160000"/>
+    <Role id="airport_agent" monthly="150000"/>
+    <Role id="airport_agent_f" monthly="150000"/>
+    <Role id="clerk" monthly="140000"/>
+    <Role id="clerk_f" monthly="140000"/>
+    <Role id="librarian" monthly="125000"/>
+    <Role id="security" monthly="100000"/>
+    <Role id="lifeguard" monthly="100000"/>
+    <Role id="seller" monthly="95000"/>
+    <Role id="seller_f" monthly="95000"/>
+    <Role id="cashier" monthly="90000"/>
+    <Role id="bartender" monthly="90000"/>
+    <Role id="barista" monthly="90000"/>
+    <Role id="server" monthly="85000"/>
+    <Role id="waiter" monthly="85000"/>
+  </Staff>
+  <Ambient pedestrians="6" cars="4" radius="45"/>
+  <Reputation chat_good="1" chat_bad="-2" accident="-6" filthy="-1" generous="1" first_meet="0.25"/>
+</WorldLife>

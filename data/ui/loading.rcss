@@ -1,0 +1,26 @@
+/* Écran de chargement : fond crème plein (rien du décor 3D derrière), logo, anneau, astuce en bas.
+   Pas d'apparition en fondu : pendant la préparation des lieux, l'image reste figée sur la première image affichée,
+   elle doit donc être complète tout de suite. */
+body { background-color: #F8F1E9; }
+#loading-glow {
+    position: absolute; left: 50%; top: 42%; width: 520dp; height: 520dp; margin-left: -260dp; margin-top: -260dp;
+    border-radius: 260dp; decorator: radial-gradient(circle, #EBDDF5 0%, #F8F1E900 70%);
+}
+#loading-center {
+    position: absolute; left: 0; right: 0; top: 50%; margin-top: -150dp; text-align: center;
+}
+#loading-logo { display: block; width: 236dp; height: 80dp; margin: 0 auto 22dp auto; }
+#loading-ring {
+    position: relative; width: 44dp; height: 44dp; margin: 0 auto 18dp auto; border-radius: 22dp; border: 4dp #E4D6F2;
+    animation: 1.1s linear infinite loading-spin;
+}
+#loading-dot {
+    position: absolute; left: 14dp; top: -8dp; width: 12dp; height: 12dp; border-radius: 6dp; background-color: #A77BC4;
+}
+#loading-message { font-size: 16dp; font-weight: 900; color: #392C43; }
+#loading-tip {
+    position: absolute; left: 50%; bottom: 44dp; width: 460dp; margin-left: -230dp; padding: 12dp 18dp; text-align: center;
+}
+.loading-tip-label { font-size: 9.33dp; font-weight: 900; color: #A77BC4; margin-bottom: 4dp; }
+.loading-tip-text { font-size: 12dp; font-weight: 700; color: #5B4A63; }
+@keyframes loading-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

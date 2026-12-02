@@ -1,0 +1,212 @@
+{
+ "house": "duplex_droite",
+ "level_height": 3.3,
+ "parts": [
+  {
+   "file": "facade_front_0.glb",
+   "side": "front",
+   "level": 0,
+   "edge": {
+    "x": 2,
+    "z": 15,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "facade_back_0.glb",
+   "side": "back",
+   "level": 0,
+   "edge": {
+    "x": 2,
+    "z": 4,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "facade_left_0.glb",
+   "side": "right",
+   "level": 0,
+   "edge": {
+    "x": 7,
+    "z": 9,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "facade_right_0.glb",
+   "side": "left",
+   "level": 0,
+   "edge": {
+    "x": 0,
+    "z": 9,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "facade_front_1.glb",
+   "side": "front",
+   "level": 1,
+   "edge": {
+    "x": 2,
+    "z": 15,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "facade_back_1.glb",
+   "side": "back",
+   "level": 1,
+   "edge": {
+    "x": 2,
+    "z": 4,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "facade_left_1.glb",
+   "side": "right",
+   "level": 1,
+   "edge": {
+    "x": 7,
+    "z": 9,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "facade_right_1.glb",
+   "side": "left",
+   "level": 1,
+   "edge": {
+    "x": 0,
+    "z": 9,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "baie_coulissante.glb",
+   "side": "back",
+   "level": 0,
+   "edge": {
+    "x": 4,
+    "z": 4,
+    "h": true,
+    "level": 0
+   },
+   "slide": [
+    1.4,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "file": "toit.glb",
+   "side": "roof",
+   "level": 1
+  },
+  {
+   "file": "jardin.glb",
+   "side": "decor",
+   "level": 0
+  },
+  {
+   "file": "portail.glb",
+   "side": "decor",
+   "level": 0,
+   "slide": [
+    3.2,
+    0.0,
+    0.0
+   ],
+   "near": [
+    2.8,
+    20.0
+   ],
+   "radius": 2.4
+  },
+  {
+   "file": "cloison_0_v4_11-15.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 4,
+    "z": 13,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_v5_9-11.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 5,
+    "z": 10,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_h9_5-7.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 6,
+    "z": 9,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_h11_0-7.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 3,
+    "z": 11,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_1_v3_4-11.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 3,
+    "z": 7,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_h8_3-7.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 5,
+    "z": 8,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_h11_0-7.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 3,
+    "z": 11,
+    "h": true,
+    "level": 1
+   }
+  }
+ ]
+}

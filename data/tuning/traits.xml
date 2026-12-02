@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Traits de caractère : COMMENT le personnage se comporte (≠ goûts : ce qu'il aime ; ≠ aspiration : son but).
+  - Limites par âge : nombre de traits choisis dans le créateur.
+  - conflicts : traits incompatibles (séparés par des virgules).
+  - Affinity  : bonus/pénalité de priorité d'une action pour l'IA (S(a) = base + aspiration + traits + émotions).
+  - Emotion   : tendance émotionnelle (bias > 0 : l'émotion apparaît plus souvent et dure plus longtemps).
+  - Skill     : multiplicateur de vitesse d'apprentissage d'une compétence.
+-->
+<Traits>
+  <Limits baby="6" child="6" teen="6" young_adult="6" adult="6" elder="6"/>
+
+  <Category id="emotional" name="Émotions">
+    <Trait id="cheerful" name="Joyeux" conflicts="gloomy" description="Voit le bon côté des choses et retrouve vite le sourire.">
+      <Emotion id="happy" bias="0.4"/>
+    </Trait>
+    <Trait id="gloomy" name="Mélancolique" conflicts="cheerful" description="Souvent triste, mais crée mieux quand il a le cafard.">
+      <Emotion id="sad" bias="0.4"/><Skill id="creativity" factor="1.15"/>
+    </Trait>
+    <Trait id="hot_headed" name="Sang chaud" conflicts="zen" description="S'emporte facilement quand les choses tournent mal.">
+      <Emotion id="angry" bias="0.5"/><Affinity action="argue" bonus="15"/>
+    </Trait>
+    <Trait id="zen" name="Zen" conflicts="hot_headed,anxious" description="Garde son calme en toutes circonstances.">
+      <Emotion id="calm" bias="0.5"/><Affinity action="meditate" bonus="25"/>
+    </Trait>
+    <Trait id="anxious" name="Anxieux" conflicts="zen,carefree" description="S'inquiète vite, surtout face à l'imprévu.">
+      <Emotion id="tense" bias="0.4"/>
+    </Trait>
+    <Trait id="optimistic" name="Optimiste" description="Les échecs l'affectent moins longtemps.">
+      <Emotion id="confident" bias="0.3"/>
+    </Trait>
+    <Trait id="sensitive" name="Sensible" description="Ressent intensément les émotions, les siennes comme celles des autres.">
+      <Emotion id="sad" bias="0.2"/><Emotion id="happy" bias="0.2"/><Affinity action="comfort" bonus="20"/>
+    </Trait>
+    <Trait id="grudge" name="Rancunier" description="Pardonne difficilement les mauvaises interactions.">
+      <Emotion id="angry" bias="0.2"/>
+    </Trait>
+    <Trait id="carefree" name="Insouciant" conflicts="anxious" description="Ne se laisse jamais stresser longtemps.">
+      <Emotion id="tense" bias="-0.5"/><Emotion id="playful" bias="0.3"/>
+    </Trait>
+    <Trait id="passionate" name="Passionné" description="Vit tout intensément, en amour comme au travail.">
+      <Emotion id="flirty" bias="0.3"/><Emotion id="energized" bias="0.3"/>
+    </Trait>
+  </Category>
+
+  <Category id="social" name="Social">
+    <Trait id="outgoing" name="Sociable" needs="social:-0.5" conflicts="loner" description="Adore la compagnie et s'ennuie seul.">
+      <Affinity action="chat" bonus="25"/><Affinity action="host_party" bonus="15"/>
+    </Trait>
+    <Trait id="loner" name="Solitaire" needs="social:0.75" conflicts="outgoing,party_animal" description="Préfère sa tranquillité ; les foules le fatiguent.">
+      <Affinity action="chat" bonus="-25"/><Affinity action="reading" bonus="10"/>
+    </Trait>
+    <Trait id="charismatic" name="Charismatique" conflicts="shy" description="Captive naturellement son auditoire.">
+      <Skill id="charisma" factor="1.25"/>
+    </Trait>
+    <Trait id="shy" name="Timide" conflicts="charismatic,chatty" description="Met du temps à s'ouvrir aux inconnus.">
+      <Affinity action="chat" bonus="-15"/><Emotion id="tense" bias="0.2"/>
+    </Trait>
+    <Trait id="funny" name="Drôle" conflicts="serious" description="Ses blagues font mouche et détendent l'atmosphère.">
+      <Affinity action="joke" bonus="30"/><Emotion id="playful" bias="0.3"/>
+    </Trait>
+    <Trait id="serious" name="Sérieux" conflicts="funny" description="Préfère les discussions profondes aux plaisanteries.">
+      <Affinity action="joke" bonus="-20"/><Affinity action="deep_talk" bonus="20"/>
+    </Trait>
+    <Trait id="kind" name="Généreux" conflicts="selfish" description="Aime aider, offrir et faire plaisir.">
+      <Affinity action="gift" bonus="20"/><Affinity action="help_neighbor" bonus="20"/>
+    </Trait>
+    <Trait id="selfish" name="Égoïste" conflicts="kind" description="Pense d'abord à lui-même.">
+      <Affinity action="gift" bonus="-20"/>
+    </Trait>
+    <Trait id="loyal" name="Loyal" description="Ses amitiés résistent au temps et à la distance.">
+      <Affinity action="call_friend" bonus="15"/>
+    </Trait>
+    <Trait id="chatty" name="Bavard" conflicts="shy" description="Toujours une histoire à raconter.">
+      <Affinity action="chat" bonus="20"/><Affinity action="phone" bonus="15"/>
+    </Trait>
+  </Category>
+
+  <Category id="hobbies" name="Loisirs">
+    <Trait id="artistic" name="Créatif" description="Trouve l'inspiration partout.">
+      <Emotion id="inspired" bias="0.4"/><Affinity action="painting" bonus="25"/><Skill id="creativity" factor="1.2"/>
+    </Trait>
+    <Trait id="music_lover" name="Mélomane" description="Vit en musique, du matin au soir.">
+      <Affinity action="music" bonus="25"/><Skill id="music" factor="1.2"/>
+    </Trait>
+    <Trait id="active" name="Sportif" conflicts="lazy" description="A besoin de bouger, sinon il devient agité.">
+      <Affinity action="sport" bonus="30"/><Skill id="fitness" factor="1.2"/><Emotion id="energized" bias="0.3"/>
+    </Trait>
+    <Trait id="gourmet" name="Gourmet" description="Apprécie la bonne cuisine et le sait.">
+      <Affinity action="cooking" bonus="20"/><Skill id="cooking" factor="1.2"/>
+    </Trait>
+    <Trait id="bookworm" name="Rat de bibliothèque" description="Un livre à la main, toujours.">
+      <Affinity action="reading" bonus="30"/><Skill id="writing" factor="1.2"/>
+    </Trait>
+    <Trait id="geek" name="Geek" description="Jeux vidéo, technologie et culture numérique.">
+      <Affinity action="video_games" bonus="30"/><Skill id="programming" factor="1.2"/>
+    </Trait>
+    <Trait id="nature_lover" name="Amoureux de la nature" description="Se ressource dehors, au grand air.">
+      <Affinity action="hiking" bonus="25"/><Affinity action="gardening" bonus="20"/><Emotion id="calm" bias="0.2"/>
+    </Trait>
+    <Trait id="dancer" name="Danseur" description="Le rythme le fait toujours bouger.">
+      <Affinity action="dancing" bonus="30"/><Skill id="dancing" factor="1.2"/>
+    </Trait>
+    <Trait id="handy" name="Bricoleur" description="Répare, construit et améliore tout ce qu'il touche.">
+      <Affinity action="repair" bonus="25"/><Skill id="handiness" factor="1.25"/>
+    </Trait>
+    <Trait id="party_animal" name="Fêtard" conflicts="loner,homebody" description="Ne rate jamais une soirée.">
+      <Affinity action="host_party" bonus="25"/><Affinity action="go_out" bonus="25"/><Emotion id="playful" bias="0.3"/>
+    </Trait>
+  </Category>
+
+  <Category id="lifestyle" name="Mode de vie">
+    <Trait id="ambitious" name="Ambitieux" conflicts="lazy" description="Vise toujours plus haut dans sa carrière.">
+      <Affinity action="work" bonus="20"/><Emotion id="confident" bias="0.2"/>
+    </Trait>
+    <Trait id="lazy" name="Paresseux" conflicts="ambitious,active" description="Le canapé est son meilleur ami.">
+      <Affinity action="nap" bonus="25"/><Affinity action="sport" bonus="-25"/>
+    </Trait>
+    <Trait id="neat" name="Maniaque" conflicts="messy" description="Tout doit être propre et rangé.">
+      <Affinity action="cleaning" bonus="30"/>
+    </Trait>
+    <Trait id="messy" name="Désordonné" conflicts="neat" description="Le désordre ne le dérange absolument pas.">
+      <Affinity action="cleaning" bonus="-25"/>
+    </Trait>
+    <Trait id="homebody" name="Casanier" conflicts="explorer_soul,party_animal" description="Rien ne vaut le confort de la maison.">
+      <Affinity action="go_out" bonus="-20"/><Emotion id="calm" bias="0.2"/>
+    </Trait>
+    <Trait id="explorer_soul" name="Aventurier" conflicts="homebody" description="Toujours prêt à partir à la découverte.">
+      <Affinity action="travel" bonus="25"/><Affinity action="go_out" bonus="15"/>
+    </Trait>
+    <Trait id="thrifty" name="Économe" conflicts="spender" description="Chaque dépense est réfléchie.">
+      <Affinity action="shop" bonus="-15"/>
+    </Trait>
+    <Trait id="spender" name="Dépensier" conflicts="thrifty" description="Le shopping lui remonte le moral.">
+      <Affinity action="shop" bonus="25"/><Emotion id="happy" bias="0.1"/>
+    </Trait>
+    <Trait id="early_bird" name="Matinal" conflicts="night_owl" description="Plein d'énergie dès le lever du soleil.">
+      <Emotion id="energized" bias="0.2"/>
+    </Trait>
+    <Trait id="night_owl" name="Noctambule" conflicts="early_bird" description="Se réveille vraiment une fois la nuit tombée.">
+      <Emotion id="energized" bias="0.2"/>
+    </Trait>
+  </Category>
+</Traits>

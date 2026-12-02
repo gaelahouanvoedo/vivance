@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tatouages du créateur de personnage. Généré par tools/cas/build_tattoos.py : relancer l'outil plutôt
+     que de modifier ce fichier (les cartes des zones en dépendent).
+     ages : tranches d'âge qui peuvent en porter ; max_per_sim : nombre maximum par personnage ;
+     random_chance : part des personnages tirés au hasard (habitants) qui en portent un. -->
+<Tattoos ages="teen young_adult adult elder" max_per_sim="12" random_chance="0.12">
+  <Ink id="black" color="#26232B" />
+  <Ink id="charcoal" color="#4A4650" />
+  <Ink id="navy" color="#22304F" />
+  <Ink id="burgundy" color="#6E1F2E" />
+  <Ink id="forest" color="#21493A" />
+  <Ink id="ochre" color="#9A6424" />
+  <Ink id="teal" color="#1F5F66" />
+  <Ink id="plum" color="#4D2A55" />
+  <Zone id="chest" kind="plane" map="cas/tattoos/zones/{sex}/chest.atz" view="0" height="0.701" size="10.0" />
+  <Zone id="back" kind="plane" map="cas/tattoos/zones/{sex}/back.atz" view="180" height="0.678" size="14.0" />
+  <Zone id="nape" kind="plane" map="cas/tattoos/zones/{sex}/nape.atz" view="180" height="0.883" size="5.0" />
+  <Zone id="upperarm_l" kind="cylinder" map="cas/tattoos/zones/{sex}/upperarm_l.atz" view="-90" height="0.753" size="8.0" />
+  <Zone id="upperarm_r" kind="cylinder" map="cas/tattoos/zones/{sex}/upperarm_r.atz" view="90" height="0.753" size="8.0" />
+  <Zone id="forearm_l" kind="cylinder" map="cas/tattoos/zones/{sex}/forearm_l.atz" view="-90" height="0.653" size="7.0" />
+  <Zone id="forearm_r" kind="cylinder" map="cas/tattoos/zones/{sex}/forearm_r.atz" view="90" height="0.653" size="7.0" />
+  <Zone id="thigh_l" kind="cylinder" map="cas/tattoos/zones/{sex}/thigh_l.atz" view="-35" height="0.410" size="11.0" />
+  <Zone id="thigh_r" kind="cylinder" map="cas/tattoos/zones/{sex}/thigh_r.atz" view="35" height="0.410" size="11.0" />
+  <Zone id="calf_l" kind="cylinder" map="cas/tattoos/zones/{sex}/calf_l.atz" view="-90" height="0.172" size="8.0" />
+  <Zone id="calf_r" kind="cylinder" map="cas/tattoos/zones/{sex}/calf_r.atz" view="90" height="0.172" size="8.0" />
+  <Design id="rose" image="cas/tattoos/designs/rose.png" thumb="cas/tattoos/thumbs/rose.png" size="8.0" />
+  <Design id="feather" image="cas/tattoos/designs/feather.png" thumb="cas/tattoos/thumbs/feather.png" size="10.0" />
+  <Design id="dove" image="cas/tattoos/designs/dove.png" thumb="cas/tattoos/thumbs/dove.png" size="8.0" />
+  <Design id="butterfly" image="cas/tattoos/designs/butterfly.png" thumb="cas/tattoos/thumbs/butterfly.png" size="7.0" />
+  <Design id="compass" image="cas/tattoos/designs/compass.png" thumb="cas/tattoos/thumbs/compass.png" size="8.0" />
+  <Design id="anchor" image="cas/tattoos/designs/anchor.png" thumb="cas/tattoos/thumbs/anchor.png" size="8.0" />
+  <Design id="moon" image="cas/tattoos/designs/moon.png" thumb="cas/tattoos/thumbs/moon.png" size="6.0" />
+  <Design id="lotus" image="cas/tattoos/designs/lotus.png" thumb="cas/tattoos/thumbs/lotus.png" size="8.0" />
+  <Design id="mountains" image="cas/tattoos/designs/mountains.png" thumb="cas/tattoos/thumbs/mountains.png" size="10.0" />
+  <Design id="pine" image="cas/tattoos/designs/pine.png" thumb="cas/tattoos/thumbs/pine.png" size="8.0" />
+  <Design id="dragonfly" image="cas/tattoos/designs/dragonfly.png" thumb="cas/tattoos/thumbs/dragonfly.png" size="7.0" />
+  <Design id="lion" image="cas/tattoos/designs/lion.png" thumb="cas/tattoos/thumbs/lion.png" size="10.0" />
+  <Design id="wolf" image="cas/tattoos/designs/wolf.png" thumb="cas/tattoos/thumbs/wolf.png" size="10.0" />
+  <Design id="crown" image="cas/tattoos/designs/crown.png" thumb="cas/tattoos/thumbs/crown.png" size="6.0" />
+  <Design id="laurel" image="cas/tattoos/designs/laurel.png" thumb="cas/tattoos/thumbs/laurel.png" size="9.0" />
+  <Design id="wave" image="cas/tattoos/designs/wave.png" thumb="cas/tattoos/thumbs/wave.png" size="9.0" />
+  <Design id="flower_twirl" image="cas/tattoos/designs/flower_twirl.png" thumb="cas/tattoos/thumbs/flower_twirl.png" size="8.0" />
+  <Design id="leaf_swirl" image="cas/tattoos/designs/leaf_swirl.png" thumb="cas/tattoos/thumbs/leaf_swirl.png" size="8.0" />
+  <Design id="dragon" image="cas/tattoos/designs/dragon.png" thumb="cas/tattoos/thumbs/dragon.png" size="11.0" />
+  <Design id="jellyfish" image="cas/tattoos/designs/jellyfish.png" thumb="cas/tattoos/thumbs/jellyfish.png" size="8.0" />
+  <Design id="hummingbird" image="cas/tattoos/designs/hummingbird.png" thumb="cas/tattoos/thumbs/hummingbird.png" size="7.0" />
+  <Design id="ginkgo" image="cas/tattoos/designs/ginkgo.png" thumb="cas/tattoos/thumbs/ginkgo.png" size="6.0" />
+  <Design id="dandelion" image="cas/tattoos/designs/dandelion.png" thumb="cas/tattoos/thumbs/dandelion.png" size="9.0" />
+  <Design id="falling_star" image="cas/tattoos/designs/falling_star.png" thumb="cas/tattoos/thumbs/falling_star.png" size="7.0" />
+  <Design id="bonsai" image="cas/tattoos/designs/bonsai.png" thumb="cas/tattoos/thumbs/bonsai.png" size="9.0" />
+  <Design id="knot" image="cas/tattoos/designs/knot.png" thumb="cas/tattoos/thumbs/knot.png" size="6.0" />
+  <Design id="heart_wings" image="cas/tattoos/designs/heart_wings.png" thumb="cas/tattoos/thumbs/heart_wings.png" size="9.0" />
+  <Design id="flower_emblem" image="cas/tattoos/designs/flower_emblem.png" thumb="cas/tattoos/thumbs/flower_emblem.png" size="7.0" />
+  <Design id="mandala" image="cas/tattoos/designs/mandala.png" thumb="cas/tattoos/thumbs/mandala.png" size="9.0" />
+  <Design id="constellation" image="cas/tattoos/designs/constellation.png" thumb="cas/tattoos/thumbs/constellation.png" size="8.0" />
+  <Design id="sun_line" image="cas/tattoos/designs/sun_line.png" thumb="cas/tattoos/thumbs/sun_line.png" size="7.0" />
+  <Design id="band_lines" image="cas/tattoos/designs/band_lines.png" thumb="cas/tattoos/thumbs/band_lines.png" size="4.0" wrap="1" />
+  <Design id="band_dots" image="cas/tattoos/designs/band_dots.png" thumb="cas/tattoos/thumbs/band_dots.png" size="4.0" wrap="1" />
+  <Design id="band_zigzag" image="cas/tattoos/designs/band_zigzag.png" thumb="cas/tattoos/thumbs/band_zigzag.png" size="4.0" wrap="1" />
+  <Design id="band_waves" image="cas/tattoos/designs/band_waves.png" thumb="cas/tattoos/thumbs/band_waves.png" size="4.0" wrap="1" />
+  <Design id="band_triangles" image="cas/tattoos/designs/band_triangles.png" thumb="cas/tattoos/thumbs/band_triangles.png" size="4.0" wrap="1" />
+  <Design id="band_diamonds" image="cas/tattoos/designs/band_diamonds.png" thumb="cas/tattoos/thumbs/band_diamonds.png" size="4.0" wrap="1" />
+</Tattoos>

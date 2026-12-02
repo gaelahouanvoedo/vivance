@@ -1,0 +1,109 @@
+{
+ "house": "maison_portail",
+ "level_height": 3.0,
+ "parts": [
+  {
+   "file": "facade.glb",
+   "side": "front",
+   "level": 0,
+   "edge": {
+    "x": 6,
+    "z": 16,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "arriere.glb",
+   "side": "back",
+   "level": 0,
+   "edge": {
+    "x": 6,
+    "z": 4,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "gauche.glb",
+   "side": "left",
+   "level": 0,
+   "edge": {
+    "x": 1,
+    "z": 10,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "droite.glb",
+   "side": "right",
+   "level": 0,
+   "edge": {
+    "x": 11,
+    "z": 10,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "toit.glb",
+   "side": "roof",
+   "level": 0
+  },
+  {
+   "file": "portail_voitures.glb",
+   "side": "decor",
+   "level": 0
+  },
+  {
+   "file": "jardin.glb",
+   "side": "decor",
+   "level": 0
+  },
+  {
+   "file": "cloison_0_v5_4-16.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 5,
+    "z": 10,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_v7_4-9.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 7,
+    "z": 6,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_v8_9-16.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 8,
+    "z": 12,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_h9_1-11.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 6,
+    "z": 9,
+    "h": true,
+    "level": 0
+   }
+  }
+ ]
+}

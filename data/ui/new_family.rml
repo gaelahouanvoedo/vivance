@@ -1,0 +1,20 @@
+<rml>
+<head>
+    <title>[[new_family.window_title]]</title>
+    <link type="text/rcss" href="design.rcss"/>
+    <link type="text/rcss" href="menu.rcss"/>
+</head>
+<!-- Écran de secours quand les contenus du créateur ne sont pas encore générés. -->
+<body data-model="new_family">
+    <div class="center-panel card">
+        <div class="eyebrow">[[new_family.eyebrow]]</div>
+        <h1>[[new_family.title]]</h1>
+        <input type="text" data-value="family_name" maxlength="24"/>
+        <div class="error">{{error}}</div>
+        <div class="actions">
+            <div class="btn" data-event-click="back">[[common.back]]</div>
+            <div class="btn primary" data-event-click="start">[[common.start]]</div>
+        </div>
+    </div>
+</body>
+</rml>

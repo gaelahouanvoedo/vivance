@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Relations vivantes (sim/Relations) : ce qui reste entre deux personnes au-delà des jauges d'amitié et de romance.
+  - Memories : souvenirs partagés, au plus max_per_pair par paire (les plus anciens s'effacent). weight : bonus (ou
+    malus) qu'ils donnent à la réussite des discussions entre eux (somme bornée à ±regard_cap) ; moodlet : humeur des
+    deux au moment où le souvenir naît (emotions.xml) ; icon : pictogramme Phosphor. Textes : memory.<id>.
+  - Grudge : après une dispute qui fait mouche (discussion hostile réussie), l'autre en veut à celui qui l'a blessé avec
+    cette chance, pendant days jours de jeu : ses discussions sont bien plus difficiles (social.xml <Grudge penalty>),
+    jusqu'à des excuses réussies (interaction apologize) ou la fin de la brouille ; des excuses ratées la prolongent.
+  - Invites : un habitant ami (amitié ≥ min_friendship, pas fâché) propose une sortie, avec hourly_chance par heure de
+    jeu entre les heures ask ; rendez-vous le jour même à une heure de meet, dans un lieu des sorties activities
+    (world_life.xml Activity) ouvert à ce moment ; tenu si l'invité est sur le lieu dans les window minutes : souvenir
+    « Sortie », amitié + kept_friendship ; manqué : souvenir « Lapin », amitié + missed_friendship (négatif).
+  - Worry : passé late_hour, dehors sans son conjoint (resté à la maison), il reçoit un message inquiet.
+-->
+<Relations>
+  <Memories max_per_pair="12" regard_cap="15">
+    <Memory id="fight"        weight="-4" moodlet="had_fight"       icon="e4f4"/>
+    <Memory id="made_up"      weight="3"  moodlet="made_up"         icon="e2a0"/>
+    <Memory id="outing"       weight="3"  moodlet="good_outing"     icon="e19a"/>
+    <Memory id="stood_up"     weight="-4" moodlet="stood_up"        icon="e4a6"/>
+    <Memory id="best_friends" weight="4"  moodlet="new_best_friend" icon="e2a0"/>
+    <Memory id="enemies"      weight="-5" moodlet="new_enemy"       icon="e4f4"/>
+    <Memory id="fell_in_love" weight="4"  moodlet="in_love"         icon="e2a0"/>
+    <Memory id="couple"       weight="3"                            icon="e2a0"/>
+    <Memory id="married"      weight="5"  moodlet="married"         icon="e2a0"/>
+    <Memory id="helped"       weight="3"                            icon="e2a0"/>
+    <Memory id="insulted"     weight="-4"                           icon="e4f4"/>
+    <Memory id="betrayed"     weight="-8"                           icon="e4f4"/>
+    <Memory id="gift"         weight="2"                            icon="e588"/>
+    <Memory id="lent"         weight="2"                            icon="e588"/>
+    <Memory id="repaid"       weight="3"                            icon="e588"/>
+    <Memory id="unpaid_debt"  weight="-6"                           icon="e4f4"/>
+  </Memories>
+  <Grudge chance="0.6" days="2"/>
+  <Invites min_friendship="30" hourly_chance="0.05" ask="9-16" meet="18-21" window="120"
+           activities="eat_out drinks park beach museum shopping sport"
+           kept_friendship="8" missed_friendship="-10"/>
+  <Worry late_hour="22"/>
+  <!-- Prêts entre amis (Monéo, bouton Prêter) : l'habitant rembourse à l'échéance (days jours) s'il a l'argent, avec la
+       chance honest (amitié positive) ou honest_low (sinon) ; passé grace jours de retard, la dette reste impayée
+       (souvenir « Dette impayée »). -->
+  <Debts days="7" grace="3" honest="0.9" honest_low="0.5"/>
+</Relations>

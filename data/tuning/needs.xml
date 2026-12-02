@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Besoins des personnages (0 : critique, 100 : comblé).
+  - decay  : points perdus par heure de jeu (un adulte qui ne fait rien).
+  - weight : importance pour l'autonomie (la vessie et la faim pressent plus que le divertissement).
+  - start  : valeur d'un personnage qui arrive dans le jeu.
+  - autonomous : faux : le personnage ne s'en occupe jamais seul (manger, dormir, toilettes, se laver : c'est au
+                 joueur de le faire) ; seuls le divertissement et le social sont gérés par l'autonomie.
+  - interrupts : besoin vital (vessie, faim, énergie) : presque à zéro, il interrompt même une action qui comble un autre
+                 besoin dans le rouge (la vessie réveille le dormeur) ; les autres attendent la fin de l'action en cours.
+  Les actions qui les comblent sont dans interactions.xml (<Effect need="..." rate="..."/> : points par heure de jeu
+  pendant l'action ; négatif : l'action fatigue, salit...).
+  Autonomy : un personnage libre depuis idle_minutes (minutes de jeu) choisit seul l'action la plus utile, si son utilité
+  dépasse threshold ; il réévalue au plus toutes les idle_minutes. Les ordres du joueur passent toujours avant.
+  act_below : seul, il ne s'occupe que d'un besoin passé sous ce seuil (le plus pressant), avec les actions qui le
+  comblent ; tout va bien : il reste tranquille ou, avec la probabilité chat_chance, va discuter avec quelqu'un de libre.
+  helps_min : une action « comble » un besoin si elle le remonte d'au moins helps_min points par heure de plus que sa
+  baisse naturelle (dormir ralentit la faim et la vessie mais ne les comble pas : la vessie vide réveille le dormeur).
+  Paliers (couleurs des jauges) : confortable ≥ 75, normal ≥ 50, faible ≥ act_below, urgent ≥ interrupt_below,
+  critique en dessous. Seul : il agit pour un besoin sous act_below (rouge) ; occupé, seul un besoin vital
+  (interrupts) sous interrupt_below interrompt ce qu'il fait.
+  Score (sim/Autonomy) : utilité des besoins + personnalité (goûts × like_bonus, affinités des traits ; × personality_scale)
+  - trajet (distance_cost par mètre, urgent_distance_cost en urgence) ; ce qu'il vient de faire perd repeat_penalty de son
+  score ; tirage pondéré parmi les top_n meilleures. Après une action, il rechoisit au bout de after_action minutes.
+  Rythme : la nuit (night_start à night_end), un personnage dont l'énergie est sous sleep_at_night va se coucher ;
+  le jour, dormir n'est choisi seul que sous le seuil day_below de l'action (interactions.xml) ; chaque action peut avoir
+  un délai (cooldown, minutes) avant d'être refaite seule, sauf besoin dans le rouge.
+  Urgence : sous critical, il interrompt ce qu'il fait (même un loisir ordonné par le joueur) pour s'occuper de ce
+  besoin, puis reprend sa file ; sans solution, il ne réessaie pas avant retry_minutes.
+-->
+<Needs>
+  <!-- Rythme (ralenti de moitié à la demande du joueur, 24 novembre 2026) : une part de plat (75 points) tient environ
+       25 h ; la vessie environ 30 h ; l'hygiène plus de 45 h ; une journée debout coûte environ 36 points d'énergie ; un
+       loisir ou une discussion tient presque une journée. La nuit, le sommeil ralentit les autres besoins (interactions.xml
+       sleep). Tout ce qui s'ajoute à la baisse (travail careers.xml, météo weather.xml, âge, traits) a été divisé d'autant. -->
+  <Need id="hunger"  decay="3"  weight="1.4" start="80" interrupts="true" autonomous="false"/>
+  <Need id="energy"  decay="2.25"  weight="1.2" start="85" interrupts="true" autonomous="false"/>
+  <Need id="bladder" decay="2.75"  weight="1.5" start="85" interrupts="true" autonomous="false"/>
+  <Need id="hygiene" decay="1.75"  weight="0.9" start="80" autonomous="false"/>
+  <Need id="fun"     decay="1.75"  weight="0.8" start="75"/>
+  <Need id="social"  decay="1.75"  weight="0.8" start="75"/>
+  <Autonomy idle_minutes="6" threshold="4" critical="10" retry_minutes="30" act_below="25" chat_chance="0.2" social_rest="90"
+            night_start="21" night_end="6" sleep_at_night="75" helps_min="5"
+            interrupt_below="5" distance_cost="0.15" urgent_distance_cost="0.05" repeat_penalty="0.3"
+            personality_scale="0.25" like_bonus="20" top_n="3" after_action="1"/>
+  <!-- Priorités. Libre, avec plusieurs besoins bas (chacun sous son seuil : vessie self_toilet_below, faim
+       self_feed_below, énergie self_sleep_below ou, la nuit, bed_at_night, hygiène self_wash_below, social et
+       divertissement critical), il s'occupe du premier de cette liste, puis du suivant une fois l'action finie.
+       Une action commencée va toujours jusqu'au bout : aucun besoin ne l'interrompt (seuls vos ordres, une coupure
+       d'eau ou de courant, ou un besoin tombé à zéro, voir AtZero, l'arrêtent). -->
+  <Priority order="bladder hunger energy hygiene social fun"/>
+  <!-- Matin : couché la nuit, on dort jusqu'à wake_hour (+ jusqu'à wake_spread minutes), sauf besoin vital ; au lever,
+       la routine dans l'ordre (chacune si un meuble la propose et si elle est utile : toilettes, dents, douche,
+       petit-déjeuner). -->
+  <Morning wake_hour="6" wake_spread="75" actions=""/>
+  <!-- Besoin vital à zéro (le joueur l'a laissé tomber) : faim -> malaise (par terre faint_minutes minutes de jeu, il se
+       relève avec la faim à faint_hunger et l'humeur « Évanoui ») ; énergie -> il s'endort par terre
+       (floor_sleep_minutes, humeur « Endormi par terre ») ; vessie -> petit accident (vessie vidée, hygiène -
+       accident_hygiene, humeur « Accident »). Les incidents sont notés dans le journal de l'appli Santé.
+       Survie : faim sous self_feed_below, il va seul prendre une part au frigo (sinon un en-cas) ; un bébé dont la faim
+       passe sous feed_baby_below est nourri (biberon) par un adulte ou un ado libre de la famille. -->
+  <AtZero faint_minutes="25" faint_hunger="15" floor_sleep_minutes="150" accident_hygiene="40"
+          self_feed_below="10" feed_baby_below="25"/>
+  <!-- Sommeil. La nuit commence à night_start (Autonomy) : se coucher avant, c'est une sieste (jusqu'à l'énergie pleine) ;
+       après, c'est sa nuit (il dort jusqu'au matin, wake_hour). Énergie sous self_sleep_below : il va seul au lit (ou
+       somnoler sur un siège) ; la nuit, sous bed_at_night, il va se coucher ; après s'être endormi par terre, il va finir
+       sa nuit au lit (le dormeur n'est réveillé par aucun besoin : il va aux toilettes au lever). Au travail,
+       la faim, l'énergie et la vessie ne descendent pas sous work_floor (il tient jusqu'au retour). Vessie sous
+       self_toilet_below : il va seul aux toilettes ; celle d'un bébé sous change_baby_below : un adulte le change. Après un
+       accident, il va se laver (douche, sinon lavabo). Hygiène sous self_wash_below : libre, il va se laver seul
+       (douche, bain, sinon lavabo) ; celle d'un bébé sous bathe_baby_below : un adulte lui donne le bain ; rentré du
+       travail sous after_work_shower : il passe à la douche. Après les toilettes, il se lave les mains s'il y a un lavabo. -->
+  <!-- Divertissement : une activité que le personnage aime (goûts du créateur) amuse like_scale fois plus (humeur « Fait
+       ce qu'il aime »), une qu'il déteste dislike_scale fois (humeur « Corvée »). Lassitude : la même activité refaite moins
+       de weary_minutes après la précédente amuse weary_second fois, puis weary_more fois. Un bébé qui s'ennuie (sous
+       play_baby_below) : un adulte libre joue avec lui. -->
+  <Fun like_scale="1.15" dislike_scale="0.7" weary_minutes="180" weary_second="0.75" weary_more="0.5" play_baby_below="25"/>
+  <Rest self_sleep_below="10" bed_at_night="80" wake_bladder="8" work_floor="10" self_toilet_below="10" change_baby_below="25"
+        self_wash_below="10" bathe_baby_below="25" after_work_shower="40"/>
+  <!-- Par âge : effets en plus sur les besoins (points par heure ; négatif : baisse plus vite) et heure du coucher
+       (bed_hour, à la place de night_start). Les petits se fatiguent plus vite et se couchent plus tôt. -->
+  <Age id="baby"  needs="energy:-1"   bed_hour="19"/>
+  <Age id="child" needs="energy:-0.5"   bed_hour="20"/>
+  <Age id="elder" needs="energy:-0.25"/>
+</Needs>

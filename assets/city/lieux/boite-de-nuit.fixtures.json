@@ -1,0 +1,40 @@
+{
+ "fixtures": [
+  {
+   "id": "cocktail_bar",
+   "rotation": 3,
+   "x0": -4.6,
+   "z0": 4.5,
+   "x1": -3.8,
+   "z1": 10.5,
+   "model": "boite-de-nuit_fx0.glb"
+  },
+  {
+   "id": "club_speaker",
+   "rotation": 3,
+   "x0": -5.3,
+   "z0": -5.8,
+   "x1": -3.6,
+   "z1": -5.2,
+   "model": "boite-de-nuit_fx1.glb"
+  },
+  {
+   "id": "club_speaker",
+   "rotation": 3,
+   "x0": -5.3,
+   "z0": -10.6,
+   "x1": -3.6,
+   "z1": -10.0,
+   "model": "boite-de-nuit_fx2.glb"
+  },
+  {
+   "id": "dance_floor",
+   "rotation": 3,
+   "x0": -2.6,
+   "z0": -10.9,
+   "x1": 1.6,
+   "z1": -4.3,
+   "model": "boite-de-nuit_fx3.glb"
+  }
+ ]
+}

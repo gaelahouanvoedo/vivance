@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Diplômes de départ (créateur, section Parcours) et compétences qu'ils donnent.
+  - Certificat : domaines (domain) ; Appearance::diploma = « certificat_<domaine> » (enregistré avec le certificat).
+  - Bac : séries (series) ; Appearance::diploma = « bac_<série> ».
+  - Licence : filières de data/tuning/school.xml (major) ; Appearance::diploma = « licence_<filière> » ; bac : série du
+    bac qui y mène (enregistrée avec le bac).
+  - skills : compétences de départ « compétence:niveau » ; un diplôme donne aussi celles des diplômes d'avant (on garde
+    le niveau le plus haut). Textes : cas.diploma.<id>, cas.domain.<id>, cas.series.<id>, cas.major.<filière>, skill.<compétence>.
+-->
+<StartingDiplomas>
+  <Diploma id="certificat" skills=""/>
+  <Certificate domain="cuisine" skills="cooking:2"/>
+  <Certificate domain="service" skills="service:2"/>
+  <Certificate domain="commerce" skills="trade:2"/>
+  <Certificate domain="bureautique" skills="office:2"/>
+  <Certificate domain="technique" skills="tech:2"/>
+  <Certificate domain="sport" skills="fitness:2"/>
+  <Diploma id="brevet" skills="office:1"/>
+  <Series id="litteraire" skills="office:1 teaching:1"/>
+  <Series id="scientifique" skills="office:1 tech:1"/>
+  <Licence major="lettres" bac="litteraire" skills="teaching:3 office:2"/>
+  <Licence major="gestion" bac="scientifique" skills="finance:3 office:3"/>
+  <Licence major="sciences" bac="scientifique" skills="tech:3 office:2"/>
+  <Licence major="commerce" bac="litteraire" skills="trade:3 office:2"/>
+  <Licence major="sport" bac="scientifique" skills="fitness:3 office:1"/>
+  <Licence major="documentation" bac="litteraire" skills="office:3 teaching:1"/>
+</StartingDiplomas>

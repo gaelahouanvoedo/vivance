@@ -1,0 +1,175 @@
+/* Choix de la maison — mise en page. Couleurs, typographie et composants : design.rcss. */
+
+body { display: block; }
+#map { position: absolute; left: 0dp; top: 0dp; right: 0dp; bottom: 0dp; }
+
+#brand { position: absolute; left: 22dp; top: 14dp; width: 88dp; height: 30dp; }
+
+/* bandeau du haut */
+#banner {
+    position: absolute; left: 50%; top: 10dp; width: 420dp; margin-left: -210dp; padding: 8dp 16dp;
+    background-color: #FFFCF8; border: 1dp #E9DEEF; border-radius: 16dp; text-align: center;
+    animation: 0.35s cubic-out slide-in-down; z-index: 5;
+}
+.banner-title { font-size: 17.6dp; font-weight: 900; }
+.banner-sub { font-size: 11.2dp; color: #75687F; }
+.funds { font-weight: 800; color: #8A5FAE; }
+
+/* outils (haut droite) */
+#tools { position: absolute; right: 16dp; top: 10dp; display: flex; flex-direction: row; gap: 4dp; z-index: 20; }
+.tool {
+    position: relative; display: block; width: 36dp; height: 36dp; line-height: 36dp; text-align: center;
+    border-radius: 18dp; background-color: #FFFCF8; border: 1dp #DFD0E6; color: #5B4A63; cursor: pointer;
+    transition: background-color transform 0.18s cubic-out;
+}
+.tool .ic { font-size: 15dp; }
+.tool:hover { background-color: #F1E8F7; transform: translateY(-2dp); }
+.tool-tip {
+    display: none; position: absolute; top: 40dp; left: -30dp; width: 96dp; padding: 3dp 0dp; text-align: center;
+    background-color: #392C43; color: #FFFFFF; border-radius: 6dp; font-size: 8.67dp; font-weight: 700; line-height: 12dp;
+}
+.tool:hover .tool-tip { display: block; }
+
+.notice {
+    position: absolute; left: 50%; top: 66dp; width: 360dp; margin-left: -180dp; padding: 6dp 12dp; z-index: 25;
+    background-color: #F1E8F7; border: 1dp #A77BC4; border-radius: 10dp; text-align: center; font-size: 11.2dp; font-weight: 700;
+    animation: 0.3s cubic-out pop-in;
+}
+
+/* étiquettes de prix au-dessus des parcelles (ancrées au point projeté, centrées) */
+.tag {
+    position: absolute; width: 136dp; margin-left: -68dp; margin-top: -14dp; height: 22dp; line-height: 22dp;
+    background-color: #FFFCF8; border: 1.5dp #FFFFFF; border-radius: 11dp; text-align: center; white-space: nowrap;
+    font-size: 9.33dp; font-weight: 800; color: #392C43; cursor: pointer;
+    transition: background-color transform 0.15s cubic-out;
+}
+.tag .ic { color: #8A5FAE; margin-right: 3dp; }
+.tag:hover { transform: scale(1.08); }
+.tag.expensive { color: #A59BAD; }
+.tag.selected { background-color: #A77BC4; border-color: #A77BC4; color: #FFFFFF; transform: scale(1.1); }
+.tag.selected .ic { color: #FFFFFF; }
+.tag.owned { background-color: #F5B83D; border-color: #F5B83D; color: #392C43; }
+.tag.owned .ic { color: #392C43; }
+
+/* famille (bas gauche) */
+#family {
+    position: absolute; left: 16dp; bottom: 16dp; width: 300dp; padding: 10dp 12dp;
+    animation: 0.45s cubic-out slide-in-up;
+}
+.family-head { display: flex; flex-direction: row; align-items: center; margin-bottom: 8dp; }
+.family-name { flex: 1 1 auto; font-size: 14.4dp; font-weight: 900; }
+.portraits { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6dp; }
+.portrait { width: 52dp; text-align: center; }
+.portrait-photo { display: block; width: 52dp; height: 56dp; border-radius: 10dp; background-color: #F1E8F7; }
+.portrait-initial {
+    width: 52dp; height: 56dp; line-height: 56dp; border-radius: 10dp; text-align: center;
+    font-size: 20dp; font-weight: 900; color: #FFFFFF;
+}
+.portrait-name { height: 15dp; line-height: 15dp; font-size: 8.67dp; font-weight: 800; white-space: nowrap; overflow: hidden; }
+.family-funds { margin-top: 8dp; font-size: 12.8dp; font-weight: 900; color: #8A5FAE; }
+/* Qui paie : le portrait choisi est cerclé de l'accent ; ceux qui n'ont pas d'argent (bébés) ne se choisissent pas. */
+.portrait.can-pay { cursor: pointer; }
+.portrait.can-pay:hover .portrait-photo, .portrait.can-pay:hover .portrait-initial { opacity: 0.85; }
+.portrait.payer .portrait-photo, .portrait.payer .portrait-initial { border: 2dp #A77BC4; }
+.portrait.at-work .portrait-photo, .portrait.at-work .portrait-initial { opacity: 0.4; }  /* au travail : reste à son travail */
+.portrait.payer .portrait-name { color: #8A5FAE; }
+.family-payer { margin-left: 8dp; font-size: 9.33dp; font-weight: 800; color: #392C43; }
+.family-payer-hint { margin-top: 2dp; font-size: 8.67dp; font-weight: 700; color: #9A8CA6; }
+
+/* parcelle choisie (droite) */
+#details, #help {
+    position: absolute; right: 16dp; top: 66dp; width: 272dp; padding: 14dp 16dp;
+    animation: 0.35s cubic-out slide-in-right;
+}
+.details-close {
+    position: absolute; right: 10dp; top: 10dp; width: 26dp; height: 26dp; line-height: 26dp; border-radius: 13dp;
+    text-align: center; color: #75687F; cursor: pointer;
+}
+.details-close:hover { background-color: #F1E8F7; }
+.eyebrow { font-size: 8.67dp; font-weight: 900; color: #A77BC4; letter-spacing: 1dp; }
+.facts { margin-top: 2dp; font-size: 11.2dp; font-weight: 700; color: #75687F; }
+.price { margin: 12dp 0dp 8dp 0dp; font-size: 19.2dp; font-weight: 900; color: #392C43; }
+.buy, .rent { display: block; }
+.rent { margin-top: 6dp; }
+.hint { margin-top: 6dp; font-size: 10dp; color: #75687F; }
+.hint.warn { color: #C9544F; font-weight: 700; }
+#help .caption { margin-top: 6dp; }
+
+/* pastilles rondes à icône seule (lisible même avec beaucoup de parcelles) : prix ou nom au survol */
+.tag { width: 28dp; margin-left: -14dp; height: 28dp; line-height: 28dp; border-radius: 14dp; }
+.tag .ic { margin-right: 0dp; font-size: 13dp; }
+.tag .tag-text {
+    display: none; position: absolute; left: -46dp; top: 32dp; width: 120dp; height: 20dp; line-height: 20dp;
+    background-color: #392C43; color: #FFFFFF; border-radius: 6dp; font-size: 8.67dp;
+}
+.tag:hover .tag-text, .tag.selected .tag-text { display: block; }
+.tag:hover, .tag.selected { z-index: 10; }
+.activities { margin-top: 8dp; font-size: 10.67dp; color: #5B4A63; }
+.activities .ic { color: #A77BC4; }
+.price.small { font-size: 13.33dp; }
+.tag.expensive .ic { color: #C3B8CB; }
+
+
+/* la famille est sortie : pastille lavande « Vous êtes ici » (nom toujours visible) */
+.tag.here { background-color: #EBDDF5; border-color: #A77BC4; }
+.tag.here .ic { color: #6E4B8F; }
+.tag.here .tag-text { display: block; background-color: #6E4B8F; }
+
+/* sorties en ville : bouton taxi du panneau d'un lieu */
+.travel { display: block; margin-top: 6dp; }
+
+/* application de VTC (droite) */
+#ride {
+    position: absolute; right: 16dp; top: 66dp; width: 272dp; padding: 14dp 16dp;
+    animation: 0.35s cubic-out slide-in-right;
+}
+.ride-head { display: flex; flex-direction: row; align-items: center; margin-bottom: 10dp; }
+.ride-logo {
+    width: 30dp; height: 30dp; line-height: 30dp; border-radius: 10dp; text-align: center; margin-right: 8dp;
+    background-color: #A77BC4; color: #FFFFFF; font-size: 15dp;
+}
+.ride-app { flex: 1 1 auto; font-size: 16dp; font-weight: 900; color: #392C43; }
+.ride-stops { padding: 8dp 10dp; border-radius: 12dp; background-color: #F7F1FB; }
+.stop { display: flex; flex-direction: row; align-items: center; font-size: 11.2dp; font-weight: 800; color: #392C43; }
+.stop-text { flex: 1 1 auto; }
+.stop-label { font-size: 8dp; font-weight: 900; color: #A77BC4; letter-spacing: 0.6dp; }
+.dot { width: 10dp; height: 10dp; border-radius: 5dp; border: 2.5dp #A77BC4; background-color: #FFFFFF; margin-right: 9dp; }
+.dot.to { background-color: #6E4B8F; border-color: #6E4B8F; }
+.stop-line { width: 2dp; height: 10dp; margin: 2dp 0dp 2dp 6dp; background-color: #D6C2E6; }
+.ride-summary { margin: 10dp 0dp 6dp 0dp; font-size: 11.2dp; font-weight: 800; color: #5B4A63; }
+.ride-summary .ic { color: #A77BC4; }
+.ride-option {
+    display: flex; flex-direction: row; align-items: center; margin-top: 6dp; padding: 8dp 10dp;
+    border-radius: 12dp; border: 1.5dp #EFE6F5; background-color: #FFFFFF; cursor: pointer;
+    transition: background-color border-color 0.15s cubic-out;
+}
+.ride-option:hover { background-color: #FBF7FE; border-color: #D6C2E6; }
+.ride-option.selected { border-color: #A77BC4; background-color: #F4ECFA; }
+.ride-option.unaffordable { opacity: 0.55; }
+.opt-icon { font-size: 18dp; color: #A77BC4; margin-right: 10dp; }
+.opt-text { flex: 1 1 auto; }
+.opt-name { font-size: 12dp; font-weight: 900; color: #392C43; }
+.opt-detail { font-size: 9.33dp; color: #75687F; }
+.opt-price { font-size: 12dp; font-weight: 900; color: #392C43; }
+.ride-status { margin: 10dp 0dp 8dp 0dp; font-size: 10.67dp; color: #75687F; }
+.ride-status.warn { color: #C9544F; font-weight: 700; }
+.ride-status.live { padding: 8dp 10dp; border-radius: 10dp; background-color: #F4ECFA; color: #392C43; font-weight: 800; }
+.ride-status .ic { color: #A77BC4; }
+.ride-note { margin-top: 8dp; font-size: 8.67dp; color: #9A8FA3; }
+
+
+/* Maison partagée (cour commune) : les studios, libres, pris ou le nôtre. */
+.units { margin-top: 8dp; max-height: 230dp; overflow-y: auto; }
+.unit {
+    display: flex; flex-direction: row; align-items: center; margin-top: 5dp; padding: 7dp 10dp;
+    border-radius: 12dp; border: 1.5dp #EFE6F5; background-color: #FFFFFF;
+}
+.unit.mine { border-color: #A77BC4; background-color: #F4ECFA; }
+.unit.taken { opacity: 0.55; }
+.unit-icon { font-size: 16dp; color: #A77BC4; margin-right: 9dp; }
+.unit-text { flex: 1 1 auto; }
+.unit-name { font-size: 11.5dp; font-weight: 900; color: #392C43; }
+.unit-price { font-size: 9.33dp; color: #75687F; }
+.unit-state { font-size: 9.33dp; font-weight: 800; color: #75687F; }
+.unit.mine .unit-state { color: #6E4B8F; }
+.unit-rent { padding: 4dp 10dp; font-size: 10.5dp; }

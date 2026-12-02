@@ -1,0 +1,19 @@
+{
+  "parts": [
+    {
+      "name": "door",
+      "model": "fridge_vitre_door.glb",
+      "hinge": [
+        -0.3,
+        0.0,
+        0.125
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "open": -105.0
+    }
+  ]
+}

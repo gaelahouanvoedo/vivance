@@ -1,0 +1,378 @@
+<rml>
+<head>
+    <title>[[cas.window_title]]</title>
+    <link type="text/rcss" href="design.rcss"/>
+    <link type="text/rcss" href="create_character.rcss"/>
+</head>
+<!-- Créateur : le personnage occupe tout l'écran, les commandes flottent autour de lui.
+     Haut gauche : 4 familles (Profil, Apparence, Style, Personnalité) + rail de leurs catégories.
+     Haut droite : outils, quitter (✕) et valider (✓). Droite : panneau de la catégorie.
+     Bas gauche : membres du foyer.
+     Icônes : Phosphor Fill (assets/fonts/icons, licence MIT). -->
+<body data-model="cas">
+    <!-- Zone du personnage : glisser pour le faire tourner (doit rester le premier élément). -->
+    <div id="stage-area">
+    </div>
+
+    <!-- ======================================================================== familles + rail -->
+    <img id="brand" src="../../assets/ui/branding/logo-dark.png"/>
+    <div id="groups">
+        <div class="group" data-class-active="group == 'identity'" data-event-click="set_group('identity')"><span class="ic">&#xe4c2;</span><div class="group-label">[[cas.group.identity]]</div></div>
+        <div class="group" data-class-active="group == 'look'" data-event-click="set_group('look')"><span class="ic">&#xe3a8;</span><div class="group-label">[[cas.group.look]]</div></div>
+        <div class="group" data-class-active="group == 'style'" data-event-click="set_group('style')"><span class="ic">&#xe7fe;</span><div class="group-label">[[cas.group.style]]</div></div>
+        <div class="group" data-class-active="group == 'mind'" data-event-click="set_group('mind')"><span class="ic">&#xe74e;</span><div class="group-label">[[cas.group.mind]]</div></div>
+    </div>
+    <div id="rail">
+        <div data-if="group == 'identity'">
+            <div class="rail-item" data-class-active="category == 'identity'" data-event-click="set_category('identity')"><span class="ic">&#xe4c2;</span><div class="rail-label">[[cas.rail.identity]]</div></div>
+            <div class="rail-item" data-class-active="category == 'relations'" data-event-click="set_category('relations')"><span class="ic">&#xe582;</span><div class="rail-label">[[cas.rail.relations]]</div></div>
+            <div class="rail-item" data-if="diploma_visible || funds_visible || class_visible" data-class-active="category == 'path'" data-event-click="set_category('path')"><span class="ic">&#xe922;</span><div class="rail-label">[[cas.rail.path]]</div></div>
+        </div>
+        <div data-if="group == 'look'">
+            <div class="rail-item" data-class-active="category == 'body'" data-event-click="set_category('body')"><span class="ic">&#xe3a8;</span><div class="rail-label">[[cas.rail.body]]</div></div>
+            <div class="rail-item" data-if="tattoo_allowed" data-class-active="category == 'tattoos'" data-event-click="set_category('tattoos')"><span class="ic">&#xe3ac;</span><div class="rail-label">[[cas.rail.tattoos]]</div></div>
+            <div class="rail-item" data-class-active="category == 'face'" data-event-click="set_category('face')"><span class="ic">&#xe436;</span><div class="rail-label">[[cas.rail.face]]</div></div>
+            <div class="rail-item" data-class-active="category == 'hair'" data-event-click="set_category('hair')"><span class="ic">&#xeae0;</span><div class="rail-label">[[cas.rail.hair]]</div></div>
+            <div class="rail-item" data-class-active="category == 'brows'" data-event-click="set_category('brows')"><span class="ic">&#xe222;</span><div class="rail-label">[[cas.rail.brows]]</div></div>
+            <div class="rail-item" data-class-active="category == 'eyes'" data-event-click="set_category('eyes')"><span class="ic">&#xe220;</span><div class="rail-label">[[cas.rail.eyes]]</div></div>
+        </div>
+        <div data-if="group == 'style'">
+            <div class="rail-item" data-if="has_separates" data-class-active="category == 'top'" data-event-click="set_category('top')"><span class="ic">&#xe670;</span><div class="rail-label">[[cas.rail.top]]</div></div>
+            <div class="rail-item" data-if="has_separates" data-class-active="category == 'bottom'" data-event-click="set_category('bottom')"><span class="ic">&#xec88;</span><div class="rail-label">[[cas.rail.bottom]]</div></div>
+            <div class="rail-item" data-class-active="category == 'outfit'" data-event-click="set_category('outfit')"><span class="ic">&#xea7e;</span><div class="rail-label">[[cas.rail.outfit]]</div></div>
+            <div class="rail-item" data-class-active="category == 'shoes'" data-event-click="set_category('shoes')"><span class="ic">&#xe80c;</span><div class="rail-label">[[cas.rail.shoes]]</div></div>
+            <div class="rail-item" data-class-active="category == 'hat'" data-event-click="set_category('hat')"><span class="ic">&#xea28;</span><div class="rail-label">[[cas.rail.hat]]</div></div>
+            <div class="rail-item" data-class-active="category == 'accessories'" data-event-click="set_category('accessories')"><span class="ic">&#xe816;</span><div class="rail-label">[[cas.rail.accessories]]</div></div>
+        </div>
+        <div data-if="group == 'mind'">
+            <div class="rail-item" data-class-active="category == 'traits'" data-event-click="set_category('traits')"><span class="ic">&#xe6a2;</span><div class="rail-label">[[cas.rail.traits]]</div></div>
+            <div class="rail-item" data-class-active="category == 'aspiration'" data-event-click="set_category('aspiration')"><span class="ic">&#xe46a;</span><div class="rail-label">[[cas.rail.aspiration]]</div></div>
+            <div class="rail-item" data-class-active="category == 'preferences'" data-event-click="set_category('preferences')"><span class="ic">&#xe2a8;</span><div class="rail-label">[[cas.rail.preferences]]</div></div>
+        </div>
+    </div>
+
+    <!-- ======================================================================== outils -->
+    <div id="toolbar">
+        <div class="tool" data-class-disabled="!can_undo" data-event-click="undo"><span class="ic">&#xe038;</span><div class="tool-tip">[[common.undo]]</div></div>
+        <div class="tool" data-class-disabled="!can_redo" data-event-click="redo"><span class="ic">&#xe036;</span><div class="tool-tip">[[common.redo]]</div></div>
+        <div class="tool-sep"></div>
+        <div class="tool" data-event-click="randomize"><span class="ic">&#xe1ee;</span><div class="tool-tip">[[cas.tool.randomize]]</div></div>
+        <div class="tool" data-event-click="toggle_library"><span class="ic">&#xe68e;</span><div class="tool-tip">[[cas.tool.library]]</div></div>
+        <div class="tool" data-event-click="open_save"><span class="ic">&#xe248;</span><div class="tool-tip">[[cas.tool.save]]</div></div>
+        <div class="tool-sep"></div>
+        <div class="tool" data-event-click="toggle_help"><span class="ic">&#xe3e8;</span><div class="tool-tip">[[cas.tool.help]]</div></div>
+        <div class="tool" data-event-click="toggle_settings"><span class="ic">&#xe270;</span><div class="tool-tip">[[common.options]]</div></div>
+        <div class="tool quit" data-event-click="quit"><span class="ic">&#xe4f6;</span><div class="tool-tip">[[common.quit]]</div></div>
+        <div class="validate" data-event-click="validate"><span class="ic">&#xe182;</span><div class="tool-tip">[[cas.tool.validate]]</div></div>
+    </div>
+    <div id="notice" class="notice" data-if="toast != '' &amp;&amp; !confirm_quit">{{toast}}</div>
+    <div id="notice-warn" class="notice warn" data-if="confirm_quit">[[cas.confirm_quit]]</div>
+    <div id="notice-error" class="notice warn" data-if="error != ''">{{error}}</div>
+
+    <!-- ======================================================================== panneau de la catégorie -->
+    <div id="panel" class="card">
+        <div class="card-head"><span class="ic">{{category_icon}}</span>
+            <div><div class="title">{{category_label}}</div><div class="subtitle">{{category_subtitle}}</div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="panel-body scroll">
+                <!-- Identité : prénom, nom, âge, genre -->
+                <div data-if="category == 'identity'">
+                    <div class="names">
+            <div class="name-field" data-if="name_order == 'last_first'">
+                <div class="label">[[cas.identity.last_name]]</div>
+                <input type="text" data-value="family_name" maxlength="24"/>
+            </div>
+            <div class="name-field">
+                <div class="label">[[cas.identity.first_name]]</div>
+                <input type="text" data-value="first_name" data-event-change="first_name_changed" maxlength="18"/>
+            </div>
+            <div class="name-field" data-if="name_order != 'last_first'">
+                <div class="label">[[cas.identity.last_name]]</div>
+                <input type="text" data-value="family_name" maxlength="24"/>
+            </div>
+            <div class="btn icon dice" data-event-click="random_names" title="Prénom et nom au hasard"><span class="ic">&#xe1ee;</span></div>
+        </div>
+        <div class="id-row">
+            <div class="id-label">[[cas.identity.age]]</div>
+            <div class="ages">
+                <div class="age-chip" data-for="a : ages" data-class-active="a.id == age" data-class-baby="a.id == 'baby'" data-class-child="a.id == 'child'" data-class-teen="a.id == 'teen'" data-class-young="a.id == 'young_adult'" data-class-adult="a.id == 'adult'" data-class-elder="a.id == 'elder'" data-event-click="set_age(a.id)">
+                    <span class="ic" data-if="a.id == 'baby'">&#xe774;</span><span class="ic" data-if="a.id != 'baby'">&#xe3a8;</span>
+                    <div class="age-tip">{{a.label}}</div>
+                </div>
+            </div>
+        </div>
+        <div class="age-name">{{age_label}}</div>
+        <div class="id-row">
+            <div class="id-label">[[cas.identity.gender]]</div>
+            <div class="seg small">
+                <div class="seg-item" data-class-active="sex == 'F'" data-event-click="set_sex('F')"><span class="ic">&#xe6e0;</span>[[sex.female]]</div>
+                <div class="seg-item" data-class-active="sex == 'M'" data-event-click="set_sex('M')"><span class="ic">&#xe6e2;</span>[[sex.male]]</div>
+            </div>
+        </div>
+                </div>
+                <div data-if="category == 'path'">
+        <!-- Fonds de départ : chaque adulte a son compte ; part de chacun (nouvelle famille). -->
+        <div class="id-row" data-if="funds_visible">
+            <div class="id-label">[[cas.identity.funds]]</div>
+            <div class="funds-share">
+                <div class="btn icon small" data-class-disabled="!funds_can_remove" data-event-click="funds_share(-1)"><span class="ic">&#xe32a;</span></div>
+                <div class="funds-amount">{{funds_label}}</div>
+                <div class="btn icon small" data-class-disabled="!funds_can_add" data-event-click="funds_share(1)"><span class="ic">&#xe3d4;</span></div>
+            </div>
+        </div>
+        <div class="funds-total" data-if="funds_visible">{{funds_total}}</div>
+        <!-- Enfants : la classe ; ados : le cycle et, au second cycle, la série (les mêmes que dans le jeu). -->
+        <div class="id-row top" data-if="class_visible">
+            <div class="id-label">[[cas.identity.class]]</div>
+            <div class="diploma-chips">
+                <div class="diploma-chip" data-for="d : class_levels" data-class-active="d.id == class_level" data-event-click="set_class(d.id)">{{d.label}}</div>
+            </div>
+        </div>
+        <div class="id-row top" data-if="class_visible &amp;&amp; class_series.size &gt; 0">
+            <div class="id-label">[[cas.identity.series]]</div>
+            <div class="diploma-chips">
+                <div class="diploma-chip major" data-for="s : class_series" data-class-active="s.id == class_serie" data-event-click="set_class('series:' + s.id)">{{s.label}}</div>
+            </div>
+        </div>
+        <!-- Diplôme de départ (nouvelle famille) : le plus haut ; bac : sa série ; licence : sa filière. -->
+        <div class="id-row top" data-if="diploma_visible">
+            <div class="id-label">[[cas.identity.diploma]]</div>
+            <div class="diploma-chips">
+                <div class="diploma-chip" data-for="d : diploma_levels" data-class-active="d.id == diploma_level" data-event-click="set_diploma(d.id)">{{d.label}}</div>
+            </div>
+        </div>
+        <div class="id-row top" data-if="diploma_visible &amp;&amp; diploma_level == 'certificat'">
+            <div class="id-label">[[cas.identity.domain]]</div>
+            <div class="diploma-chips">
+                <div class="diploma-chip major" data-for="d : diploma_domains" data-class-active="d.id == diploma_domain" data-event-click="set_diploma('domain:' + d.id)">{{d.label}}</div>
+            </div>
+        </div>
+        <div class="id-row top" data-if="diploma_visible &amp;&amp; diploma_level == 'bac'">
+            <div class="id-label">[[cas.identity.series]]</div>
+            <div class="diploma-chips">
+                <div class="diploma-chip major" data-for="s : diploma_series" data-class-active="s.id == diploma_serie" data-event-click="set_diploma('series:' + s.id)">{{s.label}}</div>
+            </div>
+        </div>
+        <div class="id-row top" data-if="diploma_visible &amp;&amp; (diploma_level == 'licence' || diploma_level == 'master' || diploma_level == 'doctorat')">
+            <div class="id-label">[[cas.identity.major]]</div>
+            <div class="diploma-chips">
+                <div class="diploma-chip major" data-for="m : diploma_majors" data-class-active="m.id == diploma_major" data-event-click="set_diploma('major:' + m.id)">{{m.label}}</div>
+            </div>
+        </div>
+        <div class="id-row stack" data-if="diploma_visible &amp;&amp; diploma_skills != ''">
+            <div class="id-label">[[cas.identity.skills]]</div>
+            <div class="caption">{{diploma_skills}}</div>
+        </div>                </div>
+
+                <!-- Corps / Visage : curseurs (+ teint de peau pour le corps) -->
+                <div data-if="category == 'body' || category == 'face'">
+                    <div class="section" data-if="category == 'body'">[[cas.body.silhouette]]</div>
+                    <div class="slider-row" data-for="slider, i : sliders">
+                        <div class="slider-label">{{slider.label}}</div>
+                        <input type="range" min="-1" max="1" step="0.02" data-value="slider.value" data-event-change="slider_changed(i)"/>
+                    </div>
+                    <div data-if="category == 'body'">
+                        <div class="section">[[cas.body.skin_tone]]</div>
+                        <div class="swatches">
+                            <div class="swatch" data-for="s : skins" data-class-selected="s.selected"
+                                 data-style-background-color="s.color" data-event-click="pick_skin(s.id)"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accessoires : une zone à la fois (un accessoire au plus par zone) -->
+                <div class="seg filter acc-zones" data-if="category == 'accessories'">
+                    <div class="seg-item" data-if="sex == 'M' &amp;&amp; age != 'baby' &amp;&amp; age != 'child' &amp;&amp; age != 'teen'" data-class-active="accessory_zone == 'beard'" data-event-click="set_accessory_zone('beard')">[[cas.acc.beard]]</div>
+                    <div class="seg-item" data-class-active="accessory_zone == 'glasses'" data-event-click="set_accessory_zone('glasses')">[[cas.acc.glasses]]</div>
+                    <div class="seg-item" data-class-active="accessory_zone == 'earrings'" data-event-click="set_accessory_zone('earrings')">[[cas.acc.earrings]]</div>
+                    <div class="seg-item" data-class-active="accessory_zone == 'necklace'" data-event-click="set_accessory_zone('necklace')">[[cas.acc.necklace]]</div>
+                    <div class="seg-item" data-class-active="accessory_zone == 'bracelet'" data-event-click="set_accessory_zone('bracelet')">[[cas.acc.bracelet]]</div>
+                    <div class="seg-item" data-class-active="accessory_zone == 'ring'" data-event-click="set_accessory_zone('ring')">[[cas.acc.ring]]</div>
+                    <div class="seg-item" data-if="age != 'baby' &amp;&amp; age != 'child' &amp;&amp; age != 'teen'" data-class-active="accessory_zone == 'navel'" data-event-click="set_accessory_zone('navel')">[[cas.acc.navel]]</div>
+                    <div class="seg-item" data-class-active="accessory_zone == 'anklet'" data-event-click="set_accessory_zone('anklet')">[[cas.acc.anklet]]</div>
+                </div>
+                <!-- Vêtements, coiffure, accessoires, yeux : grille -->
+                <div class="style-filters" data-if="is_grid &amp;&amp; show_grid_filter">
+                    <div class="chip" data-for="f : grid_filters" data-class-active="grid_filter == f.id" data-event-click="set_grid_filter(f.id)">{{f.label}}</div>
+                </div>
+                <!-- Couleur du vêtement (teinte appliquée au modèle) : d'origine ou une couleur de la palette. -->
+                <div class="swatches cloth-colors" data-if="is_grid &amp;&amp; cloth_colors.size &gt; 0">
+                    <div class="swatch" data-for="c : cloth_colors" data-class-selected="c.selected" data-class-original="c.id == ''"
+                         data-style-background-color="c.color" data-event-click="set_cloth_color(c.id)">{{c.label}}</div>
+                </div>
+                <div class="grid" data-if="is_grid">
+                    <div class="cell" data-for="item : items" data-class-selected="item.selected" data-event-click="pick(item.id)">
+                        <img data-if="item.thumb != ''" data-attr-src="item.thumb"/>
+                        <div class="cell-swatch" data-if="item.color != ''" data-style-background-color="item.color == '' ? '#00000000' : item.color"></div>
+                        <div class="cell-label" data-if="item.thumb == '' &amp;&amp; item.color == ''">{{item.label}}</div>
+                    </div>
+                </div>
+
+                <!-- Tatouages : liste du membre, puis zone, motif, encre et placement du tatouage choisi -->
+                <div data-if="category == 'tattoos'">
+                    <div class="caption" data-if="!tattoo_allowed">[[cas.tattoo.too_young]]</div>
+                    <div data-if="tattoo_allowed">
+                        <div class="tattoo-head">
+                            <div class="section">[[cas.tattoo.mine]]</div>
+                            <div class="spacer"></div>
+                            <div class="caption">{{tattoo_count}}</div>
+                            <div class="chip tattoo-skin" data-class-selected="tattoo_undress" data-event-click="tattoo_undress"><span class="ic">&#xe670;</span>[[cas.tattoo.undress]]</div>
+                        </div>
+                        <div class="tattoo-list">
+                            <div class="tattoo-chip" data-for="tt : tattoo_rows" data-class-selected="tt.selected" data-event-click="tattoo_select(tt.index)">
+                                <img data-if="tt.thumb != ''" data-attr-src="tt.thumb"/>
+                                <div class="tattoo-chip-label">{{tt.label}}</div>
+                            </div>
+                            <div class="tattoo-chip add" data-if="tattoo_can_add" data-event-click="tattoo_add"><span class="ic">&#xe3d4;</span><div class="tattoo-chip-label">[[cas.tattoo.add]]</div></div>
+                        </div>
+                        <div class="caption" data-if="tattoo_rows.size == 0">[[cas.tattoo.empty]]</div>
+
+                        <div class="section">[[cas.tattoo.zone]]</div>
+                        <div class="chips"><div class="chip" data-for="z : tattoo_zones" data-class-selected="z.selected" data-event-click="tattoo_zone(z.id)">{{z.label}}</div></div>
+
+                        <div data-if="tattoo_index &gt;= 0">
+                            <div class="section">[[cas.tattoo.design]]</div>
+                            <div class="grid tattoo-grid">
+                                <div class="cell" data-for="d : tattoo_designs" data-class-selected="d.selected" data-event-click="tattoo_design(d.id)"><img data-attr-src="d.thumb"/></div>
+                            </div>
+                            <div class="section">[[cas.tattoo.ink]]</div>
+                            <div class="swatches">
+                                <div class="swatch" data-for="ink : tattoo_inks" data-class-selected="ink.selected" data-attr-title="ink.label"
+                                     data-style-background-color="ink.color" data-event-click="tattoo_ink(ink.id)"></div>
+                            </div>
+                            <div class="section">[[cas.tattoo.placement]]</div>
+                            <div class="slider-row" data-for="slider, i : tattoo_sliders">
+                                <div class="slider-label">{{slider.label}}</div>
+                                <input type="range" min="0" max="1" step="0.005" data-value="slider.value" data-event-change="tattoo_slider(i)"/>
+                            </div>
+                            <div class="tattoo-actions">
+                                <div class="chip" data-event-click="tattoo_flip"><span class="ic">&#xe0a0;</span>[[cas.tattoo.flip]]</div>
+                                <div class="chip danger" data-event-click="tattoo_remove"><span class="ic">&#xe4a6;</span>[[cas.tattoo.remove]]</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Traits -->
+                <div data-if="category == 'traits'">
+                    <div class="tabs"><div class="chip" data-for="g : trait_groups" data-class-active="g.id == trait_group" data-event-click="set_trait_group(g.id)">{{g.name}}</div></div>
+                    <div class="caption">{{trait_count}}</div>
+                    <div class="chips"><div class="chip" data-for="t : trait_chips" data-class-selected="t.selected" data-class-blocked="t.blocked" data-event-click="toggle_trait(t.id)">{{t.name}}</div></div>
+                    <div class="section" data-if="chosen_traits.size &gt; 0">[[cas.traits.chosen]]</div>
+                    <div class="item-card" data-for="t : chosen_traits"><div class="item-title">{{t.name}}</div><div class="caption">{{t.description}}</div></div>
+                </div>
+
+                <!-- Aspirations -->
+                <div data-if="category == 'aspiration'">
+                    <div class="item-card asp" data-for="asp : aspirations" data-class-selected="asp.selected" data-class-locked="asp.locked" data-event-click="pick_aspiration(asp.id)">
+                        <div class="asp-icon" data-style-background-color="asp.color"><img data-attr-src="asp.icon"/></div>
+                        <div class="item-title">{{asp.name}}</div>
+                        <div class="caption">{{asp.description}}</div>
+                        <div class="caption accent" data-if="asp.selected">[[cas.aspiration.bonus|bonus={{asp.bonus}}]]</div>
+                        <div class="caption accent" data-if="asp.selected">[[cas.aspiration.reward|reward={{asp.reward}}]]</div>
+                        <div class="error" data-if="asp.locked">[[cas.aspiration.locked]]</div>
+                    </div>
+                </div>
+
+                <!-- Goûts -->
+                <div data-if="category == 'preferences'">
+                    <div class="tabs"><div class="chip" data-for="t : themes" data-class-active="t.id == theme" data-event-click="set_theme(t.id)">{{t.name}}</div></div>
+                    <div class="caption">{{preference_count}}</div>
+                    <div class="error">{{preference_error}}</div>
+                    <div class="pref" data-for="p : preference_rows">
+                        <div class="pref-name">{{p.name}}</div>
+                        <div class="tri">
+                            <div class="tri-item like" data-class-active="p.state == 1" data-event-click="set_preference(p.id, 1)">[[cas.preferences.like]]</div>
+                            <div class="tri-item" data-class-active="p.state == 0" data-event-click="set_preference(p.id, 0)">—</div>
+                            <div class="tri-item dislike" data-class-active="p.state == -1" data-event-click="set_preference(p.id, -1)">[[cas.preferences.dislike]]</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Liens familiaux -->
+                <div data-if="category == 'relations'">
+                    <div class="caption" data-if="relation_rows.size == 0">[[cas.relations.empty]]</div>
+                    <div data-if="relation_rows.size > 0">
+                        <div class="section">[[cas.relations.step_who]]</div>
+                        <div class="rel-targets">
+                            <div class="rel-target" data-for="row : relation_rows" data-class-selected="row.index == relation_target" data-event-click="relation_target(row.index)">
+                                <div class="rel-avatar" data-style-background-color="row.color">{{row.initial}}</div>
+                                <div class="rel-name">{{row.name}}</div>
+                                <div class="caption">{{row.info}}</div>
+                            </div>
+                        </div>
+                        <div data-for="row : relation_rows">
+                            <div data-if="row.index == relation_target">
+                                <div class="section">[[cas.relations.step_link|name={{row.name}}]]</div>
+                                <div class="chips"><div class="chip" data-for="opt : row.options" data-class-selected="opt.selected" data-event-click="set_relation(row.index, opt.type)">{{opt.label}}</div></div>
+                                <div class="caption">[[cas.relations.rules]]</div>
+                            </div>
+                        </div>
+                        <div class="section">[[cas.relations.all]]</div>
+                        <div class="rel-summary" data-for="row : relation_rows"><div class="dot" data-style-background-color="row.color"></div><div class="caption">{{row.sentence}}</div></div>
+                    </div>
+                </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================== foyer (bas gauche) -->
+    <div id="family">
+        <div class="portrait" data-for="member, i : members" data-class-selected="member.selected" data-event-click="select_member(i)">
+            <img class="portrait-photo" data-if="member.photo != ''" data-attr-src="member.photo"/>
+            <div class="portrait-initial" data-if="member.photo == ''" data-style-background-color="member.color">{{member.initial}}</div>
+            <div class="portrait-name">{{member.name}}</div>
+        </div>
+        <div class="portrait add" data-if="can_add" data-event-click="add_member"><span class="ic">&#xe3d4;</span><div class="portrait-name">[[cas.family.add]]</div></div>
+        <div class="family-actions">
+            <div class="chip" data-if="can_remove" data-event-click="remove_member">[[cas.family.remove]]</div>
+            <div class="caption">{{members.size}} / 8</div>
+        </div>
+    </div>
+
+
+    <!-- ======================================================================== fenêtres -->
+    <div class="overlay" data-if="show_help" data-event-click="toggle_help">
+        <div class="dialog card">
+            <div class="title">[[cas.help.title]]</div>
+            <p class="help">[[cas.help.rotate]]</p>
+            <p class="help">[[cas.help.random]]</p>
+            <p class="help">[[cas.help.shortcuts]]</p>
+            <p class="caption">[[common.click_to_close]]</p>
+        </div>
+    </div>
+    <div class="overlay" data-if="show_library">
+        <div class="dialog card wide">
+            <div class="title">[[cas.tool.library]]</div>
+            <div class="caption">[[cas.library.location]]</div>
+            <div class="library scroll">
+                <div class="caption" data-if="households.size == 0">[[cas.library.empty]]</div>
+                <div class="household" data-for="h : households" data-event-click="load_household(h.path)">
+                    <div class="household-head"><div class="item-title">{{h.name}}</div><div class="spacer"></div><div class="caption">{{h.info}}</div></div>
+                    <div class="previews">
+                        <div class="preview" data-for="p : h.members">
+                            <img class="preview-photo" data-if="p.photo != ''" data-attr-src="p.photo"/>
+                            <div class="preview-avatar" data-if="p.photo == ''" data-style-background-color="p.color">{{p.initial}}</div>
+                            <div class="preview-name">{{p.name}}</div>
+                            <div class="caption">{{p.info}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="dialog-actions"><div class="btn" data-event-click="toggle_library">[[common.close]]</div></div>
+        </div>
+    </div>
+    <div class="overlay" data-if="show_save">
+        <div class="dialog card">
+            <div class="title">[[cas.save.title]]</div>
+            <div class="caption">[[cas.save.subtitle]]</div>
+            <div class="section">[[cas.save.name]]</div>
+            <input type="text" class="save-name" data-value="save_name" maxlength="32"/>
+            <div class="dialog-actions">
+                <div class="btn" data-event-click="cancel_save">[[common.cancel]]</div>
+                <div class="btn primary" data-event-click="save_household"><span class="ic">&#xe248;</span>[[cas.tool.save]]</div>
+            </div>
+        </div>
+    </div>
+</body>
+</rml>

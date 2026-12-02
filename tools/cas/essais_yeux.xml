@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contrôle des yeux avec les curseurs qui touchent les paupières et les globes :
+     AfriLife.exe --essayage tools/cas/essais_yeux.xml -> build/essayage/yeux_*.png -->
+<Essayage>
+  <Essai id="yeux_neutre" sex="F" age="young_adult" skin="young_caucasian_female" eyes="bluegreen" hair="short01" hair_color="#9C7F55" vues="face" />
+  <Essai id="yeux_grands" sex="F" age="young_adult" skin="young_caucasian_female" eyes="bluegreen" hair="short01" vues="face" hair_color="#9C7F55" sliders="eye_size:1" />
+  <Essai id="yeux_petits" sex="F" age="young_adult" skin="young_caucasian_female" eyes="bluegreen" hair="short01" vues="face" hair_color="#9C7F55" sliders="eye_size:-1" />
+  <Essai id="yeux_tete" sex="M" age="young_adult" skin="young_african_male" eyes="green" hair="court_naturel" sliders="head_width:1 eye_size:0.54 eye_spacing:1" vues="face" />
+</Essayage>

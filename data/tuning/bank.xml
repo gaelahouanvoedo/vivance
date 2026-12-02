@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Appli Banque : épargne, budget, objectifs, papiers, micro-crédit (montants en centièmes d'ance). Logique : sim/Banking.
+  - Savings   : intérêts mensuels de l'épargne (versés le 1er du mois sur le compte courant).
+  - Budget    : catégories de dépenses (ordre d'affichage) et budget du mois proposé par défaut ; un dépassement
+                donne une alerte et l'humeur « Budget dépassé » (une fois par catégorie et par mois).
+                income et transfers ne sont pas des dépenses : pas de budget.
+  - Goals     : objectifs d'épargne proposés (montant visé, icône Phosphor).
+  - Documents : papiers demandés à la mairie depuis l'appli (frais, délai en jours) ; le certificat de résidence
+                exige un logement.
+  - Loans     : micro-crédit. Plafond = max x confiance / 100 ; intérêts par mois sur le capital ; durées et montants
+                proposés ; confiance de départ, gagnée à chaque mensualité payée, perdue à chaque retard, bonus quand le
+                crédit est soldé ; sous trust_minimum, plus de crédit ; papier exigé (document).
+  - Requests  : demander de l'argent à un habitant : amitié minimale et montant maximal.
+-->
+<Bank>
+  <Savings monthly_rate="0.005"/>
+  <Budget>
+    <Category id="food"      limit="60000"/>
+    <Category id="leisure"   limit="40000"/>
+    <Category id="transport" limit="30000"/>
+    <Category id="bills"     limit="50000"/>
+    <Category id="housing"   limit="0"/>
+    <Category id="other"     limit="20000"/>
+  </Budget>
+  <Goals>
+    <Goal id="car"      target="2500000" icon="e112"/>
+    <Goal id="house"    target="10000000" icon="e2c4"/>
+    <Goal id="trip"     target="400000" icon="e5d6"/>
+    <Goal id="party"    target="150000" icon="e6a2"/>
+    <Goal id="studies"  target="300000" icon="e0e6"/>
+    <Goal id="phone"    target="120000" icon="e1e0"/>
+  </Goals>
+  <Documents>
+    <Document id="id_card"   fee="5000" days="2"/>
+    <Document id="residence" fee="3000" days="1" needs_home="true"/>
+  </Documents>
+  <Loans max="1000000" monthly_rate="0.02" months="3 6 12" amounts="50000 100000 250000 500000"
+         trust_start="50" trust_on_time="3" trust_late="15" trust_paid_off="10" trust_minimum="20" document="id_card"/>
+  <Requests friendship="30" max_townie="20000"/>
+</Bank>

@@ -1,0 +1,137 @@
+/* =====================================================================================
+   DESIGN SYSTEM VIVANCE — source unique des styles d'interface (ambiance pastel chaleureuse).
+
+   Cotes de référence : 1600×900 (valeurs × 0,8 en dp). Mise à l'échelle sur une hauteur de 720 px
+   (1dp = 1 px en 1280×720, 1,5 px en 1920×1080, 2 px en 2560×1440 ; DPI Windows inclus).
+   Les valeurs du cahier des charges (en px à 1920×1080) sont donc divisées par 1,5.
+
+   Couleurs                 Espacements (multiples de 8 px)   Typographie (Nunito)
+   fond      #F8F1E9        s1  8 px = 5.33dp                 titre écran   28 px = 18.67dp
+   texte     #392C43        s2 16 px = 10.67dp                titre panneau 22 px = 14.67dp
+   accent    #A77BC4        s3 24 px = 16dp                   texte         16 px = 10.67dp
+   bordure   #DFD0E6        s4 32 px = 21.33dp                légende       13 px = 8.67dp
+   carte     #FFFFFF        Rayons : 12 px = 8dp, 16 px = 10.67dp, 20 px = 13.33dp
+   accent foncé #8A5FAE · accent doux #F1E8F7 · texte secondaire #75687F · danger #C9544F
+   Boutons : 44–48 px de haut = 29.33–32dp.
+   ===================================================================================== */
+
+body, div, p, span, h1 { display: block; }
+span { display: inline; }
+body {
+    font-family: "Nunito"; font-weight: 500; font-size: 12.8dp; color: #392C43;
+    width: 100%; height: 100%; margin: 0;
+}
+.ic { font-family: icons; font-weight: normal; vertical-align: middle; }
+.scroll { overflow-y: auto; }
+.spacer { flex: 1 1 auto; }
+.muted { color: #75687F; }
+.accent { color: #8A5FAE; }
+
+/* --- textes ----------------------------------------------------------------------- */
+.title-xl { font-size: 20.8dp; font-weight: 800; }
+.title { font-size: 17.6dp; font-weight: 800; }
+.subtitle { font-size: 11.2dp; color: #75687F; }
+.section { font-size: 14.4dp; font-weight: 700; margin: 12.8dp 0dp 6.4dp 0dp; }
+.label { font-size: 12dp; font-weight: 600; color: #75687F; margin-bottom: 3.2dp; }
+.caption { font-size: 11.2dp; color: #75687F; }
+.error { font-size: 11.2dp; color: #C9544F; }
+
+/* --- cartes ----------------------------------------------------------------------- */
+.card {
+    background-color: #FFFCF8; border: 1dp #E9DEEF; border-radius: 13.33dp;
+    padding: 16dp;
+}
+.card-head { display: flex; flex-direction: row; align-items: center; margin-bottom: 5.33dp; }
+.card-head .ic { font-size: 16dp; color: #8A5FAE; width: 21.33dp; }
+.divider { height: 1dp; margin: 8dp 0dp; background-color: #DFD0E6; }
+
+/* --- boutons ---------------------------------------------------------------------- */
+.btn {
+    display: block; text-align: center; white-space: nowrap;
+    height: 36dp; line-height: 34dp; padding: 0dp 12.8dp; border-radius: 18dp;
+    background-color: #FFFCF8; border: 1dp #DFD0E6;
+    font-size: 12.8dp; font-weight: 700; color: #392C43; cursor: pointer;
+}
+.btn .ic { font-size: 12dp; margin-right: 4dp; }
+.btn.large { line-height: 36.4dp; }
+.btn:hover { background-color: #F1E8F7; border-color: #A77BC4; }
+.btn.disabled, .btn.disabled:hover { color: #B9AEC1; background-color: #FFFFFF99; border-color: #EEE6F1; transform: none; cursor: default; }
+.btn.primary { background-color: #A77BC4; border-color: #A77BC4; color: #FFFFFF; }
+/* survol : le bouton s'éclaire et se soulève (jamais plus sombre) */
+.btn.primary:hover { background-color: #B98FD6; border-color: #B98FD6; }
+/* désactivé : prioritaire sur « primary » (sinon le bouton paraît cliquable) */
+.btn.primary.disabled, .btn.primary.disabled:hover { color: #FFFFFF; background-color: #D9CCE3; border-color: #D9CCE3; transform: none; cursor: default; }
+.btn.icon { width: 36dp; padding: 0dp; }
+.btn.icon .ic { margin-right: 0dp; font-size: 13.33dp; }
+.btn.large { height: 38.4dp; padding: 0dp 19.2dp; font-size: 13.6dp; border-radius: 19.2dp; }
+
+/* --- contrôle segmenté (Femme / Homme...) ---------------------------------------------- */
+.seg { display: flex; flex-direction: row; }
+.seg-item {
+    flex: 1 1 0dp; display: block; text-align: center; white-space: nowrap;
+    height: 35.2dp; line-height: 33.2dp; margin-right: 6.4dp; border-radius: 17.6dp;
+    background-color: #FFFFFF; border: 1dp #DFD0E6; font-weight: 700; cursor: pointer;
+}
+.seg-item:last-child { margin-right: 0dp; }
+.seg-item .ic { margin-right: 4dp; }
+.seg-item:hover { border-color: #A77BC4; }
+.seg-item.active { background-color: #A77BC4; border-color: #A77BC4; color: #FFFFFF; }
+
+/* --- champs ---------------------------------------------------------------------------- */
+input.text {
+    display: block; height: 35.2dp; padding: 8dp 9.6dp; box-sizing: border-box;
+    background-color: #FFFFFF; border: 1dp #DFD0E6; border-radius: 8dp;
+    font-size: 12.8dp; font-weight: 700; color: #392C43;
+}
+input.text:focus { border-color: #A77BC4; }
+input.range { display: block; width: 100%; height: 13.33dp; }
+input.range slidertrack { height: 4dp; margin-top: 4.67dp; background-color: #E9DDF0; border-radius: 2dp; }
+input.range sliderbar { width: 13.33dp; height: 13.33dp; background-color: #FFFFFF; border: 2dp #A77BC4; border-radius: 6.67dp; cursor: pointer; }
+input.range sliderbar:hover { background-color: #F1E8F7; }
+input.range sliderarrowdec, input.range sliderarrowinc { width: 0dp; height: 0dp; }
+
+select {
+    display: block; height: 35.2dp; background-color: #FFFFFF; border: 1dp #DFD0E6; border-radius: 9.6dp;
+    font-size: 12.8dp; font-weight: 700; color: #392C43; cursor: pointer;
+}
+select selectvalue { padding: 9dp 9.6dp; }
+select selectarrow { width: 13dp; height: 35.2dp; margin-right: 10dp; decorator: image(../../assets/ui/chevron-down.png contain center center); }
+select selectbox { margin-top: 2.67dp; padding: 4dp 0dp; background-color: #FFFFFF; border: 1dp #DFD0E6; border-radius: 8dp; }
+select selectbox option { padding: 5.33dp 8dp; }
+select selectbox option:hover { background-color: #F1E8F7; }
+
+scrollbarvertical { width: 4dp; margin-left: 2.67dp; }
+scrollbarvertical slidertrack { background-color: #F1E8F7; border-radius: 2dp; }
+scrollbarvertical sliderbar { background-color: #CDB6D2; border-radius: 2dp; }
+scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { width: 0dp; height: 0dp; }
+
+/* --- puces, onglets, pastilles ------------------------------------------------------------- */
+.chip {
+    display: inline-block; height: 27.2dp; line-height: 27.2dp; padding: 0dp 9.6dp; margin: 0dp 4.8dp 4.8dp 0dp;
+    border-radius: 13.6dp; background-color: #FFFFFF; border: 1dp #DFD0E6;
+    font-size: 11.2dp; font-weight: 700; cursor: pointer;
+}
+.chip:hover { border-color: #A77BC4; }
+.chip.selected, .chip.active { background-color: #A77BC4; border-color: #A77BC4; color: #FFFFFF; }
+.chip.blocked, .chip.blocked:hover { color: #B9AEC1; border-color: #EEE6F1; cursor: default; }
+
+/* --- fenêtres modales -------------------------------------------------------------------------- */
+.overlay { position: absolute; left: 0dp; top: 0dp; right: 0dp; bottom: 0dp; background-color: #392C4366; }
+.dialog { position: absolute; left: 50%; top: 50%; width: 360dp; margin-left: -180dp; margin-top: -130dp; }
+.dialog-actions { display: flex; flex-direction: row; justify-content: flex-end; margin-top: 10.67dp; }
+
+/* --- mouvement (AGENTS.md : « tout bouge ») ------------------------------------------- */
+.btn, .seg-item, .chip, .nav-item, .cell, .swatch, .member, .item-card, .tri-item {
+    transition: background-color border-color transform color 0.18s cubic-out;
+}
+.btn:hover, .chip:hover, .seg-item:hover { transform: translateY(-1.5dp); }
+.btn:active, .chip:active, .seg-item:active, .nav-item:active, .cell:active { transform: scale(0.95); }
+
+@keyframes slide-in-left { from { transform: translateX(-40dp); opacity: 0; } to { transform: translateX(0dp); opacity: 1; } }
+@keyframes slide-in-right { from { transform: translateX(40dp); opacity: 0; } to { transform: translateX(0dp); opacity: 1; } }
+@keyframes slide-in-up { from { transform: translateY(24dp); opacity: 0; } to { transform: translateY(0dp); opacity: 1; } }
+@keyframes slide-in-down { from { transform: translateY(-20dp); opacity: 0; } to { transform: translateY(0dp); opacity: 1; } }
+@keyframes fade-up { from { transform: translateY(8dp); opacity: 0; } to { transform: translateY(0dp); opacity: 1; } }
+@keyframes pop-in { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.dialog { animation: 0.22s cubic-out pop-in; }
+.overlay { animation: 0.18s linear-in-out fade-up; }

@@ -1,0 +1,44 @@
+/* Options — mise en page. Couleurs, typographie et composants : design.rcss. */
+
+body { display: block; z-index: 100; }
+#shade { position: absolute; left: 0dp; top: 0dp; right: 0dp; bottom: 0dp; background-color: #392C4366; }
+#window {
+    position: absolute; left: 50%; top: 50%; width: 660dp; height: 470dp; margin-left: -330dp; margin-top: -235dp;
+    display: flex; flex-direction: column; padding: 14dp 16dp; animation: 0.22s cubic-out pop-in;
+}
+.head { display: flex; flex-direction: row; align-items: center; margin-bottom: 10dp; }
+.head-ic { font-size: 18dp; color: #8A5FAE; margin-right: 8dp; }
+.close {
+    width: 30dp; height: 30dp; line-height: 30dp; border-radius: 15dp; text-align: center; color: #75687F; cursor: pointer;
+    transition: background-color 0.15s cubic-out;
+}
+.close:hover { background-color: #F1E8F7; }
+
+.layout { display: flex; flex-direction: row; flex: 1 1 0dp; min-height: 0dp; gap: 12dp; }
+.tabs-col { flex: 0 0 132dp; }
+.tab {
+    display: block; height: 34dp; line-height: 34dp; padding: 0dp 10dp; margin-bottom: 4dp; border-radius: 10dp;
+    font-size: 12dp; font-weight: 800; color: #5B4A63; cursor: pointer; transition: background-color transform 0.15s cubic-out;
+}
+.tab .ic { display: inline-block; width: 22dp; color: #8A5FAE; }
+.tab:hover { background-color: #F1E8F7; transform: translateX(2dp); }
+.tab.active { background-color: #A77BC4; color: #FFFFFF; }
+.tab.active .ic { color: #FFFFFF; }
+
+.content { flex: 1 1 0dp; min-height: 0dp; overflow-y: auto; padding-right: 6dp; }
+.group-title { margin: 6dp 0dp 6dp 0dp; font-size: 9.33dp; font-weight: 900; color: #A77BC4; letter-spacing: 1dp; }
+.row { display: flex; flex-direction: row; align-items: center; min-height: 34dp; margin-bottom: 4dp; gap: 8dp; }
+.label-col { flex: 0 0 170dp; font-size: 11.2dp; font-weight: 700; color: #392C43; }
+.row input.range { flex: 1 1 auto; }
+.value { flex: 0 0 64dp; text-align: right; font-size: 11.2dp; font-weight: 800; color: #8A5FAE; }
+.seg.wrap { flex-wrap: wrap; }
+.row .seg { flex: 1 1 auto; flex-wrap: wrap; gap: 4dp 0dp; }
+.seg .seg-item { flex: 0 0 auto; height: 26dp; line-height: 24dp; padding: 0dp 11dp; margin-right: 4dp; font-size: 10.67dp; }
+.field { flex: 1 1 auto; }
+.btn.small { height: 28dp; line-height: 26dp; padding: 0dp 12dp; font-size: 11.2dp; }
+.note { font-size: 9.33dp; }
+.note-block { margin-top: 10dp; font-size: 9.33dp; line-height: 13dp; }
+.custom { margin: -2dp 0dp 4dp 178dp; color: #8A5FAE; }
+
+/* durée de vie : jours passés dans chaque âge, recalculés selon le choix */
+.lifespan-summary { margin: 2dp 0dp 6dp 0dp; font-weight: 800; color: #8A5FAE; }

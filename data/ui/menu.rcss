@@ -1,0 +1,85 @@
+/* Menu principal, charger une partie, nouvelle partie — mise en page dans le thème pastel du jeu.
+   Couleurs, typographie et composants : design.rcss. */
+
+body { display: block; }
+
+/* --- marque ------------------------------------------------------------------------------ */
+#brand { position: absolute; left: 44dp; top: 30dp; animation: 0.4s cubic-out slide-in-down; }
+#brand img { display: block; width: 206dp; height: 70dp; }
+#tagline { margin-top: 6dp; font-size: 14.4dp; font-weight: 700; color: #75687F; }
+
+/* --- onglets du haut ------------------------------------------------------------------------ */
+#tabs {
+    position: absolute; left: 50%; top: 24dp; width: 280dp; margin-left: -140dp; padding: 4dp;
+    background-color: #FFFCF8; border: 1dp #E9DEEF; border-radius: 22dp; animation: 0.35s cubic-out slide-in-down;
+}
+#tabs .seg-item { height: 32dp; line-height: 30dp; border-color: #00000000; font-size: 12dp; letter-spacing: 1dp; }
+#tabs .seg-item.disabled { color: #B9AEC1; background-color: #00000000; cursor: default; }
+.soon { font-size: 8dp; font-weight: 800; color: #A77BC4; margin-left: 2dp; }
+
+/* --- foyer et menu (gauche) --------------------------------------------------------------- */
+#household {
+    position: absolute; left: 44dp; top: 31%; width: 260dp; padding: 12dp 16dp;
+    animation: 0.45s cubic-out slide-in-left;
+}
+.eyebrow { font-size: 9.33dp; font-weight: 900; color: #A77BC4; letter-spacing: 1.5dp; }
+.family-name { margin-top: 2dp; font-size: 22.4dp; font-weight: 900; color: #392C43; }
+.summary { margin-top: 2dp; font-size: 12.8dp; color: #75687F; }
+
+#menu { position: absolute; left: 44dp; top: 48%; width: 380dp; animation: 0.5s cubic-out slide-in-left; }
+.menu-item {
+    display: block; padding: 3dp 0dp 3dp 12dp; margin-bottom: 4dp; border-left: 4dp #00000000;
+    font-size: 27dp; font-weight: 800; color: #392C43; cursor: pointer;
+    transition: color border-color transform 0.18s cubic-out;
+}
+/* survol : la ligne s'éclaire en lavande et avance légèrement (jamais plus sombre) */
+.menu-item:hover { color: #A77BC4; border-left-color: #A77BC4; transform: translateX(6dp); }
+.menu-item.hero { font-size: 46dp; font-weight: 900; }
+.menu-item.small { font-size: 16dp; font-weight: 700; color: #5B4A63; }
+.menu-item.small .ic { color: #A77BC4; font-size: 14dp; }
+.menu-item.disabled, .menu-item.disabled:hover { color: #C9BFD0; border-left-color: #00000000; transform: none; cursor: default; }
+.menu-sep { height: 1dp; width: 220dp; margin: 14dp 0dp 10dp 12dp; background-color: #DFD0E6; }
+
+/* --- à la une (droite) ---------------------------------------------------------------------- */
+#featured { position: absolute; right: 40dp; top: 76dp; width: 290dp; animation: 0.5s cubic-out slide-in-right; }
+#featured .eyebrow { margin: 0dp 0dp 8dp 4dp; }
+.feature { padding: 0dp; margin-bottom: 14dp; overflow: hidden; transition: transform 0.2s cubic-out; }
+.feature:hover { transform: translateY(-3dp); }
+.thumb { position: relative; height: 70dp; border-radius: 13dp 13dp 0dp 0dp; }
+.thumb.lavender { decorator: linear-gradient(135deg, #D9C4EE, #A77BC4); }
+.thumb.peach { decorator: linear-gradient(135deg, #FFE0C7, #F2A07B); }
+.thumb.mint { decorator: linear-gradient(135deg, #CDEFDD, #7CC4A0); }
+.tag {
+    position: absolute; left: 12dp; top: 12dp; padding: 3dp 9dp; border-radius: 10dp;
+    background-color: #FFFFFFCC; font-size: 8.67dp; font-weight: 900; color: #5B4A63; letter-spacing: 1dp;
+}
+.thumb-ic { position: absolute; right: 14dp; top: 14dp; font-size: 38dp; color: #FFFFFFB0; }
+.feature-body { position: relative; padding: 10dp 14dp 12dp 14dp; min-height: 54dp; }
+.feature-title { font-size: 16dp; font-weight: 900; color: #392C43; }
+.feature-text { margin-top: 2dp; font-size: 11.2dp; color: #75687F; }
+.feature .btn.small { display: inline-block; margin-top: 8dp; height: 28dp; line-height: 26dp; padding: 0dp 14dp; font-size: 11.2dp; }
+
+#version { position: absolute; left: 44dp; bottom: 18dp; font-size: 9.33dp; color: #A59BAD; }
+
+/* --- fenêtres centrées : charger une partie, nouvelle partie ----------------------------- */
+.center-panel {
+    position: absolute; left: 50%; top: 50%; width: 520dp; margin-left: -260dp; padding: 20dp 24dp;
+    transform: translateY(-50%); animation: 0.3s cubic-out pop-in;
+}
+.center-panel .eyebrow { text-align: center; }
+.center-panel h1 { display: block; margin: 4dp 0dp 14dp 0dp; text-align: center; font-size: 22.4dp; font-weight: 900; color: #392C43; }
+.center-panel input.text { width: 100%; }
+.save-list { height: 300dp; overflow-y: auto; padding-right: 4dp; }
+.save-row {
+    display: block; padding: 10dp 14dp; margin-bottom: 8dp; border-radius: 12dp; background-color: #FFFFFF;
+    border: 1.5dp #EEE6F1; cursor: pointer; transition: border-color transform 0.15s cubic-out;
+}
+.save-row:hover { border-color: #CDB6D2; transform: translateY(-1.5dp); }
+.save-row.selected { border-color: #A77BC4; background-color: #F7F0FB; }
+.save-name { font-size: 14.4dp; font-weight: 900; color: #392C43; }
+.save-meta { font-size: 11.2dp; color: #75687F; }
+.save-date { font-size: 9.33dp; color: #A59BAD; }
+.empty { padding: 30dp 0dp; text-align: center; color: #75687F; }
+.actions { display: flex; flex-direction: row; justify-content: flex-end; gap: 8dp; margin-top: 14dp; }
+.btn.danger { color: #C9544F; border-color: #F2C9C4; }
+.btn.danger:hover { background-color: #FBE9E7; border-color: #E4877F; }

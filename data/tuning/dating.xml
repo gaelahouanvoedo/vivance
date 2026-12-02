@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Appli Rencontres, « Cœur de Lilas » (logique : sim/LifeApps). Un homme et une femme, adultes (règle du jeu).
+  - Place : lieux de rendez-vous (parcelle), coût par personne (payé par celui qui invite, pour deux), romance gagnée ;
+  - couple_at : romance pour passer de « on se fréquente » à « en couple » ; propose_at : pour demander en mariage ;
+  - wedding_fee : mariage à la mairie (sur place) ; anniversary_days : un « mois » de couple fêté.
+  Après le mariage, le conjoint peut emménager : il rejoint la famille.
+  - propose_compat : compatibilité minimale pour accepter une demande en mariage (réponse sans hasard) ;
+    discover_after : rendez-vous après lesquels un infidèle est découvert (son conjoint l'appelle).
+  Couples : situation des habitants adultes (sim/LifeApps assignCouples) : part de célibataires, de couples non mariés
+  (le reste marié ; seniors : single_elder célibataires), part d'hommes infidèles (en couple ou mariés, sur Crushy).
+-->
+<Dating couple_at="35" propose_at="70" propose_compat="45" discover_after="2" wedding_fee="50000" anniversary_days="30">
+  <Couples single="0.35" unmarried="0.20" single_elder="0.25" unfaithful="0.15"/>
+  <!-- Vie de couple des habitants (sim/CityCouples), chances par jour : rencontre d'un célibataire, mariage (après
+       marry_after jours ensemble), grossesse (jeune adulte, adulte ; pregnancy_days jours ; max_children enfants),
+       infidèle démasqué (séparation, divorce s'ils étaient mariés). -->
+  <!-- Déménagements (sim/CityCouples moveLife), chances par jour : une famille quitte sa maison (out) ; un couple marié
+       sans maison s'installe dans une maison libre (in) ; une nouvelle famille arrive en ville (newcomers), jusqu'à
+       max_growth fois la population de départ. -->
+  <Moves out="0" in="0.05" newcomers="0" max_growth="1.3"/>  <!-- familles de families.xml : ni départ, ni arrivée au hasard -->
+  <CoupleLife date="0.03" marry="0.05" marry_after="5" pregnancy="0.025" pregnancy_days="3" max_children="3" caught="0.01"/>
+  <Place lot="resto-jardin"   kind="restaurant" icon="e262" cost="5000" romance="14"/>
+  <Place lot="resto-terrasse" kind="restaurant" icon="e262" cost="4000" romance="13"/>
+  <Place lot="resto-plage"    kind="restaurant" icon="e262" cost="3500" romance="12"/>
+  <Place lot="plage"          kind="beach"      icon="e472" cost="0"    romance="10"/>
+  <Place lot="parc"           kind="park"       icon="ebae" cost="0"    romance="9"/>
+  <Place lot="musee"          kind="museum"     icon="e6c8" cost="2000" romance="11"/>
+  <Place lot="boite-de-nuit"  kind="club"       icon="e340" cost="3000" romance="12"/>
+</Dating>

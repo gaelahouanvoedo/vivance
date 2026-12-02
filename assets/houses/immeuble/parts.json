@@ -1,0 +1,555 @@
+{
+ "house": "immeuble",
+ "level_height": 3.0,
+ "parts": [
+  {
+   "file": "facade_0.glb",
+   "side": "front",
+   "level": 0,
+   "edge": {
+    "x": 7,
+    "z": 18,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "facade_1.glb",
+   "side": "front",
+   "level": 1,
+   "edge": {
+    "x": 7,
+    "z": 18,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "facade_2.glb",
+   "side": "front",
+   "level": 2,
+   "edge": {
+    "x": 7,
+    "z": 18,
+    "h": true,
+    "level": 2
+   }
+  },
+  {
+   "file": "facade_3.glb",
+   "side": "front",
+   "level": 3,
+   "edge": {
+    "x": 7,
+    "z": 18,
+    "h": true,
+    "level": 3
+   }
+  },
+  {
+   "file": "arriere_0.glb",
+   "side": "back",
+   "level": 0,
+   "edge": {
+    "x": 7,
+    "z": 4,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "arriere_1.glb",
+   "side": "back",
+   "level": 1,
+   "edge": {
+    "x": 7,
+    "z": 4,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "arriere_2.glb",
+   "side": "back",
+   "level": 2,
+   "edge": {
+    "x": 7,
+    "z": 4,
+    "h": true,
+    "level": 2
+   }
+  },
+  {
+   "file": "arriere_3.glb",
+   "side": "back",
+   "level": 3,
+   "edge": {
+    "x": 7,
+    "z": 4,
+    "h": true,
+    "level": 3
+   }
+  },
+  {
+   "file": "gauche_0.glb",
+   "side": "left",
+   "level": 0,
+   "edge": {
+    "x": 3,
+    "z": 11,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "gauche_1.glb",
+   "side": "left",
+   "level": 1,
+   "edge": {
+    "x": 3,
+    "z": 11,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "gauche_2.glb",
+   "side": "left",
+   "level": 2,
+   "edge": {
+    "x": 3,
+    "z": 11,
+    "h": false,
+    "level": 2
+   }
+  },
+  {
+   "file": "gauche_3.glb",
+   "side": "left",
+   "level": 3,
+   "edge": {
+    "x": 3,
+    "z": 11,
+    "h": false,
+    "level": 3
+   }
+  },
+  {
+   "file": "droite_0.glb",
+   "side": "right",
+   "level": 0,
+   "edge": {
+    "x": 12,
+    "z": 11,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "droite_1.glb",
+   "side": "right",
+   "level": 1,
+   "edge": {
+    "x": 12,
+    "z": 11,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "droite_2.glb",
+   "side": "right",
+   "level": 2,
+   "edge": {
+    "x": 12,
+    "z": 11,
+    "h": false,
+    "level": 2
+   }
+  },
+  {
+   "file": "droite_3.glb",
+   "side": "right",
+   "level": 3,
+   "edge": {
+    "x": 12,
+    "z": 11,
+    "h": false,
+    "level": 3
+   }
+  },
+  {
+   "file": "balcons_1.glb",
+   "side": "front",
+   "level": 1,
+   "edge": {
+    "x": 7,
+    "z": 19,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "balcons_2.glb",
+   "side": "front",
+   "level": 2,
+   "edge": {
+    "x": 7,
+    "z": 19,
+    "h": true,
+    "level": 2
+   }
+  },
+  {
+   "file": "balcons_3.glb",
+   "side": "front",
+   "level": 3,
+   "edge": {
+    "x": 7,
+    "z": 19,
+    "h": true,
+    "level": 3
+   }
+  },
+  {
+   "file": "toit.glb",
+   "side": "roof",
+   "level": 3
+  },
+  {
+   "file": "jardin.glb",
+   "side": "decor",
+   "level": 0
+  },
+  {
+   "file": "cloison_0_v6_7-14.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 6,
+    "z": 10,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_v7_4-18.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 7,
+    "z": 11,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_v10_4-18.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 10,
+    "z": 11,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_h7_3-7.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 5,
+    "z": 7,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_h11_3-6.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 4,
+    "z": 11,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_h14_3-6.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 4,
+    "z": 14,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_1_v6_8-13.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 6,
+    "z": 10,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_v7_4-10.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 7,
+    "z": 7,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_v10_4-13.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 10,
+    "z": 8,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_h8_3-7.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 5,
+    "z": 8,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_h10_3-6.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 4,
+    "z": 10,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_h10_7-10.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 8,
+    "z": 10,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_h13_3-6.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 4,
+    "z": 13,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_h13_10-12.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 11,
+    "z": 13,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_2_v6_8-13.glb",
+   "side": "interior",
+   "level": 2,
+   "edge": {
+    "x": 6,
+    "z": 10,
+    "h": false,
+    "level": 2
+   }
+  },
+  {
+   "file": "cloison_2_v7_4-10.glb",
+   "side": "interior",
+   "level": 2,
+   "edge": {
+    "x": 7,
+    "z": 7,
+    "h": false,
+    "level": 2
+   }
+  },
+  {
+   "file": "cloison_2_v10_4-13.glb",
+   "side": "interior",
+   "level": 2,
+   "edge": {
+    "x": 10,
+    "z": 8,
+    "h": false,
+    "level": 2
+   }
+  },
+  {
+   "file": "cloison_2_h8_3-7.glb",
+   "side": "interior",
+   "level": 2,
+   "edge": {
+    "x": 5,
+    "z": 8,
+    "h": true,
+    "level": 2
+   }
+  },
+  {
+   "file": "cloison_2_h10_3-6.glb",
+   "side": "interior",
+   "level": 2,
+   "edge": {
+    "x": 4,
+    "z": 10,
+    "h": true,
+    "level": 2
+   }
+  },
+  {
+   "file": "cloison_2_h10_7-10.glb",
+   "side": "interior",
+   "level": 2,
+   "edge": {
+    "x": 8,
+    "z": 10,
+    "h": true,
+    "level": 2
+   }
+  },
+  {
+   "file": "cloison_2_h13_3-6.glb",
+   "side": "interior",
+   "level": 2,
+   "edge": {
+    "x": 4,
+    "z": 13,
+    "h": true,
+    "level": 2
+   }
+  },
+  {
+   "file": "cloison_2_h13_10-12.glb",
+   "side": "interior",
+   "level": 2,
+   "edge": {
+    "x": 11,
+    "z": 13,
+    "h": true,
+    "level": 2
+   }
+  },
+  {
+   "file": "cloison_3_v6_8-13.glb",
+   "side": "interior",
+   "level": 3,
+   "edge": {
+    "x": 6,
+    "z": 10,
+    "h": false,
+    "level": 3
+   }
+  },
+  {
+   "file": "cloison_3_v7_4-10.glb",
+   "side": "interior",
+   "level": 3,
+   "edge": {
+    "x": 7,
+    "z": 7,
+    "h": false,
+    "level": 3
+   }
+  },
+  {
+   "file": "cloison_3_v10_4-13.glb",
+   "side": "interior",
+   "level": 3,
+   "edge": {
+    "x": 10,
+    "z": 8,
+    "h": false,
+    "level": 3
+   }
+  },
+  {
+   "file": "cloison_3_h8_3-7.glb",
+   "side": "interior",
+   "level": 3,
+   "edge": {
+    "x": 5,
+    "z": 8,
+    "h": true,
+    "level": 3
+   }
+  },
+  {
+   "file": "cloison_3_h10_3-6.glb",
+   "side": "interior",
+   "level": 3,
+   "edge": {
+    "x": 4,
+    "z": 10,
+    "h": true,
+    "level": 3
+   }
+  },
+  {
+   "file": "cloison_3_h10_7-10.glb",
+   "side": "interior",
+   "level": 3,
+   "edge": {
+    "x": 8,
+    "z": 10,
+    "h": true,
+    "level": 3
+   }
+  },
+  {
+   "file": "cloison_3_h13_3-6.glb",
+   "side": "interior",
+   "level": 3,
+   "edge": {
+    "x": 4,
+    "z": 13,
+    "h": true,
+    "level": 3
+   }
+  },
+  {
+   "file": "cloison_3_h13_10-12.glb",
+   "side": "interior",
+   "level": 3,
+   "edge": {
+    "x": 11,
+    "z": 13,
+    "h": true,
+    "level": 3
+   }
+  }
+ ]
+}

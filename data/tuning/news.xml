@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Agora, le journal de Lilas-sur-Mer (sim/News, appli « agora » du téléphone). Chaque article vient d'un événement
+     réel de la partie (Story kind = ce que le jeu note) ; textes news.<kind>.title / news.<kind>.body.
+     keep : articles gardés ; edition_hour : édition du matin (météo, agenda, Bourse, trésorerie) ;
+     front_days : « À la une » montre les articles de ces derniers jours, les plus importants d'abord. -->
+<News keep="150" edition_hour="6" front_days="2">
+  <Section id="city"/>
+  <Section id="economy"/>
+  <Section id="society"/>
+  <Section id="agenda"/>
+
+  <!-- Économie des habitants (sim/CityEconomy) -->
+  <Story kind="economy_bankrupt"    section="economy" icon="e588" importance="3"/>
+  <Story kind="company_bankrupt"    section="economy" icon="e588" importance="3"/>
+  <Story kind="economy_foreclosed"  section="economy" icon="e2c2" importance="3"/>
+  <Story kind="economy_bought_home" section="economy" icon="e2c2" importance="2"/>
+  <Story kind="economy_bought_car"  section="economy" icon="e588" importance="1"/>
+  <Story kind="economy_sold_car"    section="economy" icon="e588" importance="1"/>
+  <!-- Société : habitants et famille -->
+  <Story kind="obituary"            section="society" icon="e68e" importance="2"/>
+  <Story kind="townie_wedding"      section="society" icon="e68e" importance="2"/>
+  <Story kind="townie_birth"        section="society" icon="e68e" importance="2"/>
+  <Story kind="townie_divorce"      section="society" icon="e68e" importance="2"/>
+  <Story kind="townie_breakup"      section="society" icon="e68e" importance="1"/>
+  <Story kind="townie_moved_out"    section="city"    icon="e2c2" importance="1"/>
+  <Story kind="townie_moved_in"     section="city"    icon="e2c2" importance="2"/>
+  <Story kind="townie_arrived"      section="city"    icon="e2c2" importance="1"/>
+  <Story kind="townie_arrived_house" section="city"   icon="e2c2" importance="2"/>
+  <Story kind="family_wedding"      section="society" icon="e68e" importance="3"/>
+  <Story kind="family_promoted"     section="society" icon="e0ee" importance="2"/>
+  <Story kind="family_new_job"      section="society" icon="e0ee" importance="1"/>
+  <Story kind="family_graduated"    section="society" icon="e0e6" importance="2"/>
+  <Story kind="family_exam"         section="society" icon="e0e6" importance="1"/>
+  <!-- Édition du matin -->
+  <Story kind="daily_weather"       section="city"    icon="e102" importance="1"/>
+  <Story kind="daily_treasury"      section="city"    icon="e102" importance="1"/>
+  <Story kind="daily_market"        section="economy" icon="e588" importance="2"/>
+  <Story kind="daily_agenda"        section="agenda"  icon="e6a2" importance="1"/>
+</News>

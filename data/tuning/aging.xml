@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Vieillissement : nombre de journées de jeu (cycles de 24 h) passées dans chaque âge avant de passer au suivant,
+  pour la durée de vie « normale ». Les personnages grandissent à minuit. Senior : dernier âge ; death_after : journées
+  de senior avant la fin de vie des habitants de la ville (PNJ, data/tuning/townies.xml), qui sont alors remplacés.
+  Lifespan : durées de vie au choix du joueur (Options > Simulation), en multiple de la durée normale ;
+             factor="0" : le vieillissement est désactivé.
+-->
+<Aging>
+  <Stage age="baby" days="4"/>
+  <Stage age="child" days="14"/>
+  <Stage age="teen" days="14"/>
+  <Stage age="young_adult" days="25"/>
+  <Stage age="adult" days="25"/>
+  <Stage age="elder" days="0" death_after="20"/>
+
+  <Lifespan id="very_short" factor="0.25"/>
+  <Lifespan id="short" factor="0.5"/>
+  <Lifespan id="normal" factor="1"/>
+  <Lifespan id="long" factor="2.5"/>
+  <Lifespan id="off" factor="0"/>
+</Aging>

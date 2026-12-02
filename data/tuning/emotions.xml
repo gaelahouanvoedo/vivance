@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Émotions et modificateurs d'humeur (« moodlets »).
+  - Emotion : une humeur possible ; color : couleur affichée. « fine » (bien) quand rien ne domine.
+    face : son visage (expressions animées des personnages, 0 à 1) : smile (sourire), sad (tristesse),
+    angry (colère), surprise, droop (paupières tombantes : fatigue, ennui, sérénité).
+  - Moodlet : un modificateur temporaire. emotion : l'humeur qu'il nourrit ; weight : sa force ; minutes : sa durée
+    (minutes de jeu) ; sans minutes : il dure tant que sa condition est vraie (when). Conditions :
+      need_below:<besoin>:<seuil>  (un besoin bas)     needs_above:<seuil>  (tous les besoins hauts)
+      weather:<temps>              (temps qu'il fait : storm, heat, rain, harmattan, sunny)
+    Les autres sont donnés par le jeu (fin d'une action : interactions.xml moodlet="..." ; argent, coupures, accidents).
+  L'émotion dominante est celle dont la somme des poids est la plus forte, si elle atteint threshold.
+-->
+<Emotions threshold="2">
+  <Emotion id="fine" color="#B8A9C9" face="smile:0.12"/>
+  <Emotion id="happy" color="#F2B84B" face="smile:0.75"/>
+  <Emotion id="inspired" color="#6FB7E0" face="smile:0.45 surprise:0.2"/>
+  <Emotion id="energized" color="#F08A3C" face="smile:0.5 surprise:0.1"/>
+  <Emotion id="serene" color="#7DC9A0" face="smile:0.3 droop:0.2"/>
+  <Emotion id="playful" color="#E87BB0" face="smile:0.85"/>
+  <Emotion id="sad" color="#7A8FC4" face="sad:0.85 droop:0.15"/>
+  <Emotion id="angry" color="#D9534F" face="angry:0.85"/>
+  <Emotion id="tense" color="#C9884A" face="angry:0.35 sad:0.25"/>
+  <Emotion id="embarrassed" color="#E8A0A0" face="smile:0.25 sad:0.35 droop:0.2"/>
+  <Emotion id="uncomfortable" color="#9A9A6A" face="sad:0.4 angry:0.2"/>
+  <Emotion id="scared" color="#6A5A8A" face="surprise:0.7 sad:0.35"/>
+  <Emotion id="bored" color="#A0A0A0" face="sad:0.15 droop:0.35"/>
+
+  <!-- Besoins -->
+  <Moodlet id="hungry"      emotion="uncomfortable" weight="2" when="need_below:hunger:20"/>
+  <Moodlet id="exhausted"   emotion="tense"         weight="2" when="need_below:energy:15"/>
+  <Moodlet id="bursting"    emotion="uncomfortable" weight="3" when="need_below:bladder:15"/>
+  <Moodlet id="smelly"      emotion="embarrassed"   weight="2" when="need_below:hygiene:15"/>
+  <Moodlet id="very_bored"  emotion="bored"         weight="2" when="need_below:fun:15"/>
+  <Moodlet id="lonely"      emotion="sad"           weight="2" when="need_below:social:15"/>
+  <Moodlet id="isolated"    emotion="sad"           weight="4" when="need_below:social:2"/>
+  <!-- Besoin à zéro : personne ne tombe (pas de malaise, pas d'accident) ; il se sent très mal tant que ça dure. -->
+  <Moodlet id="starving"    emotion="sad"           weight="4" when="need_below:hunger:2"/>
+  <Moodlet id="worn_out"    emotion="tense"         weight="4" when="need_below:energy:2"/>
+  <Moodlet id="desperate"   emotion="uncomfortable" weight="4" when="need_below:bladder:2"/>
+  <Moodlet id="filthy"      emotion="embarrassed"   weight="3" when="need_below:hygiene:2"/>
+  <Moodlet id="all_good"    emotion="happy"         weight="2" when="needs_above:70"/>
+  <!-- Temps qu'il fait -->
+  <Moodlet id="storm_fear"  emotion="scared"        weight="2" when="weather:storm"/>
+  <Moodlet id="heat_wave"   emotion="uncomfortable" weight="1" when="weather:heat"/>
+  <Moodlet id="sunny_day"   emotion="happy"         weight="1" when="weather:sunny"/>
+  <!-- Actions terminées (interactions.xml moodlet="...") -->
+  <Moodlet id="kept_waiting" emotion="angry"       weight="2" minutes="180"/>
+  <Moodlet id="good_meal"   emotion="happy"         weight="2" minutes="240"/>
+  <Moodlet id="refreshed"   emotion="energized"     weight="2" minutes="180"/>
+  <Moodlet id="good_swim"   emotion="energized"     weight="2" minutes="240"/>
+  <Moodlet id="game_win"      emotion="happy"        weight="1" minutes="120"/>
+  <Moodlet id="gadget_dreams" emotion="happy"        weight="1" minutes="120"/>
+  <Moodlet id="deco_ideas"  emotion="inspired"      weight="1" minutes="180"/>
+  <Moodlet id="nice_cocktail" emotion="happy"     weight="2" minutes="180"/>
+  <Moodlet id="window_shopping" emotion="happy"   weight="1" minutes="120"/>
+  <Moodlet id="danced"      emotion="playful"       weight="2" minutes="180"/>
+  <Moodlet id="penalty_goal" emotion="happy"         weight="2" minutes="120"/>
+  <Moodlet id="penalty_saved" emotion="playful"      weight="1" minutes="60"/>
+  <Moodlet id="playground"  emotion="playful"       weight="2" minutes="180"/>
+  <Moodlet id="zoo_visit"   emotion="playful"       weight="2" minutes="180"/>
+  <Moodlet id="museum_visit" emotion="inspired"     weight="2" minutes="240"/>
+  <Moodlet id="good_workout" emotion="energized"    weight="2" minutes="240"/>
+  <Moodlet id="relaxing_bath" emotion="serene"      weight="3" minutes="240"/>
+  <Moodlet id="well_rested" emotion="energized"     weight="2" minutes="300"/>
+  <Moodlet id="good_show"   emotion="playful"       weight="1" minutes="120"/>
+  <Moodlet id="good_chat"   emotion="happy"         weight="2" minutes="180"/>
+  <Moodlet id="good_read"   emotion="inspired"      weight="2" minutes="180"/>
+  <Moodlet id="fun_game"    emotion="playful"       weight="2" minutes="120"/>
+  <Moodlet id="cooked"      emotion="inspired"      weight="1" minutes="120"/>
+  <Moodlet id="warm_call"   emotion="happy"         weight="2" minutes="180"/>
+  <Moodlet id="nice_text"   emotion="happy"         weight="1" minutes="90"/>
+  <Moodlet id="got_to_know" emotion="happy"         weight="1" minutes="120"/>
+  <Moodlet id="awkward_chat" emotion="embarrassed"  weight="1" minutes="90"/>
+  <Moodlet id="flirty"      emotion="playful"       weight="2" minutes="180"/>
+  <Moodlet id="in_love"     emotion="happy"         weight="3" minutes="720"/>
+  <Moodlet id="heartbroken" emotion="sad"           weight="3" minutes="480"/>
+  <Moodlet id="insulted"    emotion="angry"         weight="2" minutes="180"/>
+  <Moodlet id="birthday"    emotion="happy"         weight="3" minutes="720"/>
+  <Moodlet id="jealous"     emotion="angry"         weight="2" minutes="240"/>
+  <!-- Argent, logement, accidents (donnés par le jeu) -->
+  <Moodlet id="payday"      emotion="happy"         weight="2" minutes="360"/>
+  <Moodlet id="work_done"   emotion="tense"         weight="1" minutes="90"/>  <!-- rentré du travail : un peu tendu, la journée pèse -->
+  <Moodlet id="rent_trouble" emotion="tense"        weight="3" minutes="720"/>
+  <Moodlet id="unpaid_bill" emotion="tense"         weight="2" minutes="480"/>
+  <Moodlet id="power_cut"   emotion="angry"         weight="2" minutes="240"/>
+  <Moodlet id="water_cut"   emotion="angry"         weight="2" minutes="240"/>
+  <Moodlet id="treated"     emotion="serene"        weight="2" minutes="480"/>
+  <Moodlet id="fit_week"    emotion="energized"     weight="2" minutes="1440"/>
+  <Moodlet id="lovely_date" emotion="happy"         weight="3" minutes="720"/>
+  <Moodlet id="cheated_on"  emotion="sad"           weight="4" minutes="1440"/>
+  <Moodlet id="in_love"     emotion="playful"       weight="4" minutes="1440"/>
+  <Moodlet id="anniversary" emotion="happy"         weight="3" minutes="720"/>
+  <Moodlet id="engaged"     emotion="happy"         weight="4" minutes="1440"/>
+  <Moodlet id="married"     emotion="happy"         weight="5" minutes="2880"/>
+  <Moodlet id="heartbroken" emotion="sad"           weight="4" minutes="1440"/>
+  <Moodlet id="homeowner"   emotion="energized"     weight="3" minutes="1440"/>
+  <Moodlet id="food_delivered" emotion="happy"      weight="1" minutes="180"/>
+  <Moodlet id="tidy_home"   emotion="serene"        weight="2" minutes="600"/>
+  <Moodlet id="nice_garden" emotion="serene"        weight="1" minutes="600"/>
+  <Moodlet id="cared_for"   emotion="happy"         weight="2" minutes="600"/>
+  <Moodlet id="bankrupt"    emotion="sad"           weight="4" minutes="1440"/>
+  <Moodlet id="new_business" emotion="energized"    weight="3" minutes="720"/>
+  <Moodlet id="graduated"   emotion="inspired"      weight="4" minutes="1440"/>
+  <Moodlet id="new_car"     emotion="happy"         weight="3" minutes="1440"/>
+  <Moodlet id="top_ten"     emotion="playful"       weight="2" minutes="720"/>
+  <Moodlet id="richest"     emotion="energized"     weight="4" minutes="1440"/>
+  <Moodlet id="challenge_done" emotion="playful"    weight="2" minutes="360"/>
+  <Moodlet id="popular"     emotion="playful"       weight="3" minutes="720"/>
+  <Moodlet id="vexed"       emotion="sad"           weight="1" minutes="240"/>
+  <Moodlet id="event_fun"   emotion="happy"         weight="3" minutes="480"/>
+  <Moodlet id="over_budget" emotion="tense"         weight="1" minutes="480"/>
+  <Moodlet id="goal_reached" emotion="happy"        weight="3" minutes="720"/>
+  <Moodlet id="loan_free"   emotion="serene"        weight="2" minutes="1440"/>
+  <Moodlet id="promoted"    emotion="energized"     weight="4" minutes="1440"/>
+  <Moodlet id="work_warning" emotion="tense"        weight="2" minutes="720"/>
+  <Moodlet id="fired"       emotion="sad"           weight="4" minutes="1440"/>
+  <Moodlet id="new_job"     emotion="energized"     weight="3" minutes="720"/>
+  <Moodlet id="passed_out"  emotion="embarrassed"   weight="2" minutes="240"/>
+  <Moodlet id="accident"    emotion="embarrassed"   weight="4" minutes="300"/>
+  <Moodlet id="accident_public" emotion="embarrassed" weight="6" minutes="480"/>
+  <Moodlet id="bucket_bath" emotion="uncomfortable" weight="1" minutes="60"/>
+  <Moodlet id="liked_activity" emotion="happy"     weight="2" minutes="180"/>
+  <Moodlet id="chore"       emotion="bored"         weight="1" minutes="120"/>
+  <Moodlet id="no_flush"    emotion="uncomfortable" weight="1" minutes="90"/>
+  <Moodlet id="fainted"     emotion="sad"           weight="3" minutes="240"/>
+  <!-- École (sim/School, docs/plan-ecole.md) -->
+  <Moodlet id="school_done"   emotion="fine"        weight="1" minutes="60"/>   <!-- rentré de l'école -->
+  <Moodlet id="homework_done" emotion="serene"      weight="1" minutes="180"/>  <!-- devoirs faits : l'esprit libre -->
+  <Moodlet id="homework_help" emotion="happy"       weight="2" minutes="180"/>  <!-- aidé (ou a aidé) aux devoirs -->
+  <Moodlet id="honor_roll"    emotion="happy"       weight="4" minutes="1440"/> <!-- tableau d'honneur -->
+  <Moodlet id="bad_report"    emotion="sad"         weight="3" minutes="720"/>  <!-- mauvais bulletin, convocation -->
+  <Moodlet id="praised"       emotion="happy"       weight="3" minutes="480"/>  <!-- félicité pour son bulletin -->
+  <Moodlet id="scolded"       emotion="sad"         weight="2" minutes="360"/>  <!-- grondé pour son bulletin -->
+  <Moodlet id="exam_passed"   emotion="energized"   weight="4" minutes="1440"/>
+  <Moodlet id="exam_failed"   emotion="sad"         weight="4" minutes="1440"/>
+  <Moodlet id="graduated"     emotion="happy"       weight="5" minutes="2880"/> <!-- licence -->
+  <Moodlet id="holidays"      emotion="playful"     weight="2" minutes="1440"/> <!-- début des vacances -->
+  <Moodlet id="expelled"      emotion="tense"       weight="3" minutes="720"/>  <!-- renvoyé (frais impayés) -->
+  <!-- Relations vivantes (relations.xml) -->
+  <Moodlet id="had_fight"       emotion="angry"       weight="3" minutes="480"/>  <!-- dispute -->
+  <Moodlet id="made_up"         emotion="happy"       weight="3" minutes="720"/>  <!-- réconciliés -->
+  <Moodlet id="good_outing"     emotion="happy"       weight="3" minutes="720"/>  <!-- sortie avec un ami -->
+  <Moodlet id="stood_up"        emotion="sad"         weight="3" minutes="720"/>  <!-- il n'est pas venu -->
+  <Moodlet id="new_best_friend" emotion="happy"       weight="4" minutes="1440"/>
+  <Moodlet id="new_enemy"       emotion="tense"       weight="3" minutes="1440"/>
+  <Moodlet id="worried_partner" emotion="tense"       weight="2" minutes="240"/>  <!-- le conjoint s'inquiète -->
+</Emotions>

@@ -1,0 +1,75 @@
+{
+ "parts": [
+  {
+   "file": "resto-terrasse_porte_gauche.glb",
+   "side": "decor",
+   "level": 0,
+   "hinge": [
+    -5.9,
+    0.8
+   ],
+   "swing": 1.45,
+   "near": [
+    9.1,
+    9.0
+   ],
+   "radius": 2.0
+  },
+  {
+   "file": "resto-terrasse_porte_droite.glb",
+   "side": "decor",
+   "level": 0,
+   "hinge": [
+    -5.9,
+    -0.8
+   ],
+   "swing": -1.45,
+   "near": [
+    9.1,
+    9.0
+   ],
+   "radius": 2.0
+  },
+  {
+   "file": "resto-terrasse_etages.glb",
+   "side": "roof",
+   "level": 0
+  },
+  {
+   "file": "resto-terrasse_mur_fond.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    -1.0,
+    -0.0
+   ]
+  },
+  {
+   "file": "resto-terrasse_mur_gauche.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    -0.0,
+    1.0
+   ]
+  },
+  {
+   "file": "resto-terrasse_mur_droite.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "file": "resto-terrasse_mur_facade.glb",
+   "side": "wall",
+   "level": 0,
+   "facing": [
+    1.0,
+    0.0
+   ]
+  }
+ ]
+}

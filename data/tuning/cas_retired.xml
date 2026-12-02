@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Articles du créateur retirés (phase 3 du plan « un beau jeu qui marche », tri du 27 novembre 2026 d'après les planches
+     tools/cas/planches_catalogue.py) : absents du créateur et du tirage des habitants, mais toujours chargés pour les
+     personnages qui les portent déjà (parties existantes). Ce fichier n'est pas réécrit par build_cas_assets.py. -->
+<Retired>
+  <!-- Coiffures abîmées ou criardes : blocs, éclats, rubans, perles bariolées, rouge ou rose vif. -->
+  <Item category="hair" id="elvs_micky_afro" />
+  <Item category="hair" id="o4saken_curly01" />
+  <Item category="hair" id="o4saken_long01" />
+  <Item category="hair" id="elvs_reverse_french_braid_bun" />
+  <Item category="hair" id="cortu_short_messy_hair" />
+  <Item category="hair" id="culturalibre_hair_05" />
+  <Item category="hair" id="culturalibre_hair_06" />
+  <Item category="hair" id="elvs_wavy_bob" />
+  <Item category="hair" id="elvs_inverted_curly_bob" />
+  <Item category="hair" id="faydaen_hair_1" />
+  <Item category="hair" id="elvs_hazel_hair" />
+  <Item category="hair" id="elvs_maxwell_hair" />
+  <Item category="hair" id="elvs_braided_rows" />
+  <!-- Tenues au logo MakeHuman (tee-shirt au bonhomme) ou au motif trop chargé. -->
+  <Item category="outfit" id="female_casualsuit01" />
+  <Item category="outfit" id="female_casualsuit02" />
+  <Item category="outfit" id="female_sportsuit01" />
+  <Item category="outfit" id="male_casualsuit02" />
+  <Item category="outfit" id="male_casualsuit04" />
+  <Item category="outfit" id="male_casualsuit06" />
+  <Item category="outfit" id="elvs_simple_60s_dress" />
+  <Item category="outfit" id="elvs_simple_fashion_dress_1" />
+  <!-- Bas : motifs trop chargés, coupe ratée. -->
+  <Item category="bottom" id="toigo_harem_pants" />
+  <Item category="bottom" id="toigo_long_full_skirt" />
+  <Item category="bottom" id="toigo_tiered_skirt" />
+  <Item category="bottom" id="toigo_tiered_mini_skirt" />
+  <!-- Hauts : col roulé dos nu violet, long cardigan ouvert sur les sous-vêtements. -->
+  <Item category="top" id="toigo_turtleneck_halter_top" />
+  <Item category="top" id="mindfront_cardigan_long_open_front" />
+  <!-- Bottes qui traversent le pantalon ; cloche camouflage. -->
+  <Item category="shoes" id="punkduck_winter_boots" />
+  <Item category="hat" id="aethelraed_unraed_cloche_hat" />
+  <!-- Barbe en bloc plastique, sans mèches (essai du 27 novembre 2026, build/essayage/communaute_bouc_visage.png). -->
+  <Item category="acc_beard" id="culturalibre_faun_beard" />
+</Retired>

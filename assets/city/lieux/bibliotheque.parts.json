@@ -1,0 +1,39 @@
+{
+ "parts": [
+  {
+   "file": "bibliotheque_porte_gauche.glb",
+   "side": "decor",
+   "level": 0,
+   "hinge": [
+    1.0,
+    -6.8
+   ],
+   "swing": 1.45,
+   "near": [
+    11.0,
+    4.2
+   ],
+   "radius": 2.6
+  },
+  {
+   "file": "bibliotheque_porte_droite.glb",
+   "side": "decor",
+   "level": 0,
+   "hinge": [
+    -1.0,
+    -6.8
+   ],
+   "swing": -1.45,
+   "near": [
+    11.0,
+    4.2
+   ],
+   "radius": 2.6
+  },
+  {
+   "file": "bibliotheque_etage.glb",
+   "side": "roof",
+   "level": 0
+  }
+ ]
+}

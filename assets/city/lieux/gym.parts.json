@@ -1,0 +1,39 @@
+{
+ "parts": [
+  {
+   "file": "gym_porte_gauche.glb",
+   "side": "decor",
+   "level": 0,
+   "hinge": [
+    1.2,
+    -3.4
+   ],
+   "swing": 1.45,
+   "near": [
+    15.0,
+    7.5
+   ],
+   "radius": 2.2
+  },
+  {
+   "file": "gym_porte_droite.glb",
+   "side": "decor",
+   "level": 0,
+   "hinge": [
+    -1.2,
+    -3.4
+   ],
+   "swing": -1.45,
+   "near": [
+    15.0,
+    7.5
+   ],
+   "radius": 2.2
+  },
+  {
+   "file": "gym_etage.glb",
+   "side": "roof",
+   "level": 0
+  }
+ ]
+}

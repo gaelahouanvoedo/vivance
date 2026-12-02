@@ -1,0 +1,299 @@
+{
+ "house": "villa_brique",
+ "level_height": 3.3,
+ "parts": [
+  {
+   "file": "facade_0.glb",
+   "side": "front",
+   "level": 0,
+   "edge": {
+    "x": 8,
+    "z": 13,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "facade_1.glb",
+   "side": "front",
+   "level": 1,
+   "edge": {
+    "x": 8,
+    "z": 13,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "arriere_0.glb",
+   "side": "back",
+   "level": 0,
+   "edge": {
+    "x": 8,
+    "z": 3,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "arriere_1.glb",
+   "side": "back",
+   "level": 1,
+   "edge": {
+    "x": 8,
+    "z": 3,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "gauche_0.glb",
+   "side": "left",
+   "level": 0,
+   "edge": {
+    "x": 1,
+    "z": 8,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "gauche_1.glb",
+   "side": "left",
+   "level": 1,
+   "edge": {
+    "x": 1,
+    "z": 8,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "droite_0.glb",
+   "side": "right",
+   "level": 0,
+   "edge": {
+    "x": 15,
+    "z": 8,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "droite_1.glb",
+   "side": "right",
+   "level": 1,
+   "edge": {
+    "x": 15,
+    "z": 8,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "portique_0.glb",
+   "side": "front",
+   "level": 0,
+   "edge": {
+    "x": 12,
+    "z": 16,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "portique_1.glb",
+   "side": "front",
+   "level": 1,
+   "edge": {
+    "x": 12,
+    "z": 16,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "toit.glb",
+   "side": "roof",
+   "level": 1
+  },
+  {
+   "file": "jardin.glb",
+   "side": "decor",
+   "level": 0
+  },
+  {
+   "file": "portail.glb",
+   "side": "decor",
+   "level": 0,
+   "slide": [
+    4.3,
+    0.0,
+    0.0
+   ],
+   "near": [
+    2.4,
+    20.0
+   ],
+   "radius": 2.4
+  },
+  {
+   "file": "portillon.glb",
+   "side": "decor",
+   "level": 0,
+   "slide": [
+    2.0999999999999996,
+    0.0,
+    0.0
+   ],
+   "near": [
+    11.0,
+    20.0
+   ],
+   "radius": 2.0
+  },
+  {
+   "file": "garde_corps.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 8,
+    "z": 6,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_0_v6_3-13.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 6,
+    "z": 8,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_v9_3-7.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 9,
+    "z": 5,
+    "h": false,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_h7_1-6.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 3,
+    "z": 7,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_h7_9-15.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 12,
+    "z": 7,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_0_h9_1-6.glb",
+   "side": "interior",
+   "level": 0,
+   "edge": {
+    "x": 3,
+    "z": 9,
+    "h": true,
+    "level": 0
+   }
+  },
+  {
+   "file": "cloison_1_v6_3-13.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 6,
+    "z": 8,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_v9_3-13.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 9,
+    "z": 8,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_v12_8-10.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 12,
+    "z": 9,
+    "h": false,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_h5_1-6.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 3,
+    "z": 5,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_h8_1-6.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 3,
+    "z": 8,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_h8_9-15.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 12,
+    "z": 8,
+    "h": true,
+    "level": 1
+   }
+  },
+  {
+   "file": "cloison_1_h10_12-15.glb",
+   "side": "interior",
+   "level": 1,
+   "edge": {
+    "x": 13,
+    "z": 10,
+    "h": true,
+    "level": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "fixtures": [
+  {
+   "id": "museum_exhibit",
+   "x0": 0.8,
+   "z0": -5.8,
+   "x1": 2.4,
+   "z1": -4.2,
+   "model": "musee_fx0.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": 2.467,
+   "z0": -5.651,
+   "x1": 4.067,
+   "z1": -4.051,
+   "model": "musee_fx1.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": 3.931,
+   "z0": -4.843,
+   "x1": 5.531,
+   "z1": -3.243,
+   "model": "musee_fx2.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": 4.897,
+   "z0": -1.454,
+   "x1": 7.097,
+   "z1": 2.346,
+   "model": "musee_fx3.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": 5.736,
+   "z0": 2.65,
+   "x1": 7.336,
+   "z1": 4.25,
+   "model": "musee_fx4.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": 4.657,
+   "z0": 4.396,
+   "x1": 6.257,
+   "z1": 5.996,
+   "model": "musee_fx5.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": 3.24,
+   "z0": 5.281,
+   "x1": 4.84,
+   "z1": 6.881,
+   "model": "musee_fx6.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": 1.635,
+   "z0": 5.742,
+   "x1": 3.235,
+   "z1": 7.342,
+   "model": "musee_fx7.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": -0.035,
+   "z0": 5.742,
+   "x1": 1.565,
+   "z1": 7.342,
+   "model": "musee_fx8.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": 0.8,
+   "z0": -0.2,
+   "x1": 2.4,
+   "z1": 1.4,
+   "model": "musee_fx9.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": 2.6,
+   "z0": -3.2,
+   "x1": 4.2,
+   "z1": -1.6,
+   "model": "musee_fx10.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": -1.307,
+   "z0": -2.474,
+   "x1": 0.293,
+   "z1": -0.874,
+   "model": "musee_fx11.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": -0.363,
+   "z0": -3.395,
+   "x1": 1.237,
+   "z1": -1.795,
+   "model": "musee_fx12.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": -1.128,
+   "z0": 2.098,
+   "x1": 0.472,
+   "z1": 3.698,
+   "model": "musee_fx13.glb"
+  },
+  {
+   "id": "museum_exhibit",
+   "x0": 1.929,
+   "z0": 2.901,
+   "x1": 3.529,
+   "z1": 4.501,
+   "model": "musee_fx14.glb"
+  }
+ ]
+}

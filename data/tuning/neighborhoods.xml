@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Villes où une famille peut s'installer (choix du logement après le créateur), en volumes simples
+  en attendant les vrais bâtiments du mode construction.
+  Repère : mètres, X vers l'est (droite), Z vers le sud (vers le spectateur), Y vers le haut.
+  La zone jouable va de -width/2 à +width/2 (X) et de -depth/2 à +depth/2 (Z).
+  real_scale : 1 m de maquette = real_scale m réels (distances des trajets en taxi, voir transport.xml).
+
+  - Camera  : plan isométrique fixe (distance, plongée et rotation en degrés, point visé).
+  - Sea     : mer à l'ouest de la côte x (horizon marin), jamais de forêt dessus.
+  - Decor   : forêt périphérique (le monde continue), routes (lignes brisées « x,z x,z »),
+              décors modélisés dans Blender (<Model>, voir tools/blender/build_city.py).
+  - Lot     : parcelle (centre x/z, largeur w selon X, profondeur d selon Z).
+      kind  : home (maison : achat price + loyer rent par mois) · land (terrain à bâtir : achat)
+              public (lieu public) · shop (commerce) · leisure (loisir payant) · education
+      icon  : icône Phosphor (code hexadécimal) ; hours, entry, activities : informations affichées.
+      plan  : maison modélisée d'après photos : son plan pour le moteur (data/houses/<id>.json, tools/houses/) : niveaux,
+              escalier, pièces, portes et fenêtres, meubles livrés ; sans : maison générée selon bedrooms / bathrooms.
+      house_model : morceaux Blender de la maison (assets/houses/<id>/parts.json) : son extérieur sur la carte.
+      <Building> : volume du bâtiment (w, d, étages de 3 m, murs, toit gable = deux pans / flat = plat,
+                   offset_x / offset_z : décalage dans la parcelle).
+      <Model>    : lieu modélisé dans Blender (tools/blender/city/lieux.py, restaurants.py...) : s'il existe, il remplace
+                   les <Feature> et le volume simple des <Building> (qui restent la référence des dimensions).
+      <Feature>  : aménagement dessiné sur la parcelle : statue, trees, pool, pitch, playground,
+                   enclosures (zoo), beach, plaza (sol pavé), runway (piste), plane (avion), market (étals), court (basket).
+  Prix : en centièmes d'ance (ordres de grandeur pour le jeu).
+-->
+<Neighborhoods>
+  <Neighborhood id="lilas-sur-mer" name="Lilas-sur-Mer"
+                description="Une ville côtière : la plage à l'ouest, le parc et sa grande statue au centre, l'aéroport à l'est."
+                width="280" depth="200" real_scale="22" ground="#BFDFA4" ground_edge="#A9D190">
+    <Camera distance="385" pitch="56" yaw="-8" target_x="22" target_z="0"/>
+    <Sea x="-100" color="#8EC9E8"/>
+    <Decor seed="11">
+      <!-- Forêt tout autour : le monde continue au-delà de la ville (jamais de vide). -->
+      <Forest margin="170" count="1700" color="#AFD596"/>
+      <!-- Décors modélisés dans Blender (tools/blender/build_city.py) : chargés s'ils existent, sinon le jeu
+           garde les volumes simples. replaces : élément simple remplacé ; outline : contour illustré. -->
+      <Model file="assets/city/littoral.glb" replaces="sea" outline="false"/>
+      <Model file="assets/city/routes.glb" replaces="roads" outline="false"/>
+      <Model file="assets/city/arbres.glb" replaces="forest"/>
+      <Model file="assets/city/verdure.glb"/>
+      <Model file="assets/city/roches.glb"/>
+      <Model file="assets/city/eclairage.glb"/>
+      <Model file="assets/city/bateaux_port.glb"/>
+      <Road width="6" color="#EFE6D8" edge="#D9CCB9" points="-82,-100 -82,100"/>
+      <Road width="8" color="#EFE6D8" edge="#D9CCB9" points="-79,14 100,14"/>
+      <Road width="6" color="#EFE6D8" edge="#D9CCB9" points="-79,-46 100,-46"/>
+      <Road width="6" color="#EFE6D8" edge="#D9CCB9" points="-79,74 100,74"/>
+      <Road width="6" color="#EFE6D8" edge="#D9CCB9" points="-60,-100 -60,100"/>
+      <Road width="7" color="#EFE6D8" edge="#D9CCB9" points="0,-100 0,100"/>
+      <Road width="6" color="#EFE6D8" edge="#D9CCB9" points="60,-100 60,100"/>
+      <Road width="6" color="#EFE6D8" edge="#D9CCB9" points="100,-100 100,100"/>
+    </Decor>
+
+    <!-- ===================================================== bord de mer (ouest) -->
+    <Lot id="plage" kind="public" icon="e472" name="La Plage" x="-93" z="0" w="13" d="196"
+         hours="Toujours ouverte" entry="Gratuit"
+         activities="Se baigner · bronzer · se promener · foot et jogging sur le sable · retrouver des amis"
+         description="Une longue plage de sable fin, au bord de la ville.">
+      <Model file="assets/city/lieux/plage.glb"/>
+      <Feature type="beach"/>
+    </Lot>
+    <Lot id="boite-de-nuit" kind="leisure" icon="e340" name="Boîte de nuit « L'Orbite »" x="-71" z="-28" w="13" d="24"
+         hours="22 h – 5 h" entry="Entrée 50 ₳"
+         activities="Danser · s'amuser · faire des rencontres (adultes et grands ados)"
+         description="Une salle fermée sous un toit plat, aux bandeaux peints de motifs géométriques, colonnes lumineuses, bar, piste de danse, carré VIP et DJ.">
+      <Model file="assets/city/lieux/boite-de-nuit.glb"/>
+    </Lot>
+    <Lot id="piscine" kind="leisure" icon="ecb6" name="Piscine publique" x="-71" z="32" w="13" d="22"
+         hours="9 h – 20 h" entry="Entrée 10 ₳"
+         activities="Nager · faire des longueurs · jouer dans l'eau · bassin pour les enfants"
+         description="Un grand bassin à couloirs, une tribune couverte et une pataugeoire, à deux pas de la plage.">
+      <Model file="assets/city/lieux/piscine.glb"/>
+      <Feature type="pool"/>
+    </Lot>
+    <Lot id="resto-plage" kind="leisure" icon="e262" name="Restaurant de la Plage" x="-71" z="-2" w="13" d="22"
+         hours="12 h – 23 h" entry="Plats de 30 à 90 ₳"
+         activities="Manger · poisson grillé et fruits de mer · sortie en famille ou en amoureux"
+         description="Un grand pavillon sous un toit de tuiles, sa terrasse de bois et son salon de rotin, les pieds dans le sable.">
+      <Model file="assets/city/lieux/resto-plage.glb"/>
+    </Lot>
+    <Lot id="centre-aere" kind="land" investment="true" icon="e31a" name="Terrain des Filaos" x="-71" z="58" w="13" d="26"
+         price="9500000"
+         description="Un terrain nu de 390 m² au bout de l'avenue, libre de toute construction. On l'achète pour le revendre plus tard : sa valeur monte chaque mois.">
+    </Lot>
+
+    <!-- ===================================================== commerces (nord) -->
+
+
+    <!-- ===================================================== centre-ville -->
+    <Lot id="parc" kind="public" icon="ecb2" name="Parc du centre-ville" x="-30" z="-16" w="52" d="52"
+         hours="Toujours ouvert" entry="Gratuit"
+         activities="Se promener · pique-niquer · lire · faire du sport · admirer la grande statue"
+         description="Le grand parc au cœur de la ville, dominé par sa statue monumentale.">
+      <Model file="assets/city/lieux/parc.glb"/>
+      <Feature type="statue"/>
+      <Feature type="trees" count="12"/>
+    </Lot>
+    <Lot id="musee" kind="leisure" icon="e546" name="Musée" x="16" z="-30" w="22" d="22"
+         hours="10 h – 18 h, fermé le lundi" entry="Entrée 20 ₳, gratuit le dimanche"
+         activities="Visiter les expositions · art · histoire · sciences"
+         description="Un grand tambour habillé de reliefs sculptés couleur cuivre, des portes en bas-reliefs et un café vitré.">
+      <Model file="assets/city/lieux/musee.glb"/>
+    </Lot>
+    <Lot id="bibliotheque" kind="public" icon="e758" name="Bibliothèque" x="44" z="-30" w="22" d="22"
+         hours="9 h – 19 h" entry="Gratuit"
+         activities="Lire · emprunter des livres · étudier · faire ses devoirs"
+         description="La bibliothèque universitaire aux grandes lames bordeaux : salle de lecture, rayonnages, postes informatiques.">
+      <Model file="assets/city/lieux/bibliotheque.glb"/>
+    </Lot>
+    <Lot id="resto-jardin" kind="leisure" icon="e262" name="Restaurant « Le Jardin »" x="40" z="-2" w="22" d="18"
+         hours="12 h – 15 h, 19 h – 23 h" entry="Plats de 25 à 60 ₳"
+         activities="Manger · boire un verre au bar lounge · dîner au jardin"
+         description="Un restaurant lounge blanc et moderne au milieu d'un jardin soigné : haies taillées, palmiers et grande statue dorée.">
+      <Model file="assets/city/lieux/resto-jardin.glb"/>
+    </Lot>
+
+    <!-- ===================================================== sport (est) -->
+    <Lot id="gym" kind="leisure" icon="e0b6" name="Salle de gym" x="80" z="-30" w="30" d="22"
+         hours="6 h – 22 h" entry="Abonnement 150 ₳ / mois ou 20 ₳ la séance"
+         activities="Musculation · cardio · cours collectifs"
+         description="Une salle moderne sur deux niveaux, avec coachs et cours tous les jours.">
+      <Model file="assets/city/lieux/gym.glb"/>
+    </Lot>
+    <Lot id="resto-terrasse" kind="leisure" icon="e6b2" name="Restaurant « La Terrasse »" x="80" z="-2" w="30" d="18"
+         hours="19 h – 0 h" entry="Plats de 80 à 250 ₳"
+         activities="Dîner chic · fêter un événement · rendez-vous"
+         description="Le restaurant chic de la ville : salle aux lustres et piano à queue, terrasse fleurie devant et terrasse sur le toit.">
+      <Model file="assets/city/lieux/resto-terrasse.glb"/>
+    </Lot>
+
+    <!-- ===================================================== écoles et université -->
+
+    <!-- ===================================================== zoo (sud) -->
+    <Lot id="zoo" kind="land" investment="true" icon="e31a" name="Grand terrain du Nord" x="80" z="44" w="32" d="50"
+         price="32000000"
+         description="Un grand terrain nu de 1 500 m², libre de toute construction. Un placement : on l'achète, on attend qu'il prenne de la valeur, on le revend.">
+    </Lot>
+
+    <!-- ===================================================== aéroport (est, au bout du boulevard) -->
+
+    <!-- ===================================================== rangée nord (au-delà de la rue z = -60) : immeubles locatifs -->
+    <!-- Immeuble R+2 crème à balcons arrondis (photo du joueur, 1er décembre 2026) : six appartements de deux chambres,
+         deux par niveau, loués chacun à part ; cage d'escalier commune au milieu. -->
+    <Lot id="bel-air" kind="home" icon="e2c2" name="Résidence Bel-Air" x="19" z="-59" w="21" d="18" price="0" rent="120000"
+         plan="data/houses/bel_air.json" house_model="assets/houses/bel_air"
+         bedrooms="2" bathrooms="1" area="75" description="Un immeuble crème de trois niveaux, volets gris et balcons arrondis en fer forgé : six appartements de deux chambres, salon, salle d'eau et cuisine, loués chacun à part.">
+      <Building w="17" d="11" floors="3" offset_z="0.5" wall="#EEE6D4" roof="#F1EADB" roof_type="flat"/>
+      <Unit id="rdc-g" name="Rez-de-chaussée, à gauche" level="0" cells="2,4,9,16" rent="115000"/>
+      <Unit id="rdc-d" name="Rez-de-chaussée, à droite" level="0" cells="12,4,19,16" rent="115000"/>
+      <Unit id="e1-g" name="1er étage, à gauche" level="1" cells="2,4,9,16" rent="125000"/>
+      <Unit id="e1-d" name="1er étage, à droite" level="1" cells="12,4,19,16" rent="125000"/>
+      <Unit id="e2-g" name="2e étage, à gauche" level="2" cells="2,4,9,16" rent="130000" taken="true"/>
+      <Unit id="e2-d" name="2e étage, à droite" level="2" cells="12,4,19,16" rent="130000"/>
+    </Lot>
+    <!-- Petit immeuble R+1 en crépi ocre à bandeaux rouges et toit de tuiles (photo du joueur, 1er décembre 2026) : quatre
+         appartements d'une chambre, deux par niveau ; le bibliothécaire loue celui du rez-de-chaussée à gauche. -->
+    <Lot id="tamarins" kind="home" icon="e2c2" name="Résidence des Tamarins" x="44" z="-59" w="21" d="18" price="0" rent="75000"
+         plan="data/houses/tamarins.json" house_model="assets/houses/tamarins"
+         bedrooms="1" bathrooms="1" area="75" description="Un petit immeuble ocre à bandeaux rouges et toit de tuiles : quatre appartements d'une chambre, salon, salle d'eau et cuisine, loués chacun à part.">
+      <Building w="17" d="11" floors="2" offset_z="0.5" wall="#D6A46A" roof="#B4553D" roof_type="gable"/>
+      <Unit id="rdc-g" name="Rez-de-chaussée, à gauche" level="0" cells="2,4,9,16" rent="75000" taken="true"/>
+      <Unit id="rdc-d" name="Rez-de-chaussée, à droite" level="0" cells="12,4,19,16" rent="75000"/>
+      <Unit id="e1-g" name="Étage, à gauche" level="1" cells="2,4,9,16" rent="80000"/>
+      <Unit id="e1-d" name="Étage, à droite" level="1" cells="12,4,19,16" rent="80000"/>
+    </Lot>
+    <!-- Villas des propriétaires (images du joueur, 1er décembre 2026). -->
+    <Lot id="hibiscus" kind="home" icon="e2c2" name="Villa Hibiscus" x="-47" z="-60" w="16" d="20" price="110000000" rent="420000"
+         plan="data/houses/villa_hibiscus.json" house_model="assets/houses/villa_hibiscus" garage="5,-1,0"
+         bedrooms="3" bathrooms="2" area="190" description="Une villa blanche à bandeaux bordeaux : étage en débord sur l'abri à voiture, toit-terrasse habité sous une dalle flottante, jardin clos.">
+      <Building w="14" d="8" floors="2" offset_z="-1" wall="#F4F3F0" roof="#7C1E2B" roof_type="flat"/>
+    </Lot>
+    <Lot id="jasmin" kind="home" icon="e2c2" name="Villa Jasmin" x="-30" z="-60" w="16" d="20" price="120000000" rent="460000"
+         plan="data/houses/villa_jasmin.json" house_model="assets/houses/villa_jasmin"
+         bedrooms="4" bathrooms="3" area="230" description="Une villa blanche à étage : véranda et loggia sous des arcades à balustres, toit d'ardoise à quatre pans et petit fronton, grande pelouse.">
+      <Building w="14" d="9" floors="2" offset_z="-1.5" wall="#F3F2EE" roof="#55606C" roof_type="hip"/>
+    </Lot>
+    <Lot id="bougainvillier" kind="home" icon="e2c2" name="Villa Bougainvillier" x="-13" z="-60" w="16" d="20" price="95000000" rent="380000"
+         plan="data/houses/villa_bougainvillier.json" house_model="assets/houses/villa_bougainvillier"
+         bedrooms="3" bathrooms="2" area="210" description="Une villa orangée à étage : balcon filant à garde-corps vitrés, toit bordé de pierre, grande baie du séjour sur le perron, allée et pelouse.">
+      <Building w="14" d="9" floors="2" offset_z="-2" wall="#DD8C57" roof="#8F7C68" roof_type="flat"/>
+    </Lot>
+    <Lot id="frangipanier" kind="home" icon="e2c2" name="Villa Frangipanier" x="72" z="-60" w="16" d="20" price="160000000" rent="600000"
+         plan="data/houses/villa_frangipanier.json" house_model="assets/houses/villa_frangipanier"
+         bedrooms="3" bathrooms="2" area="200" description="Une villa contemporaine blanche : étage en porte-à-faux, loggia à persiennes de bois, séjour vitré sur le jardin, piscine et transats.">
+      <Building w="14" d="7" floors="2" offset_z="0.5" wall="#F6F5F2" roof="#F8F8F6" roof_type="flat"/>
+    </Lot>
+    <Lot id="orchidee" kind="home" icon="e2c2" name="Villa Orchidée" x="88" z="-60" w="16" d="20" price="150000000" rent="560000"
+         plan="data/houses/villa_orchidee.json" house_model="assets/houses/villa_orchidee"
+         bedrooms="3" bathrooms="2" area="170" description="Une villa d'architecte : étage enveloppé de lames de bois, rez-de-chaussée tout en verre, pergola, longue piscine et terrasse en bois.">
+      <Building w="14" d="6" floors="2" offset_z="1" wall="#D2A86E" roof="#F4F3EF" roof_type="flat"/>
+    </Lot>
+    <Lot id="corail" kind="home" icon="e2c2" name="Villa Corail" x="-47" z="56" w="16" d="20" price="52000000" rent="210000"
+         plan="data/houses/villa_corail.json" house_model="assets/houses/villa_corail"
+         bedrooms="2" bathrooms="1" area="78" description="Une maison de plain-pied rouge vif à chaînes d'angle en pierre : grand jardin avec palmier, pergola de bois au fond, clôture à panneaux ajourés.">
+      <Building w="6" d="13" floors="1" offset_x="4" offset_z="0.5" wall="#CF2420" roof="#B0503A" roof_type="hip"/>
+    </Lot>
+    <Lot id="mimosa" kind="home" icon="e2c2" name="Villa Mimosa" x="17" z="-1" w="16" d="20" price="105000000" rent="400000"
+         plan="data/houses/villa_mimosa.json" house_model="assets/houses/villa_mimosa"
+         bedrooms="3" bathrooms="2" area="170" description="Une villa blanche à étage sous des toits de tuiles orange : véranda à arcades sur colonnes, piscine dans la pelouse, haut mur de clôture.">
+      <Building w="13" d="8" floors="2" offset_x="-0.5" offset_z="-3" wall="#F5F4F0" roof="#D9633C" roof_type="hip"/>
+    </Lot>
+    <!-- ===================================================== quartier d'habitation Val-Lilas (sud) -->
+    <!-- Villa rose saumon de plain-pied, terrasse à arcades et piscine (maison n°8, photos du joueur). -->
+    <Lot id="pivoine" kind="home" icon="e2c2" name="Villa Pivoine" x="-47" z="29" w="16" d="20" price="85000000" rent="320000"
+         plan="data/houses/villa_rose.json" house_model="assets/houses/villa_rose"
+         bedrooms="3" bathrooms="1" area="130" description="Une villa rose saumon de plain-pied : terrasse couverte à trois arcades, cuisine d'été, piscine et cour dallée.">
+      <Building w="14" d="9" floors="1" offset_z="-2.5" wall="#E59A7E" roof="#F1D9C8" roof_type="flat"/>
+    </Lot>
+    <!-- Villa jaune R+1 à arcades (maison n°5, photos du joueur). -->
+    <Lot id="citron" kind="home" icon="e2c2" name="Villa Citron" x="-30" z="29" w="16" d="20" price="95000000" rent="380000"
+         plan="data/houses/villa_jaune.json" house_model="assets/houses/villa_jaune"
+         bedrooms="3" bathrooms="2" area="210" description="Une villa jaune à étage, moulures blanches, balcon à arcades et clôture noire à médaillons dorés.">
+      <Building w="13" d="9" floors="2" offset_x="-0.5" offset_z="-1.5" wall="#E7B84A" roof="#56706B" roof_type="gable"/>
+    </Lot>
+    <!-- Maison blanche de plain-pied à toits bordeaux (maison n°9, photos du joueur). -->
+    <Lot id="menthe" kind="home" icon="e2c2" name="Villa Menthe" x="-13" z="29" w="16" d="20" price="48000000" rent="200000"
+         plan="data/houses/maison_bordeaux.json" house_model="assets/houses/maison_bordeaux"
+         bedrooms="3" bathrooms="1" area="120" description="Une maison blanche de plain-pied, toit de tôle bordeaux, terrasse couverte et grand jardin en pelouse.">
+      <Building w="12" d="10" floors="1" offset_z="-2" wall="#F4F4F2" roof="#8E2A3A" roof_type="gable"/>
+    </Lot>
+    <!-- Villa contemporaine blanche avec piscine (maison n°7, photos du joueur). -->
+    <Lot id="azur" kind="home" icon="e2c2" name="Villa Azur" x="-30" z="56" w="16" d="20" price="140000000" rent="550000"
+         plan="data/houses/villa_piscine.json" house_model="assets/houses/villa_piscine"
+         bedrooms="4" bathrooms="3" area="240" description="Une villa contemporaine blanche, toit plat, terrasses à garde-corps vitrés et piscine dans la cour.">
+      <Building w="13" d="9" floors="2" offset_z="-3.5" wall="#F3F2EE" roof="#A2A7AA" roof_type="flat"/>
+    </Lot>
+    <!-- Villa moderne blanche et grise de plain-pied (maison n°10, photos du joueur). -->
+    <Lot id="saules" kind="home" icon="e2c2" name="Villa des Saules" x="-13" z="56" w="16" d="20" price="60000000" rent="250000"
+         plan="data/houses/villa_moderne.json" house_model="assets/houses/villa_moderne"
+         bedrooms="3" bathrooms="1" area="130" description="Une villa moderne de plain-pied, blanche et grise : porche sous une dalle en débord, parement de pierre, grande cour carrelée et jardin.">
+      <Building w="12" d="10" floors="1" offset_z="-2" wall="#F5F5F3" roof="#9A9C9E" roof_type="flat"/>
+    </Lot>
+    <Lot id="lavande" kind="home" icon="e2c2" name="Villa Lavande" x="13" z="29" w="16" d="20" price="75000000" rent="300000"
+         plan="data/houses/villa_blanche.json" house_model="assets/houses/villa_blanche"
+         bedrooms="3" bathrooms="2" area="140" description="Une villa lumineuse avec un grand jardin et une véranda.">
+      <Building w="12" d="9" floors="2" wall="#E4D6F2" roof="#9A7BB8" roof_type="gable"/>
+    </Lot>
+    <!-- Duplex crème (maison n°2, photos du joueur) : deux logements mitoyens, à louer seulement (price="0"). -->
+    <Lot id="duplex-gauche" kind="home" icon="e2c2" name="Duplex Crème, côté gauche" x="26" z="29" w="8" d="20" price="0" rent="150000"
+         plan="data/houses/duplex_gauche.json" house_model="assets/houses/duplex_gauche"
+         bedrooms="2" bathrooms="1" area="120" description="Un logement de duplex sur deux niveaux, avec cour fermée, balcons et jardin.">
+      <Building w="7" d="11" floors="2" offset_x="0.5" offset_z="-0.5" wall="#E8D7BA" roof="#D8C4A2" roof_type="flat"/>
+    </Lot>
+    <Lot id="duplex-droite" kind="home" icon="e2c2" name="Duplex Crème, côté droit" x="34" z="29" w="8" d="20" price="0" rent="150000"
+         plan="data/houses/duplex_droite.json" house_model="assets/houses/duplex_droite"
+         bedrooms="2" bathrooms="1" area="120" description="Un logement de duplex sur deux niveaux, avec cour fermée, balcons et jardin.">
+      <Building w="7" d="11" floors="2" offset_x="-0.5" offset_z="-0.5" wall="#E8D7BA" roof="#D8C4A2" roof_type="flat"/>
+    </Lot>
+    <Lot id="glycine" kind="home" icon="e2c2" name="Villa Glycine" x="47" z="29" w="16" d="20" price="120000000" rent="500000"
+         plan="data/houses/villa_bordeaux.json" house_model="assets/houses/villa_bordeaux"
+         bedrooms="4" bathrooms="3" area="320" description="Une grande villa moderne crème, bordeaux et gris, avec balcon, cour pavée et portail.">
+      <Building w="14" d="12" floors="2" offset_z="1" wall="#EFE3C4" roof="#3E4858" roof_type="flat"/>
+    </Lot>
+    <!-- Maison moderne de plain-pied à grand portail gris (maison n°11, photos du joueur). -->
+    <Lot id="verger" kind="home" icon="e2c2" name="Villa du Verger" x="13" z="56" w="16" d="20" price="55000000" rent="230000"
+         plan="data/houses/maison_portail.json" house_model="assets/houses/maison_portail"
+         bedrooms="2" bathrooms="1" area="120" description="Une maison moderne de plain-pied sur la rue : façade crème à inserts de pierre, persiennes, grand portail gris et cour des voitures.">
+      <Building w="10" d="12" floors="1" offset_x="-2" offset_z="0" wall="#F2E6CC" roof="#E6D7B8" roof_type="flat"/>
+    </Lot>
+    <!-- Immeuble R+3 à balcons arrondis (maison n°12, photos du joueur) : location seulement, quatre locataires, un
+         appartement par niveau ; escalier et paliers communs ; on ne voit pas chez les voisins. -->
+    <Lot id="belvedere" kind="home" icon="e2c2" name="Résidence du Belvédère" x="30" z="56" w="16" d="20" price="0" rent="90000"
+         plan="data/houses/immeuble.json" house_model="assets/houses/immeuble"
+         bedrooms="2" bathrooms="1" area="95" description="Un immeuble de quatre niveaux à balcons arrondis : quatre appartements loués chacun à part, escalier commun et toit-terrasse.">
+      <Building w="9" d="14" floors="4" offset_x="-0.5" offset_z="1" wall="#F1EEE8" roof="#D8D2C6" roof_type="flat"/>
+      <Unit id="rdc" name="Appartement du rez-de-chaussée" level="0" cells="3,4,7,18" rent="90000" taken="true"/>
+      <Unit id="e1" name="Appartement du 1er étage" level="1" cells="3,4,7,18;7,10,10,18;10,4,12,18" rent="130000"/>
+      <Unit id="e2" name="Appartement du 2e étage" level="2" cells="3,4,7,18;7,10,10,18;10,4,12,18" rent="130000" taken="true"/>
+      <Unit id="e3" name="Appartement du 3e étage" level="3" cells="3,4,7,18;7,10,10,18;10,4,12,18" rent="140000"/>
+    </Lot>
+    <!-- Grande villa néoclassique en brique (maison n°6, photos du joueur). -->
+    <Lot id="lilas" kind="home" icon="e2c2" name="Manoir des Lilas" x="47" z="56" w="16" d="20" price="250000000" rent="1000000"
+         plan="data/houses/villa_brique.json" house_model="assets/houses/villa_brique"
+         bedrooms="4" bathrooms="3" area="300" description="Une grande villa néoclassique en brique : portique à colonnes blanches et fronton, balcon couvert, toit de tuiles rouges, grande cour pavée et jardin.">
+      <Building w="14" d="10" floors="2" offset_z="-2" wall="#A4553F" roof="#B9473A" roof_type="gable"/>
+    </Lot>
+  </Neighborhood>
+</Neighborhoods>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Échantillon des contenus de la communauté (27 novembre 2026) :
+     AfriLife.exe --essayage tools/cas/essais_communaute2.xml -> build/essayage/lot_*.png -->
+<Essayage>
+  <Essai id="lot_cocktail" sex="F" age="young_adult" skin="young_african_female" eyes="brown" hair="elvs_adrienne_hair"
+         hair_color="#17130F" outfit="punkduck_black_cocktail_dress" shoes="elvs_flatshoe_pointy1" vues="pied" />
+  <Essai id="lot_robe_mindfront" sex="F" age="adult" skin="middleage_caucasian_female" eyes="hazel" hair="elvs_50s_updo"
+         hair_color="#6E5139" outfit="mindfront_f_dress_03" shoes="mindfront_shoes_monk_strap_female" vues="pied" />
+  <Essai id="lot_drapee" sex="F" age="adult" skin="middleage_mixed_female" eyes="brown" hair="elvs_island_princess_hair"
+         hair_color="#2E2119" outfit="elvs_goddess_dress4" shoes="elvs_caesar_sandals1" vues="pied" />
+  <Essai id="lot_ado" sex="F" age="teen" skin="young_asian_female" eyes="brown" hair="o4saken_chinesebob01"
+         hair_color="#17130F" top="punkduck_high_neck_crop_top" bottom="elvs_pleated_plaid_mini_skirt"
+         shoes="punkduck_running_shoes_01" vues="pied" />
+  <Essai id="lot_bikini" sex="F" age="young_adult" skin="young_mixed_female" eyes="brown" hair="elvs_daisy_hair"
+         hair_color="#4A3426" top="punkduck_bandeau_bikini_bra" bottom="punkduck_bandeau_bikini_slip" vues="pied" />
+  <Essai id="lot_smoking" sex="M" age="adult" skin="middleage_african_male" eyes="brown" hair="elvs_grump_hair"
+         hair_color="#17130F" outfit="toigo_suit_with_dinner_jacket" shoes="mindfront_shoes_oxford_male"
+         beard="rehmanpolanski_beard_viking" vues="pied" />
+  <Essai id="lot_noeud" sex="M" age="young_adult" skin="young_caucasian_male" eyes="blue" hair="elvs_keylth_hair"
+         hair_color="#9C7F55" outfit="toigo_suit_with_jacket_and_bowtie_blue_and_gold"
+         shoes="mindfront_shoes_monk_strap_male" vues="pied" />
+  <Essai id="lot_survetement" sex="M" age="teen" skin="young_african_male" eyes="black" hair="culturalibre_hair_14"
+         hair_color="#17130F" outfit="culturalibre_male_sport_suit_red" shoes="elvs_zombie_killer_sneakers" vues="pied" />
+  <Essai id="lot_ville_homme" sex="M" age="adult" skin="middleage_asian_male" eyes="brown" hair="elvs_that_80s_babe_hair"
+         hair_color="#2E2119" top="elvs_male_boho_top1" bottom="elvs_jeans_bootcut" shoes="punkduck_kill_bill_shoes"
+         vues="pied" />
+  <Essai id="lot_maillot_homme" sex="M" age="young_adult" skin="young_mixed_male" eyes="brown" hair="short02"
+         hair_color="#17130F" bottom="mindfront_male_swimming_trunks_02" vues="pied" />
+</Essayage>

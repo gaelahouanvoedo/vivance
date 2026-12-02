@@ -1,0 +1,26 @@
+<rml>
+<head>
+    <title>[[load.window_title]]</title>
+    <link type="text/rcss" href="design.rcss"/>
+    <link type="text/rcss" href="menu.rcss"/>
+</head>
+<body data-model="load">
+    <div class="center-panel card">
+        <div class="eyebrow">[[load.eyebrow]]</div>
+        <h1>[[load.title]]</h1>
+        <div class="save-list">
+            <div class="save-row" data-for="save, i : saves" data-class-selected="i == selected" data-event-click="select(i)">
+                <div class="save-name">[[household.title|family={{save.family}}]]</div>
+                <div class="save-meta">{{save.summary}}</div>
+                <div class="save-date">{{save.date}}</div>
+            </div>
+            <div class="empty" data-if="saves.size == 0">[[load.empty]]</div>
+        </div>
+        <div class="actions">
+            <div class="btn" data-event-click="back">[[common.back]]</div>
+            <div class="btn danger" data-class-disabled="selected &lt; 0" data-event-click="remove">{{delete_label}}</div>
+            <div class="btn primary" data-class-disabled="selected &lt; 0" data-event-click="load">[[load.load]]</div>
+        </div>
+    </div>
+</body>
+</rml>

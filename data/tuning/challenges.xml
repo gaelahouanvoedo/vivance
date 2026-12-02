@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Défis du jour (appli Jeux) : per_day défis tirés chaque jour (toujours les mêmes pour un jour donné, jamais deux
+  du même jeu). game : four, quiz, ludo, billiards, taxi, words, any (n'importe quel jeu) ; stat : win (parties
+  gagnées), score (meilleur score de la journée), play (parties jouées) ; target : à atteindre.
+  Récompense : l'humeur « Défi relevé » ; un enfant ou un ado gagne en plus kid_reward centièmes d'ance d'argent de poche.
+  Textes : challenge.<id> dans data/lang.
+-->
+<Challenges per_day="3" kid_reward="1000">
+  <Challenge id="four_win"      game="four"      stat="win"   target="1"/>
+  <Challenge id="quiz_5"        game="quiz"      stat="score" target="5"/>
+  <Challenge id="quiz_play2"    game="quiz"      stat="play"  target="2"/>
+  <Challenge id="ludo_win"      game="ludo"      stat="win"   target="1"/>
+  <Challenge id="ludo_play"     game="ludo"      stat="play"  target="1"/>
+  <Challenge id="billiards_win" game="billiards" stat="win"   target="1"/>
+  <Challenge id="taxi_1500"     game="taxi"      stat="score" target="1500"/>
+  <Challenge id="taxi_play3"    game="taxi"      stat="play"  target="3"/>
+  <Challenge id="words_done"    game="words"     stat="win"   target="1"/>
+  <Challenge id="any_3"         game="any"       stat="play"  target="3"/>
+</Challenges>

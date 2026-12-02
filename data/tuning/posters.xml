@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Affiches publicitaires des lieux, avec les personnages du jeu (même rendu que dans le jeu).
+  1. AfriLife.exe -‑affiches : chaque personnage est assemblé (pièces du créateur), posé (animation à l'instant « at »,
+     0..1) et photographié en pied -> assets/ui/posters/_<id>_perso.png.
+  2. python tools/posters/compose_posters.py : l'affiche est composée (fond en dégradé bg, titre en lignes séparées par
+     « | », texte sub, couleurs ink / accent, police Nunito) -> assets/ui/posters/<id>.png.
+  3. Les lieux les collent sur leurs murs (tools/blender/city/common.poster), puis build_city reconstruit les lieux.
+  Personnage : sex (F / M), age, skin, eyes, hair, brows, outfit / top / bottom, shoes, hat (identifiants du créateur).
+-->
+<Posters>
+  <Poster id="supermarche_ouvert" sex="F" age="young_adult" skin="young_african_female" eyes="brown" hair="elvs_braid_bun"
+          brows="eyebrow003" top="toigo_basic_tucked_t-shirt" bottom="toigo_tiered_skirt" shoes="culturalibre_sneakers"
+          anim="Talk" at="0.35" bg="#2E8F86 #57C2B5" ink="#FFFFFF" accent="#F2C230"
+          title="OUVERT|7 JOURS SUR 7" sub="de 8 h à 22 h, même le dimanche"/>
+  <Poster id="supermarche_promos" sex="M" age="young_adult" skin="young_african_male" eyes="brown" hair="short02"
+          brows="eyebrow002" top="namuhekam_male_polo_shirt" bottom="elvs_jeans_straight_leg" shoes="culturalibre_sneakers"
+          anim="Point" at="0.5" bg="#B8302C #E5594B" ink="#FFFFFF" accent="#F2C230"
+          title="PROMOS|-50 %" sub="sur les fruits et légumes de saison"/>
+  <Poster id="supermarche_region" sex="F" age="adult" skin="middleage_mixed_female" eyes="brown" hair="afro01"
+          brows="eyebrow004" top="elvs_ruffle_sleeve_peasant_blouse_1" bottom="toigo_long_full_skirt" shoes="culturalibre_sneakers"
+          anim="PickUp" at="0.45" bg="#F3E6C8 #FFF6E3" ink="#3E7A2E" accent="#C93B3B"
+          title="PRODUITS|DE NOTRE RÉGION" sub="cultivés par nos producteurs"/>
+  <Poster id="supermarche_livraison" sex="M" age="young_adult" skin="young_mixed_male" eyes="brown" hair="short01"
+          brows="eyebrow001" top="elvs_hooded_sweat_jacket1" bottom="punkduck_male_classic_jeans" shoes="punkduck_comfortable_sneakers"
+          anim="PhoneCall" at="0.5" bg="#1F5C46 #2E7D5A" ink="#FFFFFF" accent="#F2C230"
+          title="LIVRAISON|À DOMICILE" sub="commandez par téléphone, on vous livre"/>
+  <!-- Boutique d'électronique : affiches des vitrines du premier étage (format paysage, produit dessiné à droite). -->
+  <Poster id="electro_tele" size="1000x860" product="tv" sex="M" age="young_adult" skin="young_african_male" eyes="brown"
+          hair="short02" brows="eyebrow002" top="namuhekam_male_polo_shirt" bottom="elvs_jeans_straight_leg"
+          shoes="culturalibre_sneakers" anim="Point" at="0.5" bg="#123E7A #2C6FC4" ink="#FFFFFF" accent="#F2C230"
+          title="TÉLÉS GRAND ÉCRAN|DÈS 1 490 ₳" sub="image ultra nette, son puissant"/>
+  <Poster id="electro_phone" size="1000x860" product="phone" sex="F" age="young_adult" skin="young_african_female" eyes="brown"
+          hair="elvs_braid_bun" brows="eyebrow003" top="toigo_basic_tucked_t-shirt" bottom="elvs_jeans_straight_leg"
+          shoes="culturalibre_sneakers" anim="Texting" at="0.4" bg="#4A2A7A #8A5FD0" ink="#FFFFFF" accent="#3FE0C0"
+          title="SMARTPHONES|NOUVEAUTÉS" sub="paiement en 3 fois sans frais"/>
+  <Poster id="electro_menager" size="1000x860" product="fridge" sex="F" age="adult" skin="middleage_mixed_female" eyes="brown"
+          hair="afro01" brows="eyebrow004" top="elvs_ruffle_sleeve_peasant_blouse_1" bottom="mindfront_female_trousers_1"
+          shoes="culturalibre_sneakers" anim="Talk" at="0.35" bg="#0E6E66 #2BA39B" ink="#FFFFFF" accent="#F2C230"
+          title="ÉLECTROMÉNAGER|-30 %" sub="frigos, lave-linge, climatiseurs"/>
+  <!-- Modèle du tableau « Portrait de femme » du musée (tools/art/paint_artworks.py) : photo seulement, pas d'affiche. -->
+  <Poster id="art_portrait" kind="art" sex="F" age="adult" skin="middleage_african_female" eyes="brown" hair="afro01"
+          brows="eyebrow004" top="elvs_ruffle_sleeve_peasant_blouse_1" bottom="toigo_long_full_skirt" shoes="culturalibre_sneakers"
+          anim="Idle" at="0.2"/>
+</Posters>

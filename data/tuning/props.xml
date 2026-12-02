@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Prise des objets tenus en main (interactions.xml prop, l'assiette emportée du frigo à la table, le verre, l'en-cas).
+  L'objet et le personnage sont modélisés à part : l'objet porte son point d'attache (« grip ») et ses formes de contact
+  (« contact… »), voir game/src/live/HeldProps.hpp et tools/blender/build_props.py. Les doigts se referment par-dessus
+  l'animation et s'arrêtent à la surface de l'objet : rien ne traverse les doigts.
+  - fingers : fermeture voulue des quatre doigts (0 : main de l'animation ; 1 : poing serré) ; le contact l'arrête plus
+              tôt. thumb : pouce. Fondu de 0,25 s quand on prend ou lâche l'objet.
+  - hold    : palm (défaut, dans la paume, il suit la main), hang (pendu par sa poignée, il reste droit), wrap (doigts
+              autour, il reste droit main basse : verre), rim (pincé par le bord, à plat : assiette), both (deux mains).
+  - reach   : main(s) amenée(s) devant lui (IK épaule-coude-poignet), « devant hauteur écart » en mètres depuis le haut
+              du dos (plus bas si négatif, écart de chaque main au milieu). Deux mains : l'objet est posé là et les mains
+              vont à ses points d'attache « grip_l » / « grip_r » (sinon à l'écart donné). Une main : cette main seulement.
+  - tilt    : à deux mains, incliné vers lui (degrés) ; lift : à deux mains, au-dessus du milieu des mains (m).
+  - palms   : « under » : à deux mains sans points d'attache, porté par en dessous, paumes vers le haut (assiette) ;
+              avec des points d'attache grip_l / grip_r (manette), les paumes prennent toujours leur orientation.
+-->
+<Props>
+  <Prop id="sponge" fingers="1" thumb="0.9"/>                     <!-- éponge : paume dessus, doigts par-dessus le bord -->
+  <Prop id="toothbrush" fingers="1" thumb="0.9"/>                 <!-- manche fin dans le poing -->
+  <Prop id="wooden_spoon" fingers="1" thumb="0.9"/>
+  <Prop id="knife" fingers="1" thumb="0.9"/>
+  <Prop id="fork" fingers="1" thumb="0.9"/>
+  <Prop id="phone" fingers="0.9" thumb="0.6"/>                    <!-- téléphone : dos dans la paume, doigts derrière -->
+  <Prop id="controller" hold="both" fingers="0.9" thumb="0.5" reach="0.32 -0.08 0.07" tilt="25"/>  <!-- doigts dessous, pouces dessus -->
+  <Prop id="baby" hold="both" fingers="0.6" thumb="0.4" tilt="25" lift="0.02"/>                     <!-- dans les bras -->
+  <Prop id="barbell" hold="both" fingers="1" thumb="1" reach="-0.12 0.2 0.42"/>                     <!-- barre sur les épaules -->
+  <Prop id="glass" hold="wrap" fingers="1" thumb="1"/>            <!-- verre : doigts autour, pouce de l'autre côté -->
+  <Prop id="plate" hold="both" palms="under" fingers="0.3" thumb="0.6" reach="0.30 -0.12 0.09" lift="0.03"/>    <!-- assiette emportée -->
+  <Prop id="snack" hold="rim" fingers="0.9" thumb="1" reach="0.28 -0.22 0.08"/>                    <!-- en-cas : main gauche -->
+  <Prop id="watering_can" hold="hang" fingers="1" thumb="0.9"/>   <!-- arrosoir : poing fermé sur la poignée du dessus -->
+</Props>

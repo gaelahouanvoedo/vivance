@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Interactions : ce qu'un personnage fait avec un meuble (les meubles listent leurs actions dans build_catalog.xml).
+  - posture : stand (debout devant le meuble), sit (assis dessus : meuble avec seat), lie (couché dessus : meuble avec bed).
+              Un meuble sans assise ni couchage fait l'action debout.
+  - anim    : animation jouée (assets/anims/life.glb : Walk, Sit, Sleep, Use ; Idle : immobile ; capture de mouvement
+              assets/anims/mocap.glb, prioritaire). SitRelax : assis détendu (canapé, fauteuil ; jambes croisées
+              possibles), à défaut Sit ; Sit : assis droit (table, toilettes, bureau : jamais jambes croisées).
+  - minutes : durée en minutes de jeu (l'horloge du jeu décide de la fin).
+  - seat    : l'action se fait assis sur un autre meuble : facing (un siège tourné vers le meuble, à moins de 5 m :
+              regarder la télé), adjacent (une chaise contre le meuble : manger à table).
+  - censor  : mosaïque de pudeur sur le personnage pendant l'action ; undress : vêtements retirés pendant l'action
+              (true : tous ; bottom : seulement le bas, aux toilettes)
+              (sous la mosaïque), remis à la fin ; inside : debout dans le meuble (cabine de douche), pas devant.
+  - icon    : pictogramme de l'action (code de la police d'icônes Phosphor) dans la file d'actions.
+  - needs   : effets sur les besoins (needs.xml), en points par heure de jeu pendant l'action, en plus de leur baisse
+              naturelle (« energy:15 » moins la baisse de 2,25 : dormir 8 h rend 102 points ; négatif : l'action fatigue, salit...).
+  - menu    : fenêtre de choix avant l'action (food.xml) : dishes (plats à cuisiner), snacks (en-cas), drinks (boissons) ;
+              le choix fixe la durée et les effets sur les besoins.
+  - kw      : puissance électrique pendant l'action (kW, compteur prépayé, utilities.xml) ; liters : eau consommée par
+              utilisation (facture d'eau). Courant ou eau coupés : l'action est impossible.
+  - moodlet : modificateur d'humeur donné quand l'action va jusqu'au bout (emotions.xml).
+  - then    : action enchaînée quand celle-ci va au bout, au meuble le plus proche qui la propose .
+  - water   : eau qui coule pendant l'action : shower (pommeau de douche), tap (robinet de l'évier, du lavabo).
+  - portions : cook : parts produites par la recette, rangées au frigo à la fin de la cuisson (les ingrédients de
+              la recette entière se paient une fois, au début : food.xml price).
+  - requires : stored : seulement s'il reste des parts au frigo (prendre son repas : menu="fridge", la fenêtre
+              montre les plats cuisinés et leurs parts) ; carried : seulement avec une assiette en main (manger à table).
+  - hidden  : étape d'une séquence, jamais dans le menu du meuble (manger à table : on prend son repas au frigo,
+              l'assiette en main, puis on va s'asseoir à la table la plus proche).
+  - prop    : objet tenu en main pendant l'action : phone (téléphone), ou un modèle assets/props/<prop>.glb
+              (tools/blender/build_props.py : toothbrush, wooden_spoon, knife, fork, sponge, controller, baby) ;
+              hand : r / l (dans cette main, il suit ses mouvements) ou both (entre les deux mains : manette, bébé).
+              Les doigts se referment sur l'objet (props.xml : prise de chaque objet).
+  - opens   : écran ouvert quand il arrive au meuble (wardrobe : le créateur sur ses vêtements, retour ensuite).
+  - autonomous : false : jamais choisie seule par un personnage (seulement sur ordre du joueur).
+  - activity : activité pour la personnalité (goûts du créateur, affinités des traits : cook, read, video_games, chat...) ;
+              par défaut, l'identifiant de l'action.
+  - cooldown : minutes de jeu avant qu'un personnage la refasse seul (douche : 8 h), sauf besoin dans le rouge.
+  - day_below : le jour, choisie seule seulement si le besoin comblé est sous ce seuil (dormir : seulement épuisé).
+  - ages    : âges qui peuvent la faire (baby child teen young_adult adult elder ; absent : tous). Un meuble réservé à
+              certains âges (build_catalog.xml ages="baby" : le lit de bébé) ne sert qu'à eux ; les autres n'y ont que
+              les actions care.
+  - until_full : besoin à remplir (energy) : l'action dure jusqu'à ce qu'il soit plein ; minutes est alors la durée
+              maximale, min_minutes la durée minimale.
+  - bucket  : sans eau (coupure), l'action reste possible au seau (toilettes, douche, bain) : plus longue de moitié,
+              sans eau comptée, humeur « Sans chasse d'eau » (toilettes) ou « Douche au seau ».
+  - care    : action faite pour quelqu'un à qui le meuble est réservé : arrivé au meuble, il y installe cette personne,
+              qui fait l'action indiquée (coucher le bébé : care="sleep"). Personne à installer : rien ne se passe.
+-->
+<!-- Rythme : tempo de toutes les animations (1 = celui de la capture ; les captures paraissent lentes à côté des jeux
+     de simulation de vie, plus vifs), allures de marche et de course (m/s, adulte). -->
+<Interactions tempo="1.2" walk_speed="1.7" run_speed="4.2">
+  <Interaction id="sleep" autonomous="false" day_below="25" moodlet="well_rested" until_full="energy" min_minutes="120" icon="e0cc" posture="lie" anim="Sleep" minutes="720" needs="energy:15 hunger:1.5 bladder:2 hygiene:1 fun:2 social:1.5"/>
+  <Interaction id="nap" autonomous="false" day_below="12" cooldown="180" moodlet="well_rested" until_full="energy" min_minutes="20" icon="e0cc" posture="lie" anim="Sleep" minutes="90" needs="energy:18"/>
+  <!-- Biberon : l'adulte (ou l'ado) prend le bébé dans ses bras au lit de bébé et le nourrit (held : le bébé est l'accessoire
+       tenu, son corps n'est pas dessiné pendant ce temps). Proposé tout seul quand un bébé a faim (needs.xml AtZero). -->
+  <Interaction id="feed_baby" hand="both" prop="baby" care="be_fed" ages="teen young_adult adult elder" icon="e262" posture="stand" anim="HoldBaby" minutes="15" autonomous="false" needs="social:10 fun:4"/>
+  <Interaction id="be_fed" hidden="true" held="true" autonomous="false" moodlet="good_meal" icon="e262" posture="lie" anim="LieAwake" minutes="15" needs="hunger:320 social:40"/>
+  <!-- Couche : l'adulte (ou l'ado) change le bébé au lit de bébé ; proposé tout seul quand sa vessie est basse. -->
+  <Interaction id="change_diaper" hand="both" prop="baby" care="diapered" ages="teen young_adult adult elder" icon="e81e" posture="stand" anim="HoldBaby" minutes="5" autonomous="false" needs="hygiene:-20"/>
+  <Interaction id="diapered" hidden="true" held="true" autonomous="false" moodlet="refreshed" icon="e81e" posture="lie" anim="LieAwake" minutes="5" needs="bladder:1300 hygiene:600"/>
+  <!-- Bain du bébé : dans sa bassine, au lit de bébé ; proposé tout seul quand son hygiène est basse. -->
+  <Interaction id="bathe_baby" hand="both" prop="baby" care="bathed" ages="teen young_adult adult elder" liters="10" bucket="true" icon="e81e" posture="stand" anim="HoldBaby" minutes="10" autonomous="false" needs="social:10"/>
+  <Interaction id="bathed" hidden="true" held="true" autonomous="false" moodlet="refreshed" icon="e81e" posture="lie" anim="LieAwake" minutes="10" needs="hygiene:650"/>
+  <!-- Loisirs de la maison qui marchent sans courant (coupure) et activités des goûts du créateur (activity). -->
+  <Interaction id="play_cards" activity="board_games" ages="child teen young_adult adult elder" seat="adjacent" moodlet="fun_game" icon="e26e" posture="sit" anim="Type" minutes="30" needs="fun:32"/>
+  <Interaction id="draw" activity="painting" ages="child teen young_adult adult elder" seat="adjacent" moodlet="good_read" icon="e3ae" posture="sit" anim="Type" minutes="45" needs="fun:30 energy:-1"/>
+  <Interaction id="program" activity="programming" ages="teen young_adult adult elder" seat="adjacent" kw="0.06" icon="e560" posture="sit" anim="Type" minutes="60" needs="fun:26 energy:-2"/>
+  <Interaction id="tend_plant" activity="gardening" liters="2" bucket="true" icon="ecb2" posture="stand" anim="Use" minutes="15" needs="fun:28"/>
+  <Interaction id="clean_up" activity="cleaning" ages="child teen young_adult adult elder" hand="r" prop="sponge" liters="3" bucket="true" icon="e81e" posture="stand" anim="Use" minutes="15" needs="fun:12 hygiene:-6"/>
+  <Interaction id="listen_music" activity="music" hand="r" prop="phone" icon="e33c" posture="sit" anim="SitRelax" minutes="45" needs="fun:30 energy:1"/>
+  <Interaction id="play_pretend" activity="play" ages="child" moodlet="playground" icon="e8ba" posture="stand" anim="Point" anims="Point Dance_2 Talk Dance" minutes="30" needs="fun:60 energy:-4"/>
+  <!-- Jouer avec le bébé : l'adulte (ou l'ado) le prend dans ses bras au lit de bébé (fait tout seul quand il s'ennuie). -->
+  <Interaction id="play_with_baby" hand="both" prop="baby" care="played" ages="teen young_adult adult elder" moodlet="good_chat" icon="e8ba" posture="stand" anim="HoldBaby" minutes="15" autonomous="false" needs="fun:20 social:40"/>
+  <Interaction id="played" hidden="true" held="true" autonomous="false" moodlet="playground" icon="e8ba" posture="lie" anim="LieAwake" minutes="15" needs="fun:360 social:160"/>
+  <Interaction id="put_to_bed" hand="both" prop="baby" care="sleep" ages="teen young_adult adult elder" icon="e0cc" posture="stand" anim="HoldBaby" minutes="3" autonomous="false"/>
+  <Interaction id="doze" cooldown="180" moodlet="well_rested" until_full="energy" min_minutes="15" icon="e0cc" posture="sit" anim="SitSleep" minutes="60" needs="energy:14"/>
+  <Interaction id="relax" icon="e0cc" posture="lie" anim="LieAwake" minutes="45" needs="energy:6 fun:10"/>
+  <Interaction id="sit" icon="e7f6" posture="sit" anim="SitRelax" minutes="30" needs="energy:4 fun:4"/>
+  <Interaction id="watch_tv" ages="child teen young_adult adult elder" cooldown="60" moodlet="good_show" kw="0.12" icon="e754" posture="sit" anim="SitRelax" minutes="60" seat="facing" needs="fun:35 energy:2"/>
+  <Interaction id="chat" company="true" activity="chat" ages="child teen young_adult adult elder" moodlet="good_chat" icon="e7f6" posture="sit" anim="SitRelax" minutes="30" needs="social:45 fun:12"/>
+  <Interaction id="read" activity="reading" ages="child teen young_adult adult elder" moodlet="good_read" icon="e0e6" posture="sit" anim="SitRelax" minutes="60" needs="fun:22"/>
+  <!-- Devoirs (sim/School) : seulement s'il en a à faire (requires="homework") ; l'élève s'y met seul après l'école. -->
+  <Interaction id="do_homework" requires="homework" activity="study" ages="child teen" seat="adjacent" moodlet="homework_done" icon="e0e6" posture="sit" anim="Type" minutes="45" needs="fun:-6 energy:-1.5"/>
+  <Interaction id="study" ages="child" seat="adjacent" kw="0.06" icon="e560" posture="sit" anim="Type" minutes="60" needs="fun:-4 energy:-3" autonomous="false"/>
+  <Interaction id="work" seat="adjacent" kw="0.06" icon="e560" posture="sit" anim="Type" minutes="120" needs="fun:-5 energy:-4" autonomous="false"/>
+  <Interaction id="change_outfit" icon="e670" posture="stand" anim="Use" minutes="1" autonomous="false" opens="wardrobe"/>
+  <Interaction id="prepare_food" activity="cooking" hand="r" prop="knife" bucket="true" liters="3" icon="e764" posture="stand" anim="Chop" minutes="20" needs="fun:5" autonomous="false" menu="dishes" then="cook"/>
+  <Interaction id="cook" activity="cooking" autonomous="false" hand="r" prop="wooden_spoon" portions="8" moodlet="cooked" bucket="true" liters="6" icon="e764" posture="stand" anim="Cook" minutes="45" needs="fun:8" menu="dishes"/>
+  <!-- Manger : on prend une part au frigo (fenêtre : les plats cuisinés qui restent), on l'emporte, on s'assoit à table. -->
+  <Interaction id="collect_parcel" autonomous="false" then="store_parcel" icon="e0d6" posture="stand" anim="PickUp" minutes="2"/>
+  <Interaction id="store_parcel" hidden="true" autonomous="false" requires="parcel" icon="e0d6" posture="stand" anim="PickUp" minutes="3"/>
+  <Interaction id="take_meal" autonomous="false" requires="stored" menu="fridge" then="eat" activity="eat" icon="e262" posture="stand" anim="PickUp" minutes="2"/>
+  <Interaction id="eat_snack" intro="PickUp" autonomous="false" activity="eat" icon="e262" posture="stand" anim="Drink" minutes="8" menu="snacks"/>
+  <Interaction id="drink" intro="PickUp" liters="0.3" icon="e764" posture="stand" anim="Drink" minutes="3" needs="fun:60 bladder:-200" menu="drinks"/>
+  <Interaction id="eat" hidden="true" autonomous="false" hand="r" prop="fork" requires="carried" moodlet="good_meal" icon="e262" posture="sit" anim="Eat" minutes="30" seat="adjacent" needs="social:6"/>
+  <!-- Toilettes : pas pour les bébés (couches, au lit de bébé). Sans eau (coupure), on s'en sert quand même, au seau
+       (bucket : plus long, sans chasse d'eau comptée, humeur « Sans chasse d'eau »). Les mains s'y salissent un peu. -->
+  <Interaction id="use_toilet" autonomous="false" cooldown="60" liters="7" bucket="true" ages="child teen young_adult adult elder" censor="true" undress="bottom" icon="e81e" posture="sit" anim="Sit" minutes="10" needs="bladder:650 hygiene:-30"/>
+  <Interaction id="wash_hands" autonomous="false" cooldown="90" water="tap" liters="2" icon="e81e" posture="stand" anim="WashHands" minutes="3" needs="hygiene:120"/>
+  <Interaction id="brush_teeth" autonomous="false" cooldown="240" water="tap" hand="r" prop="toothbrush" liters="1" icon="e81e" posture="stand" anim="BrushTeeth" minutes="4" needs="hygiene:150"/>
+  <Interaction id="shower" autonomous="false" bucket="true" ages="child teen young_adult adult elder" cooldown="480" water="shower" hand="r" prop="sponge" moodlet="refreshed" liters="45" censor="true" undress="true" inside="true" icon="e81e" posture="stand" anim="Shower" minutes="20" needs="hygiene:300"/>
+  <Interaction id="swim" moodlet="good_swim" kw="0" icon="e81e" posture="swim" anim="Swim" minutes="40" needs="fun:40 hygiene:12 energy:-14" activity="swim"/>
+  <!-- Lieux publics : douches de la piscine, enclos du zoo, œuvres du musée, appareils de la salle de gym. -->
+  <Interaction id="pool_shower" autonomous="false" water="shower" hand="r" prop="sponge" moodlet="refreshed" censor="true" undress="true" inside="true" icon="e81e" posture="stand" anim="Shower" minutes="10" needs="hygiene:300"/>
+  <Interaction id="browse_books" moodlet="good_read" icon="e0e6" posture="stand" anim="Idle" minutes="20" needs="fun:30" activity="reading"/>
+  <Interaction id="try_gadgets" moodlet="gadget_dreams" icon="e754" posture="stand" anim="Texting" minutes="15" needs="fun:25" activity="shopping"/>
+  <Interaction id="browse_furniture" moodlet="deco_ideas" icon="e7f6" posture="stand" anim="Point" minutes="15" needs="fun:20" activity="decorating"/>
+  <Interaction id="order_cocktail" moodlet="nice_cocktail" icon="e31c" posture="stand" intro="PickUp" anim="Drink" minutes="25" needs="fun:30 social:20" activity="bar" menu="cocktails" autonomous="false"/>
+  <Interaction id="browse_clothes" moodlet="window_shopping" icon="e670" posture="stand" anim="PickUp" minutes="15" needs="fun:20" activity="shopping"/>
+  <Interaction id="dance" floor="dance_floor" moodlet="danced" icon="e340" posture="stand" anim="Dance" anims="Dance Dance_2 Dance_3 Dance_4" minutes="30" needs="fun:45 social:15 energy:-12" activity="dancing"/>
+  <Interaction id="browse_stall" moodlet="window_shopping" icon="e416" posture="stand" anim="PickUp" minutes="15" needs="fun:20 social:5" activity="shopping"/>
+  <Interaction id="admin_task" icon="e0b4" posture="stand" anim="Talk" minutes="20" needs="social:10 fun:-5" activity="paperwork" autonomous="false"/>
+  <Interaction id="swing" ages="child" moodlet="playground" icon="e8ba" posture="sit" anim="Sit" minutes="20" needs="fun:70 energy:-6 social:5" activity="play"/>
+  <Interaction id="play_slide" ages="child" moodlet="playground" icon="e8ba" posture="stand" anim="Dance_2" anims="Dance_2 Point Run" minutes="20" needs="fun:75 energy:-10" activity="play"/>
+  <Interaction id="play_house" ages="child" moodlet="playground" icon="e8ba" posture="stand" anim="Talk" anims="Talk Point Talk_2" minutes="25" needs="fun:60 social:20" activity="play"/>
+  <Interaction id="play_pirate" ages="child" moodlet="playground" icon="e8ba" posture="stand" anim="Point" anims="Point Dance_3 Talk" minutes="20" needs="fun:70 social:10 energy:-6" activity="play"/>
+  <Interaction id="play_sand" ages="child" moodlet="playground" icon="e8ba" posture="stand" anim="PickUp" minutes="25" needs="fun:60" activity="play"/>
+  <Interaction id="play_ball" floor="sport_field" ages="child teen" moodlet="playground" icon="e716" posture="stand" anim="Dribble" anims="Dribble Kick Run" minutes="30" needs="fun:80 energy:-15 social:10" activity="sport"/>
+  <Interaction id="penalty_kick" spot="penalty_shooter" game="penalty" autonomous="false" icon="e716" posture="stand" anim="Kick" minutes="2" needs="fun:45 energy:-4" activity="sport"/>
+  <Interaction id="order_drink" autonomous="false" menu="restaurant_drinks" moodlet="nice_cocktail" icon="e764" posture="stand" intro="PickUp" anim="Drink" minutes="10" needs="social:10" activity="eat"/>
+  <Interaction id="order_meal" autonomous="false" requires="serve" menu="restaurant" then="eat" activity="eat" icon="e262" posture="stand" anim="PickUp" minutes="5"/>
+  <Interaction id="eat_buffet" autonomous="false" requires="serve" menu="buffet" then="eat" activity="eat" icon="e262" posture="stand" anim="PickUp" minutes="3"/>
+  <Interaction id="watch_animals" moodlet="zoo_visit" icon="e648" posture="stand" anim="Point" minutes="20" needs="fun:45 social:5" activity="zoo"/>
+  <Interaction id="admire_art" moodlet="museum_visit" icon="e546" posture="stand" anim="Idle" minutes="20" needs="fun:30" activity="museum"/>
+  <Interaction id="treadmill" moodlet="good_workout" inside="true" icon="e0b6" posture="stand" anim="Run" minutes="30" needs="fun:20 energy:-25 hygiene:-30" activity="sport"/>
+  <Interaction id="push_ups" moodlet="good_workout" inside="true" icon="e0b6" posture="stand" anim="PushUp" minutes="15" needs="fun:15 energy:-15 hygiene:-20" activity="sport"/>
+  <Interaction id="squats" moodlet="good_workout" inside="true" hand="both" prop="barbell" icon="e0b6" posture="stand" anim="Squat" minutes="20" needs="fun:15 energy:-20 hygiene:-25" activity="sport"/>
+  <Interaction id="bath" autonomous="false" bucket="true" ages="child teen young_adult adult elder" cooldown="480" moodlet="relaxing_bath" liters="140" censor="true" undress="true" icon="e81e" posture="lie" anim="Sleep" minutes="40" needs="hygiene:160 fun:15 energy:4"/>
+  <Interaction id="light" toggles="lamp" icon="e7f6" posture="stand" anim="Use" minutes="1" autonomous="false"/>
+  <!-- Téléphone (sans meuble : anywhere, là où il est ; prop : téléphone en main ; other_moodlet : pour la personne
+       contactée, qui gagne aussi du social). -->
+  <Interaction id="phone_call" activity="call_friend" hand="r" anywhere="true" prop="phone" moodlet="warm_call" other_moodlet="warm_call" icon="e754" posture="stand" anim="PhoneCall" minutes="20" needs="social:90 fun:20" autonomous="false"/>
+  <Interaction id="take_course" hand="r" anywhere="true" prop="phone" icon="e0e6" posture="stand" anim="Texting" minutes="45" needs="fun:-20 energy:-8" autonomous="false"/>
+  <Interaction id="phone_game" activity="video_games" cooldown="60" hand="r" anywhere="true" prop="phone" icon="e26e" posture="stand" anim="Texting" minutes="20" needs="fun:60 energy:-6" autonomous="false"/>
+  <Interaction id="phone_text" hand="r" anywhere="true" prop="phone" moodlet="nice_text" other_moodlet="nice_text" icon="e754" posture="stand" anim="Texting" minutes="8" needs="social:110 fun:10" autonomous="false"/>
+  <!-- Service à table (services.xml, live/Service.cpp). Le client : « dine » à une table (assis, il attend le serveur ;
+       la durée est sa patience, servi il passe à « eat »). Le serveur : prendre la commande, prendre l'assiette au
+       comptoir, la servir, débarrasser, rapporter la vaisselle (sans meuble : là où le service l'amène). -->
+  <Interaction id="dine" service="table" menu="restaurant" activity="eat" seat="adjacent" icon="e262" posture="sit" anim="SitRelax" minutes="40" needs="social:4" autonomous="false"/>
+  <Interaction id="take_order" anywhere="true" staff="true" icon="e5d4" posture="stand" anim="Talk" minutes="2" autonomous="false"/>
+  <Interaction id="pick_plate" anywhere="true" staff="true" icon="e262" posture="stand" anim="PickUp" minutes="1" autonomous="false"/>
+  <Interaction id="serve_plate" anywhere="true" staff="true" icon="e262" posture="stand" anim="PickUp" minutes="1" autonomous="false"/>
+  <Interaction id="clear_table" anywhere="true" staff="true" icon="e4a6" posture="stand" anim="PickUp" minutes="1" autonomous="false"/>
+  <Interaction id="drop_plate" anywhere="true" staff="true" icon="e4a6" posture="stand" anim="PickUp" minutes="1" autonomous="false"/>
+  <!-- Avec une autre personne (saluer, bavarder, flirter...) : voir social.xml. -->
+  <Interaction id="water" activity="gardening" bucket="true" liters="5" hand="r" prop="watering_can" icon="ecb2" posture="stand" anim="Use" minutes="3" needs="fun:30" autonomous="false"/>
+</Interactions>

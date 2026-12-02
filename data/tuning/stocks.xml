@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Bourse de Lilas (appli Bourse, sim/StockMarket). Les entreprises cotées sont celles du jeu : leurs ventes sont les
+  vraies dépenses faites chez elles, par la famille (registre des transactions) et par les habitants de la ville (leurs
+  sorties, sim/WorldLife). Noms et descriptions : stock.<id>.name, stock.<id>.desc dans data/lang ; ticker : sigle
+  affiché dans la pastille (couleur color).
+  - lots   : lieux (neighborhoods.xml) dont les dépenses sont ses ventes ; kinds : genres de dépenses du registre
+             (taxi -> Cab, livraison -> Dlivr, construction = achat de meubles -> Meubles et décoration) ;
+  Seules les entreprises privées sont cotées (ni musée ni piscine publique, ni écoles : lieux publics). Un groupe
+  réunit plusieurs enseignes (lots) : RedBird Group = Bibliothèque Rouge (librairie), Meuble Rouge (meubles),
+  Électro Rouge (électronique).
+  - owner_share : part des actions tenue par le propriétaire, un habitant (le plus fortuné de ceux qui n'en ont pas
+    encore, sim/CityEconomy assignOwners) ; save["stocks"]["owner"][id] ;
+  - price  : cours d'introduction (centièmes d'ance) ; margin : part des ventes qui fait le bénéfice (et la trésorerie).
+  Cours : après calibration_days jours de ventes, cours = cours d'introduction × (ventes moyennes des window derniers
+  jours / ventes du calibrage), rattrapé à reversion par jour, plus un petit bruit (noise). Nombre d'actions : la
+  capitalisation au cours d'introduction vaut per × bénéfice annuel du calibrage. Dividendes chaque trimestre : payout ×
+  bénéfice réel du trimestre / actions, pris sur la trésorerie (réduits si elle ne suffit pas).
+  Bond : obligation (nominal en centièmes, coupon annuel versé chaque mois de jeu, durée en mois de jeu) ; issuer =
+  identifiant d'entreprise (coupon payé sur sa trésorerie : sinon défaut) ou « ville » (garantie par la ville).
+  fee_rate / fee_min : frais de courtage des actions ; early_sale : obligation revendue avant l'échéance (part du
+  nominal) ; history : jours de cours gardés (graphiques). bankrupt_days : jours de suite avec la trésorerie dans le rouge
+  avant la faillite (actions perdues, propriétaire dépossédé, reprise par un autre habitant au cours d'introduction).
+-->
+<Stocks fee_rate="0.01" fee_min="100" history="60" calibration_days="2" window="3" per="12" payout="0.5" noise="0.01"
+        reversion="0.25" early_sale="0.98" bankrupt_days="14">
+  <!-- Valeurs de départ validées avec le joueur (docs/fortunes-depart.md, 1er décembre 2026) : value = capitalisation
+       en centièmes d'ance ; actions = value / cours d'introduction. Sans ventes notées dans le jeu (banque, réseau
+       social, presse...), le cours oscille autour de son cours d'introduction. -->
+  <Company id="moneo" kinds="credit" ticker="MNO" sector="banking" color="#0F7A52" price="25000" margin="0.25" value="250000000"/>
+  <Company id="nomad" kinds="achat_logement" ticker="NMD" sector="realty" color="#C2703D" price="10000" margin="0.06" value="100000000"/>
+  <Company id="palabre" kinds="occasion" ticker="PAL" sector="tech" color="#F0745A" price="8000" margin="0.3" value="80000000"/>
+  <Company id="vitalis" kinds="sante" ticker="VTL" sector="health" color="#3FA77A" price="6000" margin="0.22" value="60000000"/>
+  <Company id="fortunes" ticker="FRT" sector="media" color="#D4A72C" price="6000" margin="0.25" value="60000000"/>
+  <Company id="cab" kinds="taxi" ticker="CAB" sector="transport" color="#F2C94C" price="5500" margin="0.2" value="55000000"/>
+  <Company id="autorent" kinds="voiture" ticker="ATR" sector="transport" color="#E0A23A" price="5000" margin="0.12" value="50000000"/>
+  <Company id="blink" kinds="virement_blink" ticker="BLK" sector="banking" color="#5B4BE0" price="4000" margin="0.25" value="40000000"/>
+  <Company id="bourse" kinds="achat_action" ticker="BRS" sector="banking" color="#392C43" price="4000" margin="0.3" value="40000000"/>
+  <Company id="dlivr" kinds="livraison" ticker="DLV" sector="transport" color="#E2522A" price="3500" margin="0.14" value="35000000"/>
+  <Company id="crushy" ticker="CRS" sector="tech" color="#E85D8A" price="3000" margin="0.3" value="30000000"/>
+  <Company id="jobly" ticker="JBL" sector="tech" color="#1E60BA" price="2000" margin="0.3" value="20000000"/>
+  <Company id="boite-de-nuit" lots="boite-de-nuit" ticker="ORB" sector="leisure" color="#8A5FAE" price="2000" margin="0.28" value="20000000"/>
+  <Company id="resto-jardin" lots="resto-jardin" ticker="JRD" sector="food" color="#8FBF5A" price="1800" margin="0.18" value="18000000"/>
+  <Company id="resto-plage" lots="resto-plage" ticker="RPL" sector="food" color="#F08A3C" price="1500" margin="0.18" value="15000000"/>
+  <Company id="aprentoo" kinds="formation" ticker="APR" sector="education" color="#4C9BE0" price="1500" margin="0.3" value="15000000"/>
+  <Company id="agora" ticker="AGR" sector="media" color="#2E3B55" price="1500" margin="0.15" value="15000000"/>
+  <Company id="resto-terrasse" lots="resto-terrasse" ticker="TRS" sector="food" color="#E8B04A" price="1300" margin="0.16" value="13000000"/>
+  <Company id="gym" lots="gym" ticker="GYM" sector="leisure" color="#7DC9A0" price="800" margin="0.24" value="8000000"/>
+
+  <Bond id="ville-6"         issuer="ville"         coupon="0.040" months="6"  nominal="100000"/>
+  <Bond id="ville-24"        issuer="ville"         coupon="0.055" months="24" nominal="100000"/>
+  <Bond id="supermarche-12"  issuer="ville"           coupon="0.065" months="12" nominal="100000"/>
+  <Bond id="cab-12"          issuer="cab"           coupon="0.070" months="12" nominal="100000"/>
+  <Bond id="resto-plage-12"  issuer="resto-plage"   coupon="0.080" months="12" nominal="50000"/>
+  <Bond id="boite-de-nuit-6" issuer="boite-de-nuit" coupon="0.095" months="6"  nominal="50000"/>
+</Stocks>

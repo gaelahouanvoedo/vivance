@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Palabre, le réseau social de Lilas (appli du téléphone). Logique : sim/SocialFeed.
+  - Rates  : publications spontanées des habitants par jour ; chance par heure qu'un lecteur réagisse ; part des
+             commentaires ; j'aime pour être « populaire » (humeur) ; amitié gagnée par j'aime / commentaire, perdue
+             par une taquinerie mal prise ; amis pour le badge « Bien entouré » ; publications gardées.
+  - Posts  : modèles de publications (texte post.<id> dans data/lang). trigger : idle (au fil du temps) ou un
+             événement du jeu (salary, promoted, new_job, game_win, place_visit, storm, goal_reached, graduated...) ;
+             roles : rôles d'habitants qui l'écrivent (« family » : la famille du joueur ; vide : tout le monde) ;
+             group : publication de ce groupe.
+  - Topics : sujets proposés quand le joueur publie (post.player.<sujet>.1..3) ; icône Phosphor.
+  - Groups : groupes par centre d'intérêt (group.<id>, group.<id>.desc) ; roles : habitants membres d'office.
+  - Events : événements de la ville (event.<id>, event.<id>.desc) : lieu, jours, heure, durée, rôle de l'organisateur.
+  - Market : meubles d'occasion vendus par les habitants : annonces par période, durée d'une période (jours),
+             prix en part du prix neuf (une pièce d'occasion se revend au prix payé).
+-->
+<Palabre>
+  <Rates idle_posts_per_day="6" react_per_hour="0.6" comment_share="0.35" popular_likes="5" like_friendship="0.5"
+         comment_friendship="1.5" tease_friendship="-2" friends_badge="7" max_posts="150"/>
+  <Posts>
+    <!-- Famille du joueur : nées des événements -->
+    <Post id="salary"      trigger="salary"      roles="family" topic="money"/>
+    <Post id="salary2"     trigger="salary"      roles="family" topic="money"/>
+    <Post id="promoted"    trigger="promoted"    roles="family" topic="work"/>
+    <Post id="new_job"     trigger="new_job"     roles="family" topic="work"/>
+    <Post id="game_win"    trigger="game_win"    roles="family" topic="games"/>
+    <Post id="place_visit" trigger="place_visit" roles="family" topic="city"/>
+    <Post id="place_visit2" trigger="place_visit" roles="family" topic="city"/>
+    <Post id="storm"       trigger="storm"       topic="city"/>
+    <Post id="goal_reached" trigger="goal_reached" roles="family" topic="money"/>
+    <Post id="graduated"   trigger="graduated"   roles="family" topic="work"/>
+    <Post id="exam_passed" trigger="exam_passed" roles="family" topic="family"/>
+    <Post id="honor_roll"  trigger="honor_roll"  roles="family" topic="family"/>
+    <Post id="event_fun"   trigger="event_fun"   roles="family" topic="city"/>
+    <!-- Habitants et personnel : leur argent (sim/CityEconomy, trigger wealth_<événement> ; {amount} : le montant) -->
+    <Post id="wealth_home"      trigger="wealth_bought_home" topic="money"/>
+    <Post id="wealth_home2"     trigger="wealth_bought_home" topic="money"/>
+    <Post id="wealth_car"       trigger="wealth_bought_car"  topic="money"/>
+    <Post id="wealth_car2"      trigger="wealth_bought_car"  topic="money"/>
+    <Post id="wealth_bankrupt"  trigger="wealth_bankrupt"    topic="money"/>
+    <Post id="wealth_foreclosed" trigger="wealth_foreclosed" topic="money"/>
+    <Post id="wealth_sold_car"  trigger="wealth_sold_car"    topic="money"/>
+    <!-- Habitants : selon leur rôle -->
+    <Post id="service"     roles="server waiter bartender barista" topic="work"/>
+    <Post id="cocktail"    roles="bartender barista" topic="food"/>
+    <Post id="arrivage"    roles="cashier seller seller_f owner" topic="work"/>
+    <Post id="promo"       roles="cashier seller seller_f" topic="money"/>
+    <Post id="copies"      roles="teacher teacher_f professor professor_f" topic="work"/>
+    <Post id="eleves"      roles="principal headmaster university_head teacher_f" topic="family"/>
+    <Post id="mairie"      roles="clerk clerk_f mayor" topic="city"/>
+    <Post id="maire"       roles="mayor" topic="city"/>
+    <Post id="vol"         roles="pilot pilot_f flight_attendant flight_attendant_f" topic="city"/>
+    <Post id="voyage"      roles="traveler traveler_f airport_agent airport_agent_f" topic="city"/>
+    <Post id="soiree"      roles="dj owner" topic="music"/>
+    <Post id="livres"      roles="librarian professor professor_f" topic="daily"/>
+    <Post id="plage"       roles="lifeguard" topic="sport"/>
+    <Post id="ronde"       roles="security" topic="city"/>
+    <!-- Tout le monde -->
+    <Post id="coucher"  topic="city"/>
+    <Post id="jollof"   topic="food"/>
+    <Post id="tailleur" topic="daily"/>
+    <Post id="chaleur"  topic="daily"/>
+    <Post id="match"    topic="sport"/>
+    <Post id="musique"  topic="music"/>
+    <Post id="marche"   topic="food"/>
+    <Post id="famille"  topic="family"/>
+    <Post id="lundi"    topic="work"/>
+    <Post id="weekend"  topic="daily"/>
+    <!-- Groupes -->
+    <Post id="g_cuisine1" roles="server waiter barista owner bartender" topic="food" group="cuisine"/>
+    <Post id="g_cuisine2" roles="server waiter barista owner cashier" topic="food" group="cuisine"/>
+    <Post id="g_sport1"   roles="lifeguard security teacher" topic="sport" group="sport"/>
+    <Post id="g_musique1" roles="dj bartender owner" topic="music" group="musique"/>
+    <Post id="g_lecture1" roles="librarian professor professor_f teacher_f" topic="daily" group="lecture"/>
+    <Post id="g_business1" roles="owner seller seller_f cashier" topic="money" group="entrepreneurs"/>
+    <Post id="g_parents1" roles="teacher_f principal headmaster clerk_f" topic="family" group="parents"/>
+  </Posts>
+  <Topics>
+    <Topic id="daily" icon="e6a2"/>
+    <Topic id="food"  icon="e262"/>
+    <Topic id="work"  icon="e0ee"/>
+    <Topic id="sport" icon="e0b6"/>
+    <Topic id="music" icon="e340"/>
+    <Topic id="city"  icon="e102"/>
+    <Topic id="family" icon="e68e"/>
+    <Topic id="money" icon="e588"/>
+  </Topics>
+  <Groups>
+    <Group id="cuisine"       icon="e764" topic="food"   roles="server waiter barista owner bartender"/>
+    <Group id="sport"         icon="e0b6" topic="sport"  roles="lifeguard security"/>
+    <Group id="musique"       icon="e340" topic="music"  roles="dj bartender"/>
+    <Group id="lecture"       icon="e0e6" topic="daily"  roles="librarian professor professor_f"/>
+    <Group id="entrepreneurs" icon="e470" topic="money"  roles="owner seller seller_f"/>
+    <Group id="parents"       icon="e68e" topic="family" roles="teacher_f principal headmaster"/>
+  </Groups>
+  <Events>
+    <Event id="concert"     icon="e340" lot="boite-de-nuit" days="ven sam" hour="21" hours="4" host="dj"/>
+    <Event id="expo"        icon="e6c8" lot="musee"         days="dim"     hour="10" hours="6" host="clerk"/>
+    <Event id="yoga"        icon="e472" lot="plage"         days="dim"     hour="8"  hours="2" host="lifeguard"/>
+    <Event id="lecture"     icon="e0e6" lot="bibliotheque"  days="mer"     hour="17" hours="2" host="librarian"/>
+    <Event id="cinema"      icon="e10e" lot="parc"          days="sam"     hour="20" hours="2" host="clerk_f"/>
+  </Events>
+  <Market listings="6" days="3" min="0.55" max="0.8"/>
+</Palabre>
